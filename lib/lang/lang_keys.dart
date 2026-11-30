@@ -938,6 +938,16 @@ abstract class LangKeys {
   static const String citiesNotLoaded = 'citiesNotLoaded';
   static const String minAreaAboveMax = 'minAreaAboveMax';
   static const String minPriceAboveMax = 'minPriceAboveMax';
+  static const String userGuide = 'userGuide';
+  static const String userGuideMsg = 'userGuideMsg';
+  static const String userGuideIntro = 'userGuideIntro';
+  static const String watchVideo = 'watchVideo';
+  static const String cannotOpenVideo = 'cannotOpenVideo';
+  static const String guideVideo1Title = 'guideVideo1Title';
+  static const String guideVideo2Title = 'guideVideo2Title';
+  static const String guideVideo3Title = 'guideVideo3Title';
+  static const String guideVideo4Title = 'guideVideo4Title';
+  static const String guideVideo5Title = 'guideVideo5Title';
 }
 
 

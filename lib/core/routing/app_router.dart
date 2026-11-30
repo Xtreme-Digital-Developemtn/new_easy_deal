@@ -57,6 +57,7 @@ import '../../features/create_request/presentation/views/create_request_view.dar
 import '../../features/create_request/presentation/views/create_request_by_category_view.dart';
 import '../../features/edit_profile/presentation/views/edit_password_view.dart';
 import '../../features/faqs/presentation/views/faqs_view.dart';
+import '../../features/user_guide/presentation/views/user_guide_view.dart';
 import '../../features/home/presentation/view_model/home_cubit.dart';
 import '../../features/layout/data/repos/layout_repo_imple.dart';
 import '../../features/notifications/data/repos/notifications_repo_imple.dart';
@@ -236,6 +237,10 @@ class AppRouter {
         return transition(
           // FAQsView provides (and loads) its own cubit.
           screen: const FAQsView(),
+        );
+      case Routes.userGuideView:
+        return transition(
+          screen: const UserGuideView(),
         );
       case Routes.contactUsView:
         return transition(

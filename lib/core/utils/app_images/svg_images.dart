@@ -82,6 +82,7 @@ class SvgImages
   static const String chat3 = "$svgPath/svgviewer-output.svg";
   static const String add2 = "$svgPath/+.svg";
   static const String sheetIcons = "$svgPath/sheet-icons.svg";
+  static const String userGuide = "$svgPath/user_guide.svg";
 
 
 

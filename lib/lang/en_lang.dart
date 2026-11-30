@@ -1199,5 +1199,15 @@
     "citiesNotLoaded": "Cities could not be loaded",
     "minAreaAboveMax": "Minimum area is greater than maximum area",
     "minPriceAboveMax": "Minimum price is greater than maximum price",
+    "userGuide": "User Guide",
+    "userGuideMsg": "Videos explaining how to use the app",
+    "userGuideIntro": "Watch these videos to learn every step in the app",
+    "watchVideo": "Watch video",
+    "cannotOpenVideo": "Could not open the video",
+    "guideVideo1Title": "Broker services",
+    "guideVideo2Title": "Managing broker requests with AI",
+    "guideVideo3Title": "Getting started with Easy Deal as a broker",
+    "guideVideo4Title": "Developer registration and services",
+    "guideVideo5Title": "Client registration and requests",
   };
 }

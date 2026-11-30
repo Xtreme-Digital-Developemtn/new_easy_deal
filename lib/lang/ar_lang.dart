@@ -1199,5 +1199,15 @@
     "citiesNotLoaded": "لم يتم تحميل المدن",
     "minAreaAboveMax": "الحد الأدنى للمساحة أكبر من الحد الأقصى",
     "minPriceAboveMax": "الحد الأدنى للسعر أكبر من الحد الأقصى",
+    "userGuide": "دليل الاستخدام",
+    "userGuideMsg": "فيديوهات تشرح استخدام التطبيق",
+    "userGuideIntro": "اتفرج على الفيديوهات دي لمعرفة كل خطوة في التطبيق",
+    "watchVideo": "شاهد الفيديو",
+    "cannotOpenVideo": "تعذر فتح الفيديو",
+    "guideVideo1Title": "خدمات الوسطاء",
+    "guideVideo2Title": "إدارة طلبات الوسطاء بالذكاء الاصطناعي",
+    "guideVideo3Title": "البدء مع إيزي ديل كوسيط",
+    "guideVideo4Title": "تسجيل وخدمات المطور",
+    "guideVideo5Title": "تسجيل وطلبات العملاء",
   };
 }

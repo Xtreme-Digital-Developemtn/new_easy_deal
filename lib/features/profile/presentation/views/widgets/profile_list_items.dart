@@ -99,6 +99,15 @@ class ProfileListItems extends StatelessWidget {
           ),
 
           ProfileListItem(
+            title: LangKeys.userGuide,
+            subTitle: LangKeys.userGuideMsg,
+            svgImage: SvgImages.userGuide,
+            onTap: () {
+              context.pushNamed(Routes.userGuideView);
+            },
+          ),
+
+          ProfileListItem(
             isLast: true,
             title: LangKeys.privacyAndTerms,
             subTitle: LangKeys.privacyAndTermsMsg,

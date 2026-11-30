@@ -41,5 +41,6 @@ class Routes {
   static const String editMobileNumberView = 'editMobileNumberView';
   static const String editNameView = 'editNameView';
   static const String sendReplyView = 'sendReplyView';
+  static const String userGuideView = 'userGuideView';
 
 }
