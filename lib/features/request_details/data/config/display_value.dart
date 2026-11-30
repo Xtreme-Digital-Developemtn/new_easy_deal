@@ -1,5 +1,4 @@
-import 'package:flutter/widgets.dart';
-import 'package:intl/intl.dart';
+import 'package:easy_deal/core/shared_cubits/lang_cubit/lang_cubit.dart';
 
 /// تحقق موحد من صلاحية القيم قبل عرضها في تفاصيل الطلب.
 ///
@@ -114,16 +113,14 @@ class DisplayValue {
     return result;
   }
 
-  static bool _isArabicLocale() {
-    final intlLocale = Intl.defaultLocale;
-    if (intlLocale != null && intlLocale.startsWith('ar')) return true;
-    try {
-      final platformLocale =
-          WidgetsBinding.instance.platformDispatcher.locale.languageCode;
-      if (platformLocale == 'ar') return true;
-    } catch (_) {}
-    return false;
-  }
+  /// لغة التطبيق المختارة، مش لغة الجهاز.
+  ///
+  /// كانت بتقرا `Intl.defaultLocale` (وما كانش حد بيعيّنها، فبتبقى `null`)
+  /// وبعدين بترجع لـ`platformDispatcher.locale` — يعني لغة الجهاز. فموبايل
+  /// عربي والتطبيق إنجليزي كان بيعرض الأرقام عربية (١٢٠) في واجهة إنجليزية،
+  /// والعكس. `LanguageCubit.currentCode` بيقرا الاختيار المحفوظ نفسه اللي
+  /// بنبعته في هيدر `Accept-Language`.
+  static bool _isArabicLocale() => LanguageCubit.currentCode == 'ar';
 
   static String _toArabicNumerals(String input) {
     const western = '0123456789';

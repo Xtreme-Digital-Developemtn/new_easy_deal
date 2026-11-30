@@ -20,18 +20,19 @@ class ConsultationView extends StatelessWidget {
         color: Colors.white,
         borderRadius: BorderRadius.circular(18),
       ),
-      child: Directionality(
-        textDirection: TextDirection.rtl,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            ConsultantHeader(brokerName: brokerName),
-            const SizedBox(height: 20),
-            ContactButtons(brokerPhone: phone),
-            const SizedBox(height: 22),
-            const ConsultationForm(),
-          ],
-        ),
+      // كان `Directionality(textDirection: TextDirection.rtl)` ثابت هنا:
+      // الفورم كان بيفضل من اليمين لليسار في الواجهة الإنجليزية (الحقول
+      // والـ hints متظبطة يمين). من غيره بياخد اتجاه التطبيق: RTL مع
+      // العربي و LTR مع الإنجليزي.
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          ConsultantHeader(brokerName: brokerName),
+          const SizedBox(height: 20),
+          ContactButtons(brokerPhone: phone),
+          const SizedBox(height: 22),
+          const ConsultationForm(),
+        ],
       ),
     );
   }

@@ -308,8 +308,12 @@ class DataTableWidget extends StatelessWidget {
           bgColor:
               _getCompoundTypeColor(item.compoundType?.toString() ?? ''),
         )),
-        DataCell(_cell(_val(item.city?.nameAr?.toString()))),
-        DataCell(_cell(_val(item.area?.nameAr?.toString()))),
+        // كانت `nameAr` لوحدها: المدينة والمنطقة كانوا بيفضلوا عربي في
+        // الواجهة الإنجليزية.
+        DataCell(_cell(_val(
+            context.localizedName(item.city?.nameAr, item.city?.nameEn)))),
+        DataCell(_cell(_val(
+            context.localizedName(item.area?.nameAr, item.area?.nameEn)))),
         DataCell(_chipCell(
           BrokerTextHelper.unitOperationText(
               item.unitOperation?.toString() ?? ''),

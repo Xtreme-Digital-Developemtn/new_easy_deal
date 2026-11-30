@@ -230,8 +230,15 @@ class _ErrorBody extends StatelessWidget {
               alignment: AlignmentDirectional.topStart,
               child: InkWell(
                 onTap: () => Navigator.pop(context),
+                // من غير `colorFilter` السهم كان بياخد اللون المكتوب جوه
+                // الملف، فبيتغيّر مع اللغة (أسود/أزرق البراند القديم). نفس
+                // لون زرار الرجوع في `GlobalAppBar`.
                 child: SvgPicture.asset(
                   context.isArabic ? SvgImages.arrowLeft : SvgImages.arrow,
+                  colorFilter: const ColorFilter.mode(
+                    AppColors.black,
+                    BlendMode.srcIn,
+                  ),
                 ),
               ),
             ),

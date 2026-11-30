@@ -1,3 +1,4 @@
+import 'package:easy_localization/easy_localization.dart';
 import 'package:easy_deal/core/shared_widgets/error_ui.dart';
 import 'package:easy_deal/features/add_property/data/config/ap_options.dart';
 import 'package:easy_deal/features/unit_details/presentation/views/widgets/consultation.dart';
@@ -117,7 +118,7 @@ class UnitDetailsView extends StatelessWidget {
                                   Padding(
                                     padding: EdgeInsets.only(top: 4.h),
                                     child: Text(
-                                      'الرقم المرجعي: $ref',
+                                      '${LangKeys.referenceNumber.tr()}: $ref',
                                       style: AppStyles.gray12Medium,
                                     ),
                                   ),
@@ -201,7 +202,8 @@ class UnitDetailsView extends StatelessWidget {
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                Text('الوصف', style: AppStyles.blueDark14Bold),
+                                Text(LangKeys.description.tr(),
+                                    style: AppStyles.blueDark14Bold),
                                 Gap(16.h),
                                 Text(desc),
                               ],

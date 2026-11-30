@@ -919,6 +919,24 @@ abstract class LangKeys {
   static const String perMonth = 'perMonth';
   static const String perDay = 'perDay';
   static const String priceNotSpecified = 'priceNotSpecified';
+  static const String requestStatus = 'requestStatus';
+  static const String referenceNumber = 'referenceNumber';
+  static const String orSendInquiry = 'orSendInquiry';
+  static const String writeYourMessage = 'writeYourMessage';
+  static const String sendInquiry = 'sendInquiry';
+  static const String fillAllFields = 'fillAllFields';
+  static const String inquirySentSuccess = 'inquirySentSuccess';
+  static const String seniorRealEstateConsultant = 'seniorRealEstateConsultant';
+  static const String quickFilter = 'quickFilter';
+  static const String advancedFilter = 'advancedFilter';
+  static const String rangeFrom = 'rangeFrom';
+  static const String rangeTo = 'rangeTo';
+  static const String resetFilters = 'resetFilters';
+  static const String areaSqm = 'areaSqm';
+  static const String priceEgp = 'priceEgp';
+  static const String citiesNotLoaded = 'citiesNotLoaded';
+  static const String minAreaAboveMax = 'minAreaAboveMax';
+  static const String minPriceAboveMax = 'minPriceAboveMax';
 }
 
 

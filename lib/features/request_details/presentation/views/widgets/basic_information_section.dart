@@ -12,31 +12,39 @@ class BasicInformationSection extends StatelessWidget {
   final Data? data;
 
   /// نفس الحقول القديمة بنفس الترتيب، بس كل صف بيختفي لو قيمته مش صالحة.
-  static List<Widget?> _rows(Data? data) => [
+  static List<Widget?> _rows(BuildContext context, Data? data) => [
         optionalInfoRow(
           title: LangKeys.operationType.tr(),
-          value: DisplayValue.mapped(data?.type, RequestTranslations.type),
+          value: DisplayValue.mapped(
+            data?.type,
+            (raw) => RequestTranslations.type(raw, context.isArabic),
+          ),
         ),
         optionalInfoRow(
-          title: 'التخصص',
+          title: LangKeys.specialization.tr(),
           value: DisplayValue.mapped(
             data?.specializationScope,
-            RequestTranslations.specializationScope,
+            (raw) =>
+                RequestTranslations.specializationScope(raw, context.isArabic),
           ),
         ),
         optionalInfoRow(
           title: LangKeys.unitType.tr(),
-          value: DisplayValue.mapped(data?.unit, RequestTranslations.unit),
+          value: DisplayValue.mapped(
+            data?.unit,
+            (raw) => RequestTranslations.unit(raw, context.isArabic),
+          ),
         ),
       ];
 
-  static bool hasData(Data? data) => hasVisibleRows(_rows(data));
+  static bool hasData(BuildContext context, Data? data) =>
+      hasVisibleRows(_rows(context, data));
 
   @override
   Widget build(BuildContext context) {
     return RequestSection(
       title: LangKeys.basicInformation.tr(),
-      child: InfoCard(children: _rows(data)),
+      child: InfoCard(children: _rows(context, data)),
     );
   }
 }

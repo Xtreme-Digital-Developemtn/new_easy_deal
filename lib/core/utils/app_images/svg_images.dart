@@ -22,6 +22,19 @@ class SvgImages
   static const String location2 = "$svgPath/location (1).svg";
   static const String edit = "$svgPath/edit.svg";
   static const String edit2 = "$svgPath/edit2.svg";
+  /// تحذير: اسم الملفين معكوس عن اللي بيرسموه.
+  ///
+  /// `arrow` (arrow-right.svg) بيرسم سهم مأشّر **لليسار** (←)، و`arrowLeft`
+  /// (arrow-left.svg) بيرسم سهم مأشّر **لليمين** (→). ده سبب إن بعض الشاشات
+  /// كانت بتختار السهم الغلط.
+  ///
+  /// `SvgPicture` ما بيتعكسش لوحده مع اتجاه النص (على عكس أيقونات ماتيريال
+  /// اللي عندها `matchTextDirection: true`)، فلازم الاختيار يدوي:
+  /// - زرار رجوع: `context.isArabic ? arrowLeft : arrow`
+  /// - سهم دخول/تفاصيل: `context.isArabic ? arrow : arrowLeft`
+  ///
+  /// وكمان كل ملف جواه لون مكتوب بالثابت (الأول أسود والتاني أزرق البراند
+  /// القديم #0C3BB6)، فلازم `colorFilter` دايماً وإلا اللون يتغيّر مع اللغة.
   static const String arrow = "$svgPath/arrow-right.svg";
   static const String arrowLeft = "$svgPath/arrow-left.svg";
   static const String arrowDown = "$svgPath/arrow-down-svgrepo-com.svg";

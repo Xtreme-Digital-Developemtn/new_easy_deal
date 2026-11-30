@@ -1,3 +1,5 @@
+import 'package:easy_localization/easy_localization.dart';
+import 'package:easy_deal/lang/lang_keys.dart';
 import 'package:flutter/material.dart';
 
 import '../../../../../core/utils/contact_launcher.dart';
@@ -12,7 +14,7 @@ class ContactButtons extends StatelessWidget {
       children: [
         Expanded(
           child: _ContactButton(
-            title: 'اتصل 📞',
+            title: '${LangKeys.call.tr()} 📞',
             backgroundColor: const Color(0xFF339F6D),
             textColor: Colors.white,
             onTap: () => ContactLauncher.call(context, brokerPhone),
@@ -21,7 +23,7 @@ class ContactButtons extends StatelessWidget {
         const SizedBox(width: 10),
         Expanded(
           child: _ContactButton(
-            title: 'واتساب',
+            title: LangKeys.whatsapp.tr(),
             backgroundColor: Colors.white,
             textColor: const Color(0xFF333333),
             borderColor: const Color(0xFFD9D9D9),

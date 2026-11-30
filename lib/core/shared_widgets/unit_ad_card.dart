@@ -432,13 +432,13 @@ class UnitAdCard extends StatelessWidget {
                       _InfoChip(
                         icon: Icons.king_bed_outlined,
                         label:
-                            "${NumberLocalization.formatDynamic(rooms ?? 0, lang)} غرف",
+                            "${NumberLocalization.formatDynamic(rooms ?? 0, lang)} ${LangKeys.rooms.tr()}",
                       ),
                       Gap(8.w),
                       _InfoChip(
                         icon: Icons.bathtub_outlined,
                         label:
-                            "${NumberLocalization.formatDynamic(bathrooms ?? 0, lang)} حمام",
+                            "${NumberLocalization.formatDynamic(bathrooms ?? 0, lang)} ${LangKeys.bathrooms.tr()}",
                       ),
                       Gap(8.w),
                       _InfoChip(

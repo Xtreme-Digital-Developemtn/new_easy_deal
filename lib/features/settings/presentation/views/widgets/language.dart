@@ -37,7 +37,17 @@ class Language  extends StatelessWidget {
                    children: [
                      Text(context.isArabic ? 'العربية' : 'English', style: AppStyles.gray14Medium),
                      Gap(8.w),
-                     SvgPicture.asset(context.isArabic ? SvgImages.arrow: SvgImages.arrowLeft),
+                     // الـ `colorFilter` مش زيادة: كل ملف سهم جواه لون
+                     // مكتوب بالثابت (الأيمن أسود والأيسر أزرق البراند
+                     // القديم #0C3BB6)، فمن غيره كان السهم بيغيّر لونه مع
+                     // اللغة — ولسه بيستخدم لون قديم مش موجود في الثيم.
+                     SvgPicture.asset(
+                       context.isArabic ? SvgImages.arrow : SvgImages.arrowLeft,
+                       colorFilter: const ColorFilter.mode(
+                         AppColors.black,
+                         BlendMode.srcIn,
+                       ),
+                     ),
                    ],
                  ),
                ],

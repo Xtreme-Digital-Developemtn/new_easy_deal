@@ -1,3 +1,4 @@
+import 'package:easy_deal/core/helpers/app_date.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:easy_deal/features/request_details/data/config/display_value.dart';
 import 'package:easy_deal/features/request_details/data/models/request_details_model.dart';
@@ -10,17 +11,12 @@ class RequestInformationSection extends StatelessWidget {
 
   final Data? data;
 
+  /// كانت أسماء الشهور إنجليزية ثابتة، فتاريخ إنشاء الطلب كان بيفضل
+  /// إنجليزي في الواجهة العربية.
   static String? _formatDate(String? raw) {
     final value = DisplayValue.text(raw);
     if (value == null) return null;
-    try {
-      final dt = DateTime.parse(value);
-      // e.g. Jul 29, 2026 - use manual format to avoid extra deps
-      const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
-      return '${months[dt.month - 1]} ${dt.day}, ${dt.year}';
-    } catch (_) {
-      return value;
-    }
+    return AppDate.medium(value, fallback: value);
   }
 
   static List<Widget?> _rows(Data? data) => [

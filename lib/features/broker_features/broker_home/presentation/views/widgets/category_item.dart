@@ -46,8 +46,12 @@ class BrokerCategoryItem extends StatelessWidget {
                 Text(title.tr(), style:isSelected ? AppStyles.white14Medium : AppStyles.black14Medium),
               ],
             ),
+            /// سهم الدخول للتصنيف: `SvgPicture` ما بيتعكسش لوحده مع اتجاه
+            /// النص (على عكس أيقونات ماتيريال)، فلازم نختار الملف بنفسنا.
+            /// كان `SvgImages.arrow` ثابت فكان بيفضل مأشّر لليسار في
+            /// الواجهة الإنجليزية وهو على يمين الصف.
             SvgPicture.asset(
-              SvgImages.arrow,
+              context.isArabic ? SvgImages.arrow : SvgImages.arrowLeft,
               colorFilter: ColorFilter.mode(isSelected ?  AppColors.white : AppColors.black, BlendMode.srcIn),
             ),
           ],

@@ -228,7 +228,7 @@ class _UnitImageTypeLocationState extends State<UnitImageTypeLocation> {
                           return e.toString();
                         })
                         .where((e) => e.trim().isNotEmpty)
-                        .join('، '),
+                        .join(LangKeys.listSeparator.tr()),
                     style: AppStyles.white10Regular,
                   ),
                 ],

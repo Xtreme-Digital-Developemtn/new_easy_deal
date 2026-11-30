@@ -23,7 +23,9 @@ class CustomTextField extends StatelessWidget {
       maxLines: maxLines,
       keyboardType: keyboardType,
       textInputAction: textInputAction,
-      textAlign: TextAlign.right,
+      // كانت `right` ثابتة: الكتابة والـ hint كانوا بيفضلوا على اليمين في
+      // الواجهة الإنجليزية. `start` بتتبع اتجاه التطبيق.
+      textAlign: TextAlign.start,
       style: const TextStyle(
         fontSize: 13,
         color: Color(0xFF333333),

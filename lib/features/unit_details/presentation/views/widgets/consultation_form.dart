@@ -1,3 +1,4 @@
+import 'package:easy_localization/easy_localization.dart';
 import '../../../../../core/utils/params/unit_inquiry_parms.dart';
 import '../../../../../core/utils/toast/toast.dart';
 import '../../../../../main_imports.dart';
@@ -32,8 +33,8 @@ class _ConsultationFormState extends State<ConsultationForm> {
 
     if (name.isEmpty || phone.isEmpty || message.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('من فضلك قم بملء جميع البيانات'),
+        SnackBar(
+          content: Text(LangKeys.fillAllFields.tr()),
         ),
       );
       return;
@@ -64,7 +65,7 @@ class _ConsultationFormState extends State<ConsultationForm> {
           messageController.clear();
           FocusScope.of(context).unfocus();
           Toast.showSuccessToast(
-            msg: 'تم إرسال استفسارك بنجاح، هيتم التواصل معك قريبًا',
+            msg: LangKeys.inquirySentSuccess.tr(),
             context: context,
           );
         } else if (state is SendUnitInquiryErrorState) {
@@ -80,10 +81,11 @@ class _ConsultationFormState extends State<ConsultationForm> {
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            const Text(
-              'أو أرسل استفسارك',
-              textAlign: TextAlign.right,
-              style: TextStyle(
+            Text(
+              LangKeys.orSendInquiry.tr(),
+              // كانت `right` ثابتة فكانت بتفضل على اليمين في الإنجليزي.
+              textAlign: TextAlign.start,
+              style: const TextStyle(
                 fontSize: 14,
                 color: Color(0xFF333333),
               ),
@@ -93,7 +95,7 @@ class _ConsultationFormState extends State<ConsultationForm> {
 
             CustomTextField(
               controller: nameController,
-              hintText: 'الاسم',
+              hintText: LangKeys.fullName.tr(),
               keyboardType: TextInputType.name,
             ),
 
@@ -101,7 +103,7 @@ class _ConsultationFormState extends State<ConsultationForm> {
 
             CustomTextField(
               controller: phoneController,
-              hintText: 'رقم الهاتف',
+              hintText: LangKeys.phoneNumber.tr(),
               keyboardType: TextInputType.phone,
             ),
 
@@ -109,7 +111,7 @@ class _ConsultationFormState extends State<ConsultationForm> {
 
             CustomTextField(
               controller: messageController,
-              hintText: 'اكتب رسالتك...',
+              hintText: LangKeys.writeYourMessage.tr(),
               maxLines: 4,
               textInputAction: TextInputAction.newline,
             ),
@@ -140,9 +142,9 @@ class _ConsultationFormState extends State<ConsultationForm> {
                               AlwaysStoppedAnimation<Color>(Colors.white),
                         ),
                       )
-                    : const Text(
-                        'إرسال الاستفسار',
-                        style: TextStyle(
+                    : Text(
+                        LangKeys.sendInquiry.tr(),
+                        style: const TextStyle(
                           fontSize: 14,
                           fontWeight: FontWeight.w500,
                         ),

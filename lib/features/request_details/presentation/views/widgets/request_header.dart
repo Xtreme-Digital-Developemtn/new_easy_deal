@@ -50,15 +50,17 @@ class RequestHeader extends StatelessWidget {
     var requestDetailsCubit = context.read<RequestDetailsCubit>();
     var details = requestDetailsCubit.requestDetailsModel?.data;
 
-    final title = DisplayValue.mapped(details?.type, RequestTranslations.type);
+    final title = DisplayValue.mapped(
+        details?.type, (raw) => RequestTranslations.type(raw, context.isArabic));
 
     /// تاجات الصف الأول: نطاق التخصص ونوع الوحدة
     final firstRowTags = <String>[
       ...?_tag(DisplayValue.mapped(
         details?.specializationScope,
-        RequestTranslations.specializationScope,
+        (raw) => RequestTranslations.specializationScope(raw, context.isArabic),
       )),
-      ...?_tag(DisplayValue.mapped(details?.unit, RequestTranslations.unit)),
+      ...?_tag(DisplayValue.mapped(
+          details?.unit, (raw) => RequestTranslations.unit(raw, context.isArabic))),
     ];
 
     /// تاجات الصف الثاني: المدينة بس — العنوان التفصيلي اتشال من العرض
@@ -74,7 +76,8 @@ class RequestHeader extends StatelessWidget {
     /// الحالة ورقم الطلب — الاتنين بيختفوا لو مفيش قيمة صالحة
     final rawStatus = details?.status;
     final statusLabel =
-        DisplayValue.mapped(rawStatus, RequestTranslations.status);
+        DisplayValue.mapped(
+            rawStatus, (raw) => RequestTranslations.status(raw, context.isArabic));
     final displayedId = DisplayValue.text(details?.id ?? requestId);
 
     return Container(

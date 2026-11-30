@@ -33,7 +33,10 @@ class StatusInformationSection extends StatelessWidget {
       if (data?.status?.toString() != 'new')
         optionalInfoRow(
           title: LangKeys.status.tr(),
-          value: DisplayValue.mapped(data?.status, RequestTranslations.status),
+          value: DisplayValue.mapped(
+            data?.status,
+            (raw) => RequestTranslations.status(raw, context.isArabic),
+          ),
         ),
       optionalInfoRow(
         title: LangKeys.finishingCondition.tr(),

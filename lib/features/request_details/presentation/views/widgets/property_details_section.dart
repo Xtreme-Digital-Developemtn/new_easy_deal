@@ -62,7 +62,7 @@ class PropertyDetailsSection extends StatelessWidget {
           ),
         ),
         optionalInfoRow(
-          title: 'اطلالة الوحدة',
+          title: LangKeys.view.tr(),
           value: DisplayValue.mapped(
             attr?.unitView,
             (raw) => ApOptions.label(raw?.toString(), context.isArabic),

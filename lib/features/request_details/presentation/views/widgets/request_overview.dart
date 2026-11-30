@@ -26,7 +26,7 @@ class RequestOverview extends StatelessWidget {
     /// القسم اللي كل حقوله فاضية بيختفي هو وعنوانه والـDivider والمسافة
     /// اللي بعده، فالترتيب والـLayout بيفضلوا مظبوطين.
     final sections = <Widget>[
-      if (BasicInformationSection.hasData(resolved))
+      if (BasicInformationSection.hasData(context, resolved))
         BasicInformationSection(data: resolved),
       if (LocationDetailsSection.hasData(context, resolved))
         LocationDetailsSection(data: resolved),

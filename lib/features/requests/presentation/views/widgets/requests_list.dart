@@ -107,17 +107,17 @@ class RequestsList extends StatelessWidget {
                       : null;
 
             return RequestListItemCard(
-              title: RequestTranslations.title(request.type, request.unit),
+              title: RequestTranslations.title(request.type, request.unit, context.isArabic),
               statusColor: _statusColor(request.status),
-              status: RequestTranslations.status(request.status),
+              status: RequestTranslations.status(request.status, context.isArabic),
               // date: DateTime.now().subtract(
               //   const Duration(days: 2),
               // ),
-              type: RequestTranslations.type(request.type),
+              type: RequestTranslations.type(request.type, context.isArabic),
               address:
                   request.detailedAddress ??
                       LangKeys.noAddressFound.tr(),
-              range: RequestTranslations.specializationScope(request.specializationScope),
+              range: RequestTranslations.specializationScope(request.specializationScope, context.isArabic),
               id: request.id ,
               assignedToLabel: receiverName,
               // بعد الرجوع من التفاصيل بنعيد التحميل عشان الحالة لو اتغيّرت

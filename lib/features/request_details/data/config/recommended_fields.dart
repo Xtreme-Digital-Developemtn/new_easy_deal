@@ -1,3 +1,4 @@
+import 'package:easy_deal/core/helpers/app_date.dart';
 import 'package:easy_deal/features/add_property/data/config/ap_options.dart';
 import 'package:easy_deal/core/helpers/number_localization.dart';
 import 'package:easy_deal/features/request_details/data/config/display_value.dart';
@@ -244,14 +245,12 @@ class RecommendedFields {
     return text == null ? const [] : [text];
   }
 
+  /// كان التنسيق مبني بالإيد فالأرقام كانت بتطلع لاتينية (2026/01/12) حتى
+  /// في الواجهة العربية، على عكس باقي الأرقام في نفس الشاشة.
   static String? _date(dynamic value) {
     final text = DisplayValue.text(value);
     if (text == null) return null;
-    final parsed = DateTime.tryParse(text);
-    if (parsed == null) return text;
-    final month = parsed.month.toString().padLeft(2, '0');
-    final day = parsed.day.toString().padLeft(2, '0');
-    return '${parsed.year}/$month/$day';
+    return AppDate.short(text, fallback: text);
   }
 
   static String _snake(String key) => key

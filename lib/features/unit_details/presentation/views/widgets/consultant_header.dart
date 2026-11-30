@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:easy_localization/easy_localization.dart';
+import 'package:easy_deal/lang/lang_keys.dart';
 
 class ConsultantHeader extends StatelessWidget {
   const ConsultantHeader({super.key, this.brokerName});
@@ -24,10 +26,10 @@ class ConsultantHeader extends StatelessWidget {
                 color: Color(0xFF222222),
               ),
             ),
-            SizedBox(height: 4),
+            const SizedBox(height: 4),
             Text(
-              'مستشار عقاري أول',
-              style: TextStyle(
+              LangKeys.seniorRealEstateConsultant.tr(),
+              style: const TextStyle(
                 fontSize: 12,
                 color: Colors.grey,
               ),

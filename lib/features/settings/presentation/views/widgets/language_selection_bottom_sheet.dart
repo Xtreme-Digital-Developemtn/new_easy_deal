@@ -151,17 +151,17 @@ Widget _buildLanguageItem({
 void _changeLanguage(BuildContext context, String languageCode) {
   final newLocale = Locale(languageCode, '');
   final langCubit = context.read<LanguageCubit>();
-  langCubit.changeLanguage(context, newLocale);
-   Navigator.pop(context);
-  ScaffoldMessenger.of(context).showSnackBar(
-    SnackBar(
-      content: Text(
-        languageCode == 'ar'
-            ? 'تم تغيير اللغة إلى العربية'
-            : 'Language changed to English',
-      ),
-      backgroundColor: Colors.green,
-      duration: Duration(seconds: 2),
-    ),
+
+  // الرسالة بتتبعت مع التغيير مش بتتعرض هنا: تغيير اللغة بيعيد بناء شجرة
+  // التطبيق كلها (عشان المحتوى الجاي من الـ API يتحمّل باللغة الجديدة)،
+  // والسناك بار اللي كان بيتعرض على الشجرة القديمة كان بيتشال قبل ما يبان.
+  // الرسالة مكتوبة باللغة الجديدة عن قصد.
+  langCubit.changeLanguage(
+    context,
+    newLocale,
+    message: languageCode == 'ar'
+        ? 'تم تغيير اللغة إلى العربية'
+        : 'Language changed to English',
   );
+  Navigator.pop(context);
 }

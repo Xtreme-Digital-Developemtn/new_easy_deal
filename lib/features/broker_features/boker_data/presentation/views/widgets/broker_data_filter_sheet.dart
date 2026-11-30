@@ -1,5 +1,6 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:easy_deal/core/utils/toast/toast.dart';
+import 'package:easy_deal/features/add_property/data/config/ap_options.dart';
 import 'package:easy_deal/features/assign_to_broker/presentation/views/widgets/broker_text_helper.dart';
 import '../../../../../../main_imports.dart';
 
@@ -318,7 +319,7 @@ Future<BrokerDataBasicFilterResult?> showBrokerDataBasicFilterSheet(
                           mainAxisAlignment:
                               MainAxisAlignment.spaceBetween,
                           children: [
-                            Text('فلتر سريع',
+                            Text(LangKeys.quickFilter.tr(),
                                 style: AppStyles.black20Bold),
                             if (currentFilters != null &&
                                 currentFilters.hasFilters)
@@ -350,10 +351,10 @@ Future<BrokerDataBasicFilterResult?> showBrokerDataBasicFilterSheet(
                         Gap(16.h),
 
                         _buildDropdown(
-                          label: 'نوع العملية',
+                          label: LangKeys.operationType.tr(),
                           value: selectedUnitOperation,
                           items: _operationOptions,
-                          displayFn: (v) => _operationText(v),
+                          displayFn: (v) => _operationText(context, v),
                           onChanged: (v) => setState(() {
                             selectedUnitOperation = v;
                             selectedUnitType = _keepUnitType(
@@ -492,7 +493,7 @@ Future<BrokerDataAdvancedFilterResult?> showBrokerDataAdvancedFilterSheet(
                           mainAxisAlignment:
                               MainAxisAlignment.spaceBetween,
                           children: [
-                            Text('فلتر متقدم',
+                            Text(LangKeys.advancedFilter.tr(),
                                 style: AppStyles.black20Bold),
                             if (currentFilters != null &&
                                 currentFilters.hasFilters)
@@ -531,10 +532,10 @@ Future<BrokerDataAdvancedFilterResult?> showBrokerDataAdvancedFilterSheet(
                         Gap(16.h),
 
                         _buildDropdown(
-                          label: 'نوع العملية',
+                          label: LangKeys.operationType.tr(),
                           value: selectedUnitOperation,
                           items: _operationOptions,
-                          displayFn: (v) => _operationText(v),
+                          displayFn: (v) => _operationText(context, v),
                           onChanged: (v) => setState(() {
                             selectedUnitOperation = v;
                             selectedUnitType = _keepUnitType(
@@ -562,15 +563,18 @@ Future<BrokerDataAdvancedFilterResult?> showBrokerDataAdvancedFilterSheet(
                               : null,
                           items: currentCityIds,
                           hintText: currentCityIds.isEmpty
-                              ? 'لم يتم تحميل المدن'
+                              ? LangKeys.citiesNotLoaded.tr()
                               : null,
                           displayFn: (id) {
+                            // كانت `name_ar` لوحدها فأسماء المدن كانت
+                            // بتفضل عربي في الواجهة الإنجليزية.
                             final city = cities.firstWhere(
                               (c) => c['id'] == id,
                               orElse: () => {'name_ar': id.toString()},
                             );
-                            return city['name_ar']?.toString() ??
-                                id.toString();
+                            final name = context.localizedNameFromMap(
+                                Map<String, dynamic>.from(city));
+                            return name.isNotEmpty ? name : id.toString();
                           },
                           onChanged: (v) async {
                             selectedCity = v;
@@ -599,17 +603,19 @@ Future<BrokerDataAdvancedFilterResult?> showBrokerDataAdvancedFilterSheet(
                           items: areaIds,
                           loading: areasLoading,
                           hintText: areasLoading
-                              ? 'جارٍ تحميل المناطق...'
+                              ? LangKeys.loadingAreas.tr()
                               : selectedCity == null
-                                  ? 'اختر المدينة أولاً'
+                                  ? LangKeys.selectCityFirst.tr()
                                   : null,
                           displayFn: (id) {
+                            // نفس مشكلة المدن: `name_ar` لوحدها.
                             final area = loadedAreas.firstWhere(
                               (a) => a['id'] == id,
                               orElse: () => {'name_ar': id.toString()},
                             );
-                            return area['name_ar']?.toString() ??
-                                id.toString();
+                            final name = context.localizedNameFromMap(
+                                Map<String, dynamic>.from(area));
+                            return name.isNotEmpty ? name : id.toString();
                           },
                           onChanged: (v) =>
                               setState(() => selectedArea = v),
@@ -617,30 +623,30 @@ Future<BrokerDataAdvancedFilterResult?> showBrokerDataAdvancedFilterSheet(
                         Gap(16.h),
 
                         _buildDropdown(
-                          label: 'الإطلالة',
+                          label: LangKeys.view.tr(),
                           value: selectedView,
                           items: _viewOptions,
-                          displayFn: (v) => _viewText(v),
+                          displayFn: (v) => _viewText(context, v),
                           onChanged: (v) =>
                               setState(() => selectedView = v),
                         ),
                         Gap(16.h),
 
-                        Text('المساحة (م²)',
+                        Text(LangKeys.areaSqm.tr(),
                             style: AppStyles.black16SemiBold),
                         Gap(8.h),
                         Row(
                           children: [
                             Expanded(
                               child: _buildNumberField(
-                                label: 'من',
+                                label: LangKeys.rangeFrom.tr(),
                                 controller: areaFromController,
                               ),
                             ),
                             Gap(12.w),
                             Expanded(
                               child: _buildNumberField(
-                                label: 'الي',
+                                label: LangKeys.rangeTo.tr(),
                                 controller: areaToController,
                               ),
                             ),
@@ -648,21 +654,21 @@ Future<BrokerDataAdvancedFilterResult?> showBrokerDataAdvancedFilterSheet(
                         ),
                         Gap(16.h),
 
-                        Text('السعر (ج.م)',
+                        Text(LangKeys.priceEgp.tr(),
                             style: AppStyles.black16SemiBold),
                         Gap(8.h),
                         Row(
                           children: [
                             Expanded(
                               child: _buildNumberField(
-                                label: 'من',
+                                label: LangKeys.rangeFrom.tr(),
                                 controller: priceFromController,
                               ),
                             ),
                             Gap(12.w),
                             Expanded(
                               child: _buildNumberField(
-                                label: 'الي',
+                                label: LangKeys.rangeTo.tr(),
                                 controller: priceToController,
                               ),
                             ),
@@ -686,14 +692,14 @@ Future<BrokerDataAdvancedFilterResult?> showBrokerDataAdvancedFilterSheet(
                     // سبب واضح، فبنمنعه ونفضل في النافذة.
                     if (areaFrom != null && areaTo != null && areaFrom > areaTo) {
                       Toast.showErrorToast(
-                        msg: 'الحد الأدنى للمساحة أكبر من الحد الأقصى',
+                        msg: LangKeys.minAreaAboveMax.tr(),
                         context: context,
                       );
                       return;
                     }
                     if (priceFrom != null && priceTo != null && priceFrom > priceTo) {
                       Toast.showErrorToast(
-                        msg: 'الحد الأدنى للسعر أكبر من الحد الأقصى',
+                        msg: LangKeys.minPriceAboveMax.tr(),
                         context: context,
                       );
                       return;
@@ -748,7 +754,7 @@ Widget _buildBottomButtons({
           children: [
             Expanded(
               child: CustomButton(
-                text: 'إعادة تعيين',
+                text: LangKeys.resetFilters.tr(),
                 gradientColors: false,
                 color: Colors.white,
                 textColor: AppColors.primaryDark,
@@ -894,42 +900,15 @@ Widget _buildNumberField({
   );
 }
 
-String _operationText(String value) {
-  switch (value) {
-    case 'sell':
-      return 'بيع';
-    case 'rent_out':
-      return 'تأجير';
-    default:
-      return value;
-  }
-}
+/// نوع العملية والإطلالة بييجوا من الـ API كقيم إنجليزية ثابتة
+/// (`sell`, `water_view` ...).
+///
+/// كانت الترجمة هنا عربي ثابت في `switch` خاص بالملف ده، فالفلتر كان بيفضل
+/// عربي في الواجهة الإنجليزية. `ApOptions` هي نفس الجدول اللي بتستخدمه
+/// إضافة العقار وتفاصيل الطلب، فبنعتمد عليها عشان نفس القيمة تتعرض بنفس
+/// الكلام في كل الشاشات.
+String _operationText(BuildContext context, String value) =>
+    ApOptions.label(value, context.isArabic);
 
-String _viewText(String value) {
-  switch (value) {
-    case 'water_view':
-      return 'اطلاله مائيه';
-    case 'gardens_and_landscape':
-      return 'حدائق ولاندسكيب';
-    case 'street':
-      return 'شارع';
-    case 'entertainment_area':
-      return 'منطقة ترفيهية';
-    case 'garden':
-      return 'حديقة';
-    case 'main_street':
-      return 'شارع رئيسي';
-    case 'square':
-      return 'ميدان';
-    case 'side_street':
-      return 'شارع جانبي';
-    case 'rear_view':
-      return 'خلفية';
-    case 'swimming_pool':
-      return 'حمام سباحة';
-    case 'all_of_the_above':
-      return 'كل ما سبق';
-    default:
-      return value;
-  }
-}
+String _viewText(BuildContext context, String value) =>
+    ApOptions.label(value, context.isArabic);

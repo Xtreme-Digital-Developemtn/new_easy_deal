@@ -214,7 +214,7 @@ class UnitInformation extends StatelessWidget {
           .map((e) => _formatValue(key, e, isArabic))
           .whereType<String>()
           .toList();
-      return parts.isEmpty ? null : parts.join('، ');
+      return parts.isEmpty ? null : parts.join(LangKeys.listSeparator.tr());
     }
 
     if (value is num) {
@@ -244,7 +244,7 @@ class UnitInformation extends StatelessWidget {
       _moneyKeys.contains(key) ? '$number ${LangKeys.egp.tr()}' : number;
 
   String _withUnit(String key, String value) =>
-      key == 'unitArea' ? '$value متر مربع' : value;
+      key == 'unitArea' ? '$value ${LangKeys.squareMeter.tr()}' : value;
 
   String _formatNumber(num value, bool isArabic) {
     return NumberLocalization.format(value, isArabic ? 'ar' : 'en');

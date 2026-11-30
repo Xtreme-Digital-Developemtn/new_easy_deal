@@ -1,3 +1,4 @@
+import 'package:easy_deal/core/helpers/app_date.dart';
 import 'package:easy_deal/features/broker_features/broker_home/presentation/view_model/broker_home_cubit.dart';
 import 'package:easy_deal/features/broker_features/broker_home/presentation/view_model/broker_home_states.dart';
 import 'package:easy_deal/main_imports.dart';
@@ -421,40 +422,12 @@ class _LastRequestsState extends State<LastRequests> {
     }
   }
 
+  /// كان جدول شهور عربي ثابت بيستبدل الاسم الإنجليزي بالعربي، فالتاريخ كان
+  /// بيفضل عربي في الواجهة الإنجليزية — وكمان التاريخ الـ ISO كان بيتعرض
+  /// بأرقام لاتينية في الواجهة العربية.
   String _formatDate(String? dateStr) {
     if (dateStr == null || dateStr.isEmpty) return '-';
-
-    const months = {
-      'Jan': 'يناير',
-      'Feb': 'فبراير',
-      'Mar': 'مارس',
-      'Apr': 'أبريل',
-      'May': 'مايو',
-      'Jun': 'يونيو',
-      'Jul': 'يوليو',
-      'Aug': 'أغسطس',
-      'Sep': 'سبتمبر',
-      'Oct': 'أكتوبر',
-      'Nov': 'نوفمبر',
-      'Dec': 'ديسمبر',
-    };
-
-    if (dateStr.contains('T')) {
-      try {
-        final date = DateTime.parse(dateStr);
-        return '${date.day}/${date.month}/${date.year}';
-      } catch (_) {
-        return dateStr;
-      }
-    }
-
-    for (final entry in months.entries) {
-      if (dateStr.contains(entry.key)) {
-        return dateStr.replaceAll(entry.key, entry.value);
-      }
-    }
-
-    return dateStr;
+    return AppDate.short(dateStr, fallback: dateStr) ?? '-';
   }
 
   Widget _buildStatus(String? status) {

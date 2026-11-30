@@ -1,4 +1,5 @@
 import 'package:easy_localization/easy_localization.dart';
+import '../../../data/config/request_translations.dart';
 import '../../../../../main_imports.dart';
 
 class RequestsFilterResult {
@@ -118,10 +119,10 @@ Future<RequestsFilterResult?> showRequestsFilterSheet(
                         Gap(24.h),
 
                         _buildDropdown(
-                          label: 'حالة الطلب',
+                          label: LangKeys.requestStatus.tr(),
                           value: selectedStatus,
                           items: _statusOptions,
-                          displayFn: _statusText,
+                          displayFn: (v) => _statusText(context, v),
                           onChanged: (v) =>
                               setState(() => selectedStatus = v),
                         ),
@@ -131,7 +132,7 @@ Future<RequestsFilterResult?> showRequestsFilterSheet(
                           label: LangKeys.dealType.tr(),
                           value: selectedType,
                           items: _typeOptions,
-                          displayFn: _typeText,
+                          displayFn: (v) => _typeText(context, v),
                           onChanged: (v) =>
                               setState(() => selectedType = v),
                         ),
@@ -141,7 +142,7 @@ Future<RequestsFilterResult?> showRequestsFilterSheet(
                           label: LangKeys.scopeOfSpecialization.tr(),
                           value: selectedScope,
                           items: _specializationScopeOptions,
-                          displayFn: _scopeText,
+                          displayFn: (v) => _scopeText(context, v),
                           onChanged: (v) =>
                               setState(() => selectedScope = v),
                         ),
@@ -172,7 +173,7 @@ Future<RequestsFilterResult?> showRequestsFilterSheet(
                         children: [
                           Expanded(
                             child: CustomButton(
-                              text: 'إعادة تعيين',
+                              text: LangKeys.resetFilters.tr(),
                               gradientColors: false,
                               color: Colors.white,
                               textColor: AppColors.primaryDark,
@@ -282,47 +283,15 @@ Widget _buildDropdown({
   );
 }
 
-String _statusText(String value) {
-  switch (value) {
-    case 'new':
-      return 'جديد';
-    case 'in_processing':
-      return 'قيد المعالجة';
-    case 'finished':
-      return 'منتهي';
-    default:
-      return value;
-  }
-}
 
-String _typeText(String value) {
-  switch (value) {
-    case 'sell':
-      return 'بيع';
-    case 'purchasing':
-      return 'شراء';
-    case 'rent_out':
-      return 'تأجير';
-    case 'rent_in':
-      return 'استئجار';
-    default:
-      return value;
-  }
-}
+/// الترجمة بقت من `RequestTranslations` بدل ثلاث `switch` عربي ثابت كانوا
+/// هنا: نفس القيم موجودة هناك (بالعربي والإنجليزي)، وكانوا اختلفوا فعلاً في
+/// صياغة بعض القيم عن اللي بتتعرض في قايمة الطلبات.
+String _statusText(BuildContext context, String value) =>
+    RequestTranslations.status(value, context.isArabic);
 
-String _scopeText(String value) {
-  switch (value) {
-    case 'purchase_sell_outside_compound':
-      return 'بيع وشراء خارج كمبوند';
-    case 'primary_inside_compound':
-      return 'بيع أولي داخل كمبوند';
-    case 'resale_inside_compound':
-      return 'بيع ثانوي داخل كمبوند';
-    case 'rentals_outside_compound':
-      return 'إيجارات خارج كمبوند';
-    case 'rentals_inside_compound':
-      return 'إيجارات داخل كمبوند';
-    default:
-      return value;
-  }
-}
+String _typeText(BuildContext context, String value) =>
+    RequestTranslations.type(value, context.isArabic);
+
+String _scopeText(BuildContext context, String value) =>
+    RequestTranslations.specializationScope(value, context.isArabic);

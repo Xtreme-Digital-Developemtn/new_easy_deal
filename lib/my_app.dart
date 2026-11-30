@@ -38,6 +38,32 @@ class MyApp extends StatelessWidget {
   }
   @override
   Widget build(BuildContext context) {
+    // اللغة بتتقرأ من `EasyLocalization` اللي فوق الشجرة دي، فالـ build
+    // بيعاد لوحده مع كل تغيير للغة.
+    //
+    // قبل كده كانت جوه `BlocBuilder<LanguageCubit>` وبننادي
+    // `context.setLocale(locale)` جوه الـ build: تعديل حالة وسط البناء،
+    // وكمان كان بيرجّع اللغة للقيمة الابتدائية بتاعة الكيوبت (اللي كانت
+    // `ar` ثابتة) فاختيار الإنجليزي ما كانش بيعيش بعد قفل التطبيق.
+    final locale = context.locale;
+
+    // `easy_localization` بتحفظ اللغة في مفتاح بتاعها، وإحنا بنقرا
+    // `StorageKeys.language` في إنترسيبتور الـ Dio (هيدر `Accept-Language`)
+    // عشان مفيش context هناك. بنخلي المفتاحين متساويين دايماً، وإلا ممكن
+    // تبقى الواجهة إنجليزي والسيرفر لسه بيرد عربي.
+    if (CacheHelper.getData(key: StorageKeys.language) != locale.languageCode) {
+      CacheHelper.saveData(
+        key: StorageKeys.language,
+        value: locale.languageCode,
+      );
+    }
+
+    // `easy_localization` ما بتعيّنش `Intl.defaultLocale`، فأي `DateFormat`
+    // أو `NumberFormat` بينادى من غير locale كان بيستخدم الإنجليزي (أو لغة
+    // الجهاز) مهما كانت لغة التطبيق. `ar_EG` عشان الأرقام تطلع عربية (١٢٣)
+    // — `ar` لوحدها في حزمة `intl` أرقامها لاتينية.
+    Intl.defaultLocale = locale.languageCode == 'ar' ? 'ar_EG' : 'en';
+
     return ScreenUtilInit(
       designSize: const Size(375, 812),
       minTextAdapt: true,
@@ -71,14 +97,13 @@ class MyApp extends StatelessWidget {
                     getIt.get<ProfileRepoImpl>())..loadCurrentUser()..getSocialMedia()),
 
               ],
-              child: BlocBuilder<LanguageCubit, Locale>(
-                builder: (context, locale) {
-                  context.setLocale(locale);
+              child: Builder(
+                builder: (context) {
                   return MaterialApp(
                     navigatorKey: navigatorKey,
                     localizationsDelegates: context.localizationDelegates,
                     supportedLocales: context.supportedLocales,
-                    locale: context.locale,
+                    locale: locale,
                     debugShowCheckedModeBanner: false,
                     title: "Easy Deal",
                     theme: ThemeData(

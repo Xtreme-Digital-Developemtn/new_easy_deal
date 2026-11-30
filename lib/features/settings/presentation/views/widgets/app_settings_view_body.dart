@@ -13,8 +13,8 @@ class AppSettingsViewBody extends StatelessWidget {
       padding:   EdgeInsets.all(20.0.r),
       child: Column(
         children: [
-           NotificationsAlert(),
-          Appearance(),
+          //  NotificationsAlert(),
+          // Appearance(),
           Language(),
         ],
       ),

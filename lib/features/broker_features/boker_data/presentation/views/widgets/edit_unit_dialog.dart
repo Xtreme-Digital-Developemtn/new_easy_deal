@@ -1,3 +1,4 @@
+import 'package:easy_deal/core/shared_cubits/lang_cubit/lang_cubit.dart';
 import 'package:easy_deal/core/utils/toast/toast.dart';
 import 'package:easy_deal/features/broker_features/boker_data/data/models/broker_units_model.dart';
 import 'package:easy_deal/features/broker_features/boker_data/presentation/view_model/broker_data_cubit.dart';
@@ -134,11 +135,15 @@ class _EditUnitDialogState extends State<EditUnitDialog> {
     _floorNumberCtrl = TextEditingController(text: u.additionalDetails?.floorNumber?.toString() ?? '');
     _shopActivityCtrl = TextEditingController(text: u.additionalDetails?.shopActivity?.toString() ?? '');
 
-    final subAreaName = (u.subArea?.nameAr?.toString().trim().isNotEmpty ?? false)
-        ? u.subArea!.nameAr.toString()
-        : (u.subArea?.nameEn?.toString().trim().isNotEmpty ?? false)
-            ? u.subArea!.nameEn.toString()
-            : '';
+    // كانت بتفضّل العربي دايماً مهما كانت لغة التطبيق. مش بنستخدم
+    // `context.isArabic` هنا لأن `Localizations` مش مضمونة جوه `initState`،
+    // فبنقرا اللغة المحفوظة على طول.
+    final isArabic = LanguageCubit.currentCode == 'ar';
+    final subAreaAr = u.subArea?.nameAr?.toString().trim() ?? '';
+    final subAreaEn = u.subArea?.nameEn?.toString().trim() ?? '';
+    final subAreaName = isArabic
+        ? (subAreaAr.isNotEmpty ? subAreaAr : subAreaEn)
+        : (subAreaEn.isNotEmpty ? subAreaEn : subAreaAr);
     _subAreaCtrl = TextEditingController(text: subAreaName);
 
     _selectedType = _kUnitTypes.contains(u.type?.toString().toLowerCase())

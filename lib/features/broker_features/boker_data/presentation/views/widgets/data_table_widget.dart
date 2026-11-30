@@ -327,8 +327,12 @@ class DataTableWidget extends StatelessWidget {
         DataCell(_cell(_val(item.ownerName))),
         DataCell(_cell(_val(item.ownerPhone))),
         DataCell(_cell(_val(BrokerTextHelper.projectTypeText(item.compoundType ?? '')))),
-        DataCell(_cell(_val(item.city?.nameAr))),
-        DataCell(_cell(_val(item.area?.nameAr))),
+        // كانت `nameAr` لوحدها: المدينة والمنطقة كانوا بيفضلوا عربي في
+        // الواجهة الإنجليزية.
+        DataCell(_cell(_val(
+            context.localizedName(item.city?.nameAr, item.city?.nameEn)))),
+        DataCell(_cell(_val(
+            context.localizedName(item.area?.nameAr, item.area?.nameEn)))),
         DataCell(_cell(_val(BrokerTextHelper.unitOperationText(
             item.unitOperation?.toString() ?? '')))),
         DataCell(_cell(

@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:pretty_dio_logger/pretty_dio_logger.dart';
 
 import '../../../main_imports.dart';
+import '../../shared_cubits/lang_cubit/lang_cubit.dart';
 import '../../shared_cubits/session/app_session.dart';
  class ApiService {
   final Dio _dio;
@@ -19,8 +20,7 @@ import '../../shared_cubits/session/app_session.dart';
           // من غير الهيدر ده رسائل التحقق الجاية من السيرفر (زي "رقم الهاتف
           // مستخدم بالفعل") كانت بتوصل بلغة السيرفر الافتراضية مهما كانت لغة
           // التطبيق.
-          options.headers["Accept-Language"] =
-              CacheHelper.getData(key: StorageKeys.language) ?? "ar";
+          options.headers["Accept-Language"] = LanguageCubit.currentCode;
 
           if (options.extra['public'] != true) {
             if (CacheTokenManger.userToken != null &&
