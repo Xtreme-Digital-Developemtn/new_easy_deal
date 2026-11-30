@@ -30,6 +30,7 @@
     "profile": "البروفايل",
     "reviews": "التقييمات",
     "exploreTheSites": "استكشف المواقع",
+    "successPartners": "شركاء النجاح",
     "bestSellerUnits": "الوحدات الأكثر مبيعاً",
     "latestArticles": "أحدث المقالات",
     "editProfile": "تعديل الملف الشخصي",

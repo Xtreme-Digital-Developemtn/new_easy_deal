@@ -126,6 +126,34 @@ class HomeCubit extends Cubit<HomeStates> {
     "assets/images/jpgs/locations/4.jpg",
   ];
 
+  /// شركاء النجاح - صور فقط
+  /// صور مؤقتة من صور التطبيق، هتتغير بصور الشركاء الحقيقية
+  List<String> successPartnersImages = [
+    "assets/images/pngs/almarasem-development.jpeg",
+    "assets/images/pngs/cleopatra.jpeg",
+    "assets/images/pngs/mountainview.jpeg",
+    "assets/images/pngs/sodic.jpeg",
+    "assets/images/pngs/WhatsApp Image 2026-10-29 at 2.09.23 PM.jpeg",
+    "assets/images/pngs/WhatsApp Image 2026-10-29 at 2.09.24 PM.jpeg",
+    "assets/images/pngs/WhatsApp Image 2026-10-29 at 2.09.24 PM (1).jpeg",
+    "assets/images/pngs/WhatsApp Image 2026-10-29 at 2.09.24 PM (2).jpeg",
+    "assets/images/pngs/WhatsApp Image 2026-10-29 at 2.09.24 PM (3).jpeg",
+    "assets/images/pngs/WhatsApp Image 2026-10-29 at 2.09.25 PM.jpeg",
+    "assets/images/pngs/WhatsApp Image 2026-10-29 at 2.09.25 PM (1).jpeg",
+    "assets/images/pngs/WhatsApp Image 2026-10-29 at 2.09.25 PM (2).jpeg",
+    "assets/images/pngs/WhatsApp Image 2026-10-29 at 2.09.25 PM (3).jpeg",
+    "assets/images/pngs/WhatsApp Image 2026-10-29 at 2.09.26 PM.jpeg",
+    "assets/images/pngs/WhatsApp Image 2026-10-29 at 2.09.26 PM (1).jpeg",
+    "assets/images/pngs/WhatsApp Image 2026-10-29 at 2.09.26 PM (2).jpeg",
+    "assets/images/pngs/WhatsApp Image 2026-10-29 at 2.09.27 PM.jpeg",
+    "assets/images/pngs/WhatsApp Image 2026-10-29 at 2.09.27 PM (1).jpeg",
+    "assets/images/pngs/WhatsApp Image 2026-10-29 at 2.09.27 PM (2).jpeg",
+    "assets/images/pngs/WhatsApp Image 2026-10-29 at 2.09.28 PM.jpeg",
+    "assets/images/pngs/WhatsApp Image 2026-10-29 at 2.09.28 PM (1).jpeg",
+    "assets/images/pngs/WhatsApp Image 2026-10-29 at 2.09.28 PM (2).jpeg",
+    "assets/images/pngs/WhatsApp Image 2026-10-29 at 2.09.29 PM.jpeg",
+  ];
+
 
 
 }

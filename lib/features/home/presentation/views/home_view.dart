@@ -4,6 +4,7 @@ import 'package:easy_deal/features/home/presentation/views/widgets/explore_the_s
 import 'package:easy_deal/features/home/presentation/views/widgets/get_started.dart';
 import 'package:easy_deal/features/home/presentation/views/widgets/home_slider_images.dart';
 import 'package:easy_deal/features/home/presentation/views/widgets/latest_articles.dart';
+import 'package:easy_deal/features/home/presentation/views/widgets/success_partners.dart';
  import '../../../../main_imports.dart';
 
 class HomeView extends StatelessWidget {
@@ -48,6 +49,9 @@ class HomeView extends StatelessWidget {
           ),
           SliverToBoxAdapter(
             child: const ExploreTheSites(),
+          ),
+          SliverToBoxAdapter(
+            child: const SuccessPartners(),
           ),
           SliverToBoxAdapter(
             child: const LatestArticles(),

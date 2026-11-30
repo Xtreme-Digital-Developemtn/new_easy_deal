@@ -30,6 +30,7 @@
     "profile": "Profile",
     "reviews": "Reviews",
     "exploreTheSites": "Explore The Sites",
+    "successPartners": "Success Partners",
     "bestSellerUnits": "Best Seller Units",
     "latestArticles": "Latest Articles",
     "editProfile": "Edit Profile",

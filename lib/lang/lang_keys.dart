@@ -29,6 +29,7 @@ abstract class LangKeys {
   static const String profile = "profile";
   static const String reviews = "reviews";
   static const String exploreTheSites = "exploreTheSites";
+  static const String successPartners = "successPartners";
   static const String bestSellerUnits = "bestSellerUnits";
   static const String latestArticles = "latestArticles";
   static const String editProfile = "editProfile";
