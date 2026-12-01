@@ -179,10 +179,10 @@ class RentalOutsideCompoundConfigService {
       StepperConfiguration(
         key: 'rentals_outside_compound_rent_out_hotels',
         inputs: [
-          ..._createRentOutOutsideCompoundLocationInputs(),
-          ..._createRentOutOutsideHotelsInformationInputs(),
-          ..._createMediaInputs(),
-          ..._createRentOutOutsideCompoundSpecificFinancialInputs(),
+          ..._createRentOutOutsideCompoundHotelsLocationInputs(),
+          ..._createRentOutOutsideCompoundHotelsUnitInformationInputs(),
+          ..._createRentOutOutsideCompoundHotelsMediaInputs(),
+          ..._createRentOutOutsideCompoundHotelsFinancialInputs(),
         ],
       ),
       // RENT-IN OUTSIDE COMPOUND CONFIGURATIONS
@@ -692,22 +692,229 @@ class RentalOutsideCompoundConfigService {
     ];
   }
 
-  List<InputConfig> _createRentOutOutsideHotelsInformationInputs() {
-    return [
-      const InputConfig(step: 3, name: 'subUnitType', type: InputFieldType.select, label: 'SubUnit Type'),
-      const InputConfig(step: 3, name: 'unitNumber', type: InputFieldType.text, label: 'Unit Number'),
-      const InputConfig(step: 3, name: 'buildingNumber', type: InputFieldType.text, label: 'رقم العقار'),
-      const InputConfig(step: 3, name: 'unitArea', type: InputFieldType.number, label: 'Unit Area (m²)'),
-      const InputConfig(step: 3, name: 'rooms', type: InputFieldType.number, label: 'Number of Rooms'),
-      const InputConfig(step: 3, name: 'bathRooms', type: InputFieldType.number, label: 'Number of Bathrooms'),
-      const InputConfig(step: 3, name: 'floor', type: InputFieldType.select, label: 'Floor', options: sellFloorTypesOptions),
-      const InputConfig(step: 3, name: 'floorNumber', type: InputFieldType.number, label: 'Floor Number'),
-      const InputConfig(step: 3, name: 'unitView', type: InputFieldType.select, label: 'Unit View', options: sellVacationUnitViewTypesOptions),
-      const InputConfig(step: 3, name: 'unitFacing', type: InputFieldType.select, label: 'Unit Facing', options: unitFacingTypesOptions),
-      const InputConfig(step: 3, name: 'finishingStatus', type: InputFieldType.select, label: 'Finishing Status', options: rentalFinishingStatusTypesOptions),
-      const InputConfig(step: 3, name: 'furnishingStatus', type: InputFieldType.select, label: 'Furnishing Status', options: sellHotelFurnishingStatusOptions),
-      const InputConfig(step: 3, name: 'otherAccessories', type: InputFieldType.multiSelect, label: 'Available Accessories', options: specificOtherAccessoriesOptions),
-      const InputConfig(step: 3, name: 'notes', type: InputFieldType.textarea, label: 'Property Description'),
+  // ==========================================================================
+  // RENT-OUT / OUTSIDE COMPOUND / HOTELS (وحدة فندقية) — الحالة المعتمدة
+  // الحقول والترتيب والإجبارية هنا متطابقة مع الحالة المعتمدة، ومعزولة في
+  // بيلدرز خاصة بالمفتاح ده لوحده عشان متأثرش على أي مفتاح تاني.
+  // ==========================================================================
+
+  /// خطوة 2 — المدينة والمنطقة والمنطقة الفرعية (ومعاها «أخرى») بيرسمهم الـ
+  /// widget نفسه، والباقي بيترسم بترتيب القائمة دي: العنوان بالتفصيل، رابط الموقع.
+  /// مفيش «اسم الكمبوند» لأن النطاق خارج كمبوند.
+  List<InputConfig> _createRentOutOutsideCompoundHotelsLocationInputs() {
+    return const [
+      InputConfig(
+        step: 2,
+        name: 'detailedAddress',
+        type: InputFieldType.text,
+        label: 'Detailed Address',
+        requiredOverride: true,
+      ),
+      InputConfig(
+        step: 2,
+        name: 'addressLink',
+        type: InputFieldType.url,
+        label: 'رابط الموقع على خرائط جوجل',
+        requiredOverride: false,
+      ),
+      InputConfig(
+        step: 2,
+        name: 'cityId',
+        type: InputFieldType.select,
+        label: 'City',
+        requiredOverride: true,
+      ),
+      InputConfig(
+        step: 2,
+        name: 'areaId',
+        type: InputFieldType.select,
+        label: 'Area',
+        requiredOverride: true,
+      ),
+      InputConfig(
+        step: 2,
+        name: 'subAreaId',
+        type: InputFieldType.select,
+        label: 'Sub Area',
+        requiredOverride: false,
+      ),
+    ];
+  }
+
+  /// خطوة 3 — بيانات الوحدة بالترتيب المعتمد (بدون رقم الدور).
+  List<InputConfig> _createRentOutOutsideCompoundHotelsUnitInformationInputs() {
+    return const [
+      InputConfig(
+        step: 3,
+        name: 'subUnitType',
+        type: InputFieldType.select,
+        label: 'SubUnit Type',
+        options: apartmentSubUnitTypeOptions,
+        requiredOverride: true,
+      ),
+      InputConfig(
+        step: 3,
+        name: 'unitNumber',
+        type: InputFieldType.text,
+        label: 'Unit Number',
+        requiredOverride: true,
+      ),
+      InputConfig(
+        step: 3,
+        name: 'buildingNumber',
+        type: InputFieldType.text,
+        label: 'رقم العقار',
+        requiredOverride: true,
+      ),
+      InputConfig(
+        step: 3,
+        name: 'unitArea',
+        type: InputFieldType.number,
+        label: 'Unit Area (m²)',
+        requiredOverride: true,
+      ),
+      InputConfig(
+        step: 3,
+        name: 'rooms',
+        type: InputFieldType.number,
+        label: 'Number of Rooms',
+        requiredOverride: true,
+      ),
+      InputConfig(
+        step: 3,
+        name: 'bathRooms',
+        type: InputFieldType.number,
+        label: 'Number of Bathrooms',
+        requiredOverride: true,
+      ),
+      InputConfig(
+        step: 3,
+        name: 'floor',
+        type: InputFieldType.select,
+        label: 'Floor',
+        options: sellFloorTypesOptions,
+        requiredOverride: true,
+      ),
+      InputConfig(
+        step: 3,
+        name: 'unitView',
+        type: InputFieldType.select,
+        label: 'View',
+        options: sellVacationUnitViewTypesOptions,
+        requiredOverride: true,
+      ),
+      // موقع الوحدة من الواجهة — اختياري في الحالة المعتمدة.
+      InputConfig(
+        step: 3,
+        name: 'unitFacing',
+        type: InputFieldType.select,
+        label: 'unitLocationFromTheFront',
+        options: unitFacingTypesOptions,
+        requiredOverride: false,
+      ),
+      InputConfig(
+        step: 3,
+        name: 'finishingStatus',
+        type: InputFieldType.select,
+        label: 'Finishing Status',
+        options: rentalFinishingStatusTypesOptions,
+        requiredOverride: true,
+      ),
+      InputConfig(
+        step: 3,
+        name: 'furnishingStatus',
+        type: InputFieldType.select,
+        label: 'Furnishing Status',
+        options: sellHotelFurnishingStatusOptions,
+        requiredOverride: true,
+      ),
+      InputConfig(
+        step: 3,
+        name: 'otherAccessories',
+        type: InputFieldType.multiSelect,
+        label: 'otherLuxuries',
+        options: specificOtherAccessoriesOptions,
+        requiredOverride: false,
+      ),
+      InputConfig(
+        step: 3,
+        name: 'notes',
+        type: InputFieldType.textarea,
+        label: 'Notes',
+        requiredOverride: false,
+      ),
+    ];
+  }
+
+  /// خطوة 4 — الصورة الرئيسية وصور المعرض بس (بدون فيديو ولا ماستر بلان).
+  List<InputConfig> _createRentOutOutsideCompoundHotelsMediaInputs() {
+    return const [
+      InputConfig(
+        step: 4,
+        name: 'mainImage',
+        type: InputFieldType.file,
+        label: 'Main Image',
+        requiredOverride: false,
+      ),
+      InputConfig(
+        step: 4,
+        name: 'galleryImages',
+        type: InputFieldType.file,
+        label: 'galleryImagesWithFinancialStatement',
+        requiredOverride: false,
+      ),
+    ];
+  }
+
+  /// خطوة 5 — المعلومات المالية بالترتيب المعتمد، و«قيمة التأمين» بتظهر تحت
+  /// «التأمين المطلوب» بس لما يختار «مبلغ ثابت».
+  List<InputConfig> _createRentOutOutsideCompoundHotelsFinancialInputs() {
+    return const [
+      InputConfig(
+        step: 5,
+        name: 'rentRecurrence',
+        type: InputFieldType.select,
+        label: 'rentFrequency',
+        options: rentRecurrenceOptions,
+        requiredOverride: true,
+      ),
+      InputConfig(
+        step: 5,
+        name: 'requiredInsurance',
+        type: InputFieldType.select,
+        label: 'Required Insurance',
+        options: requiredInsuranceTypesOptions,
+        requiredOverride: false,
+      ),
+      InputConfig(
+        step: 5,
+        name: 'requiredInsuranceValue',
+        type: InputFieldType.number,
+        label: 'requiredInsuranceValue',
+        requiredOverride: false,
+      ),
+      InputConfig(
+        step: 5,
+        name: 'unitPriceMonthly',
+        type: InputFieldType.number,
+        label: 'Monthly Unit Price',
+        requiredOverride: false,
+      ),
+      InputConfig(
+        step: 5,
+        name: 'unitPriceDaily',
+        type: InputFieldType.number,
+        label: 'Daily Unit Price',
+        requiredOverride: false,
+      ),
+      InputConfig(
+        step: 5,
+        name: 'otherExpenses',
+        type: InputFieldType.multiSelect,
+        label: 'Other Expenses (Tenant Responsibility)',
+        options: otherExpensesOptions,
+        requiredOverride: false,
+      ),
     ];
   }
 
@@ -734,19 +941,6 @@ class RentalOutsideCompoundConfigService {
       const InputConfig(step: 5, name: 'rentRecurrence', type: InputFieldType.select, label: 'Rent Recurrence', options: createRentOutOutsideCompoundFinancialInputsWithoutDaily),
       const InputConfig(step: 5, name: 'requiredInsurance', type: InputFieldType.select, label: 'Required Insurance', options: requiredInsuranceTypesOptions),
       const InputConfig(step: 5, name: 'requiredInsuranceValue', type: InputFieldType.text, label: 'Required Insurance Value'),
-      const InputConfig(step: 5, name: 'otherExpenses', type: InputFieldType.multiSelect, label: 'Other Expenses (Tenant Responsibility)', options: otherExpensesOptions),
-    ];
-  }
-
-  List<InputConfig> _createRentOutOutsideCompoundSpecificFinancialInputs() {
-    return [
-      const InputConfig(step: 5, name: 'rentRecurrence', type: InputFieldType.select, label: 'Rent Recurrence', options: rentRecurrenceOptions),
-      const InputConfig(step: 5, name: 'requiredInsurance', type: InputFieldType.select, label: 'Required Insurance', options: requiredInsuranceTypesOptions),
-      const InputConfig(step: 5, name: 'requiredInsuranceValue', type: InputFieldType.text, label: 'Required Insurance Value'),
-      const InputConfig(step: 5, name: 'unitPriceMonthly', type: InputFieldType.number, label: 'Monthly Unit Price'),
-      const InputConfig(step: 5, name: 'unitPriceMonthlySuggestions', type: InputFieldType.checkbox, label: 'Monthly Unit Price Suggestions'),
-      const InputConfig(step: 5, name: 'unitPriceDaily', type: InputFieldType.number, label: 'Daily Unit Price'),
-      const InputConfig(step: 5, name: 'unitPriceDailySuggestions', type: InputFieldType.checkbox, label: 'Daily Unit Price Suggestions'),
       const InputConfig(step: 5, name: 'otherExpenses', type: InputFieldType.multiSelect, label: 'Other Expenses (Tenant Responsibility)', options: otherExpensesOptions),
     ];
   }
