@@ -204,6 +204,7 @@
     "mainImage": "Main Image",
     "unitInMasterPlanImage": "Unit in Master Plan Image",
     "galleryImages": "Gallery Images",
+    "galleryImagesWithFinancialStatement": "Gallery Images (financial statement image, if any)",
     "video": "Video",
     "paymentSystem": "Payment System",
     "price": "Price",

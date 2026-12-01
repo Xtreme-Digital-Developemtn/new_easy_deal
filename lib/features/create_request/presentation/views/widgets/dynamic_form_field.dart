@@ -57,6 +57,8 @@ class _DynamicFormFieldState extends State<DynamicFormField> {
         return cubit.shouldShowFloorNumber;
       case 'deliveryDate':
         return cubit.shouldShowDeliveryDate;
+      case 'requiredInsuranceValue':
+        return cubit.shouldShowRequiredInsuranceValue;
       case 'unitNumber':
       case 'buildingNumber':
       case 'unitArea':

@@ -204,6 +204,7 @@
     "mainImage": "الصورة الرئيسية",
     "unitInMasterPlanImage": "رفع صوره الماستر بلان",
     "galleryImages": "صور المعرض",
+    "galleryImagesWithFinancialStatement": "صور المعرض (صورة البيان المالي ان وجد)",
     "video": "فيديو",
     "paymentSystem": "نظام الدفع",
     "price": "السعر",

@@ -56,6 +56,14 @@ class CreateRequestCubit extends Cubit<CreateRequestStates> {
       _validatePriceRange(name);
     }
 
+    // لو «التأمين المطلوب» رجع لـ شهر/شهرين، قيمة التأمين بتتخفي فبنفضّيها
+    // عشان متتبعتش للسيرفر بقيمة قديمة.
+    if (name == 'requiredInsurance' && !shouldShowRequiredInsuranceValue) {
+      formValues.remove('requiredInsuranceValue');
+      controllers['requiredInsuranceValue']?.clear();
+      formErrors.remove('requiredInsuranceValue');
+    }
+
     emit(FormValueChangedState());
   }
 
@@ -661,11 +669,23 @@ class CreateRequestCubit extends Cubit<CreateRequestStates> {
   bool get isRentInInsideCompoundHotels =>
       configKey == 'rentals_inside_compound_rent_in_hotels';
 
+  /// إيجارات داخل كمبوند / تأجير / وحدة فندقية — ليه حالة حقول خاصة بيه.
+  bool get isRentOutInsideCompoundHotels =>
+      configKey == 'rentals_inside_compound_rent_out_hotels';
+
+  /// «قيمة التأمين» بتظهر تحت «التأمين المطلوب» بس لما يختار «مبلغ ثابت»،
+  /// ومبتظهرش مع «شهر» أو «شهرين». الشرط ده خاص بمفتاح «تأجير داخل كمبوند /
+  /// وحدة فندقية» بس، وباقي المفاتيح الحقل فيها ظاهر زي ما هو.
+  bool get shouldShowRequiredInsuranceValue {
+    if (!isRentOutInsideCompoundHotels) return true;
+    return getFormValueString('requiredInsurance') == 'fixed_amount';
+  }
+
   /// حقول بيانات الوحدة اللي بتتخطى في التحقق.
-  /// في مفتاح «استئجار داخل كمبوند / وحدة فندقية» الحقول دي إجبارية بالحالة
-  /// المعتمدة، فمبتتخطاش. باقي المفاتيح سلوكها زي ما هو.
+  /// في مفاتيح «داخل كمبوند / وحدة فندقية» (استئجار وتأجير) الحقول دي إجبارية
+  /// بالحالة المعتمدة، فمبتتخطاش. باقي المفاتيح سلوكها زي ما هو.
   Set<String> get _hiddenUnitFieldsForValidation {
-    if (isRentInInsideCompoundHotels) return <String>{};
+    if (isRentInInsideCompoundHotels || isRentOutInsideCompoundHotels) return <String>{};
     return shouldShowHotelUnitFields ? <String>{} : _insideCompoundApartmentHotelFields.toSet();
   }
 
@@ -996,6 +1016,9 @@ class CreateRequestCubit extends Cubit<CreateRequestStates> {
       for (int i = 0; i < galleryImages.length; i++) {
         formData.files.add(MapEntry('attributes[galleryImages][$i]', await MultipartFile.fromFile(galleryImages[i].path, filename: 'gallery_$i.jpg')));
       }
+    }
+    if (unitInMasterPlanImage != null) {
+      formData.files.add(MapEntry('attributes[unitInMasterPlanImage]', await MultipartFile.fromFile(unitInMasterPlanImage!.path, filename: 'unit_in_master_plan.jpg')));
     }
     if (video != null) {
       formData.files.add(MapEntry('attributes[video][0]', await MultipartFile.fromFile(video!.path, filename: 'video.mp4')));

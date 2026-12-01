@@ -211,6 +211,7 @@ abstract class LangKeys {
   static const String mainImage = 'mainImage';
   static const String unitInMasterPlanImage = 'unitInMasterPlanImage';
   static const String galleryImages = 'galleryImages';
+  static const String galleryImagesWithFinancialStatement = 'galleryImagesWithFinancialStatement';
   static const String video = 'video';
   static const String paymentSystem = 'paymentSystem';
   static const String price = 'price';
