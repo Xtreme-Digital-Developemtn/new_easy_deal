@@ -342,9 +342,9 @@ class RentalOutsideCompoundConfigService {
       StepperConfiguration(
         key: 'rentals_outside_compound_rent_in_hotels',
         inputs: [
-          ..._createRentInOutsideCompoundLocationInputs(),
-          ..._createRentInOutsideCompoundHotels(),
-          ..._createRentInOutsideCompoundSpecificFinancialInputs(),
+          ..._createRentInOutsideCompoundHotelsLocationInputs(),
+          ..._createRentInOutsideCompoundHotelsUnitInformationInputs(),
+          ..._createRentInOutsideCompoundHotelsFinancialInputs(),
         ],
       ),
     ];
@@ -1297,21 +1297,157 @@ class RentalOutsideCompoundConfigService {
     ];
   }
 
-  List<InputConfig> _createRentInOutsideCompoundHotels() {
-    return [
-      const InputConfig(step: 3, name: 'subUnitType', type: InputFieldType.select, label: 'SubUnit Type'),
-      const InputConfig(step: 3, name: 'unitAreaMin', type: InputFieldType.number, label: 'Minimum Unit Area (m²)'),
-      const InputConfig(step: 3, name: 'unitAreaMax', type: InputFieldType.number, label: 'Maximum Unit Area (m²)'),
-      const InputConfig(step: 3, name: 'areaSuggestions', type: InputFieldType.checkbox, label: 'Area Suggestions'),
-      const InputConfig(step: 3, name: 'rentDuration', type: InputFieldType.select, label: 'Rent Duration', options: rentDurationOptions),
-      const InputConfig(step: 3, name: 'rentDateMin', type: InputFieldType.date, label: 'Rent Date Min'),
-      const InputConfig(step: 3, name: 'rentDateMax', type: InputFieldType.date, label: 'Rent Date Max'),
-      const InputConfig(step: 3, name: 'rooms', type: InputFieldType.number, label: 'Number of Rooms'),
-      const InputConfig(step: 3, name: 'bathRooms', type: InputFieldType.number, label: 'Number of Bathrooms'),
-      const InputConfig(step: 3, name: 'floor', type: InputFieldType.select, label: 'Floor', options: floorTypesOptions),
-      const InputConfig(step: 3, name: 'unitView', type: InputFieldType.select, label: 'View', options: specialPurchaseUnitViewTypesOptions),
-      const InputConfig(step: 3, name: 'finishingStatus', type: InputFieldType.select, label: 'Finishing Status', options: rentalinFinishingStatusTypesOptions),
-      const InputConfig(step: 3, name: 'furnishingStatus', type: InputFieldType.select, label: 'Furnishing Status', options: hotelFurnishingStatusOptions),
+  // ==========================================================================
+  // RENT-IN / OUTSIDE COMPOUND / HOTELS (وحدة فندقية) — الحالة المعتمدة
+  // الحقول والترتيب والإجبارية هنا متطابقة مع الحالة المعتمدة، ومعزولة في
+  // بيلدرز خاصة بالمفتاح ده لوحده عشان متأثرش على أي مفتاح تاني.
+  // الخطوات: 1 إعدادات الطلب، 2 الموقع، 3 بيانات الوحدة، 4 المعلومات المالية
+  // (حقول الخطوة المالية مسجّلة على step 5 لأن الاستئجار مفيهوش خطوة مستندات،
+  //  والـ cubit بيعرضها على الخطوة رقم 4).
+  // ==========================================================================
+
+  /// خطوة 2 — المدينة والمنطقة والمنطقة الفرعية (ومعاها «أخرى») بيرسمهم الـ
+  /// widget نفسه. مفيش «اسم الكمبوند» لأن النطاق خارج كمبوند، ومفيش عنوان
+  /// تفصيلي ولا رابط موقع لأن الطلب استئجار.
+  List<InputConfig> _createRentInOutsideCompoundHotelsLocationInputs() {
+    return const [
+      InputConfig(
+        step: 2,
+        name: 'cityId',
+        type: InputFieldType.select,
+        label: 'City',
+        requiredOverride: true,
+      ),
+      InputConfig(
+        step: 2,
+        name: 'areaId',
+        type: InputFieldType.select,
+        label: 'Area',
+        requiredOverride: true,
+      ),
+      InputConfig(
+        step: 2,
+        name: 'subAreaId',
+        type: InputFieldType.select,
+        label: 'Sub Area',
+        requiredOverride: false,
+      ),
+    ];
+  }
+
+  /// خطوة 3 — بيانات الوحدة بالترتيب المعتمد.
+  List<InputConfig> _createRentInOutsideCompoundHotelsUnitInformationInputs() {
+    return const [
+      InputConfig(
+        step: 3,
+        name: 'subUnitType',
+        type: InputFieldType.select,
+        label: 'SubUnit Type',
+        options: apartmentSubUnitTypeOptions,
+        requiredOverride: true,
+      ),
+      InputConfig(
+        step: 3,
+        name: 'unitAreaMin',
+        type: InputFieldType.number,
+        label: 'Minimum Unit Area (m²)',
+        requiredOverride: true,
+      ),
+      InputConfig(
+        step: 3,
+        name: 'unitAreaMax',
+        type: InputFieldType.number,
+        label: 'Maximum Unit Area (m²)',
+        requiredOverride: true,
+      ),
+      InputConfig(
+        step: 3,
+        name: 'rentDuration',
+        type: InputFieldType.select,
+        label: 'Rent Duration',
+        options: rentDurationOptions,
+        requiredOverride: true,
+      ),
+      InputConfig(
+        step: 3,
+        name: 'rentDateMin',
+        type: InputFieldType.date,
+        label: 'Rent Date Min',
+        requiredOverride: false,
+      ),
+      InputConfig(
+        step: 3,
+        name: 'rentDateMax',
+        type: InputFieldType.date,
+        label: 'Rent Date Max',
+        requiredOverride: false,
+      ),
+      InputConfig(
+        step: 3,
+        name: 'rooms',
+        type: InputFieldType.number,
+        label: 'Number of Rooms',
+        requiredOverride: true,
+      ),
+      InputConfig(
+        step: 3,
+        name: 'bathRooms',
+        type: InputFieldType.number,
+        label: 'Number of Bathrooms',
+        requiredOverride: true,
+      ),
+      InputConfig(
+        step: 3,
+        name: 'floor',
+        type: InputFieldType.select,
+        label: 'Floor',
+        options: floorTypesOptions,
+        requiredOverride: true,
+      ),
+      InputConfig(
+        step: 3,
+        name: 'unitView',
+        type: InputFieldType.select,
+        label: 'View',
+        options: purchaseVacationUnitViewTypesOptions,
+        requiredOverride: false,
+      ),
+      InputConfig(
+        step: 3,
+        name: 'finishingStatus',
+        type: InputFieldType.select,
+        label: 'Finishing Status',
+        options: rentalinFinishingStatusTypesOptions,
+        requiredOverride: true,
+      ),
+      InputConfig(
+        step: 3,
+        name: 'furnishingStatus',
+        type: InputFieldType.select,
+        label: 'Furnishing Status',
+        options: hotelFurnishingStatusOptions,
+        requiredOverride: true,
+      ),
+    ];
+  }
+
+  /// الخطوة المالية — الحد الأدنى والأقصى لمتوسط الإيجار الشهري فقط.
+  List<InputConfig> _createRentInOutsideCompoundHotelsFinancialInputs() {
+    return const [
+      InputConfig(
+        step: 5,
+        name: 'averageUnitPriceMonthlyMin',
+        type: InputFieldType.number,
+        label: 'Minimum Monthly Average Rent Price',
+        requiredOverride: true,
+      ),
+      InputConfig(
+        step: 5,
+        name: 'averageUnitPriceMonthlyMax',
+        type: InputFieldType.number,
+        label: 'Maximum Monthly Average Rent Price',
+        requiredOverride: true,
+      ),
     ];
   }
 

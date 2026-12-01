@@ -677,6 +677,10 @@ class CreateRequestCubit extends Cubit<CreateRequestStates> {
   bool get isRentOutOutsideCompoundHotels =>
       configKey == 'rentals_outside_compound_rent_out_hotels';
 
+  /// إيجارات خارج كمبوند / استئجار / وحدة فندقية — ليه حالة حقول خاصة بيه.
+  bool get isRentInOutsideCompoundHotels =>
+      configKey == 'rentals_outside_compound_rent_in_hotels';
+
   /// «قيمة التأمين» بتظهر تحت «التأمين المطلوب» بس لما يختار «مبلغ ثابت»،
   /// ومبتظهرش مع «شهر» أو «شهرين». الشرط ده خاص بمفاتيح «تأجير / وحدة فندقية»
   /// (داخل وخارج كمبوند) بس، وباقي المفاتيح الحقل فيها ظاهر زي ما هو.
@@ -686,13 +690,14 @@ class CreateRequestCubit extends Cubit<CreateRequestStates> {
   }
 
   /// حقول بيانات الوحدة اللي بتتخطى في التحقق.
-  /// في مفاتيح «وحدة فندقية» المعتمدة (استئجار وتأجير داخل كمبوند، وتأجير خارج
-  /// كمبوند) الحقول دي إجبارية بالحالة المعتمدة، فمبتتخطاش. باقي المفاتيح
-  /// سلوكها زي ما هو.
+  /// في مفاتيح «وحدة فندقية» المعتمدة (استئجار وتأجير داخل كمبوند، واستئجار
+  /// وتأجير خارج كمبوند) الحقول دي إجبارية بالحالة المعتمدة، فمبتتخطاش. باقي
+  /// المفاتيح سلوكها زي ما هو.
   Set<String> get _hiddenUnitFieldsForValidation {
     if (isRentInInsideCompoundHotels ||
         isRentOutInsideCompoundHotels ||
-        isRentOutOutsideCompoundHotels) {
+        isRentOutOutsideCompoundHotels ||
+        isRentInOutsideCompoundHotels) {
       return <String>{};
     }
     return shouldShowHotelUnitFields ? <String>{} : _insideCompoundApartmentHotelFields.toSet();
