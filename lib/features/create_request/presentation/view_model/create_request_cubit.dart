@@ -278,9 +278,7 @@ class CreateRequestCubit extends Cubit<CreateRequestStates> {
 
 
 
-    final hidden = !shouldShowHotelUnitFields
-        ? _insideCompoundApartmentHotelFields.toSet()
-        : <String>{};
+    final hidden = _hiddenUnitFieldsForValidation;
     for (final input in inputs) {
       if (!input.required || hidden.contains(input.name)) continue;
       // حقول السعر بتبقى اختيارية لو المستخدم طالب مقترحات بالسعر من الوسيط.
@@ -619,9 +617,7 @@ class CreateRequestCubit extends Cubit<CreateRequestStates> {
       if (names.contains('averageUnitPriceMin') && _isFieldEmpty('averageUnitPriceMin')) return false;
       if (names.contains('averageUnitPriceMax') && _isFieldEmpty('averageUnitPriceMax')) return false;
     }
-    final hidden = !shouldShowHotelUnitFields
-        ? _insideCompoundApartmentHotelFields.toSet()
-        : <String>{};
+    final hidden = _hiddenUnitFieldsForValidation;
     for (final input in currentStepInputs) {
       if (!input.required || hidden.contains(input.name)) continue;
       if (input.type == InputFieldType.file || input.type == InputFieldType.checkbox || input.type == InputFieldType.multiSelect) continue;
@@ -660,6 +656,18 @@ class CreateRequestCubit extends Cubit<CreateRequestStates> {
 
   bool get shouldShowHotelUnitFields =>
       isInsideCompoundApartments && getFormValueString('subUnitType') == 'hotel_unit';
+
+  /// إيجارات داخل كمبوند / استئجار / وحدة فندقية — ليه حالة حقول خاصة بيه.
+  bool get isRentInInsideCompoundHotels =>
+      configKey == 'rentals_inside_compound_rent_in_hotels';
+
+  /// حقول بيانات الوحدة اللي بتتخطى في التحقق.
+  /// في مفتاح «استئجار داخل كمبوند / وحدة فندقية» الحقول دي إجبارية بالحالة
+  /// المعتمدة، فمبتتخطاش. باقي المفاتيح سلوكها زي ما هو.
+  Set<String> get _hiddenUnitFieldsForValidation {
+    if (isRentInInsideCompoundHotels) return <String>{};
+    return shouldShowHotelUnitFields ? <String>{} : _insideCompoundApartmentHotelFields.toSet();
+  }
 
   bool get isSubUnitTypeEnabled {
     if (!isInsideCompoundApartments) return true;
