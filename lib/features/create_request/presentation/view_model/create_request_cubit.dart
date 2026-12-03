@@ -693,18 +693,27 @@ class CreateRequestCubit extends Cubit<CreateRequestStates> {
   bool get isResaleInsideCompoundSellApartments =>
       configKey == 'resale_inside_compound_sell_apartments';
 
+  /// إيجارات داخل كمبوند / تأجير / ستديو — ليه حالة حقول خاصة بيه.
+  bool get isRentOutInsideCompoundStudios =>
+      configKey == 'rentals_inside_compound_rent_out_studios';
+
   /// «قيمة التأمين» بتظهر تحت «التأمين المطلوب» بس لما يختار «مبلغ ثابت»،
   /// ومبتظهرش مع «شهر» أو «شهرين». الشرط ده خاص بمفاتيح «تأجير / وحدة فندقية»
-  /// (داخل وخارج كمبوند) بس، وباقي المفاتيح الحقل فيها ظاهر زي ما هو.
+  /// (داخل وخارج كمبوند) و«تأجير داخل كمبوند / ستديو» بس، وباقي المفاتيح
+  /// الحقل فيها ظاهر زي ما هو.
   bool get shouldShowRequiredInsuranceValue {
-    if (!isRentOutInsideCompoundHotels && !isRentOutOutsideCompoundHotels) return true;
+    if (!isRentOutInsideCompoundHotels &&
+        !isRentOutOutsideCompoundHotels &&
+        !isRentOutInsideCompoundStudios) {
+      return true;
+    }
     return getFormValueString('requiredInsurance') == 'fixed_amount';
   }
 
   /// حقول بيانات الوحدة اللي بتتخطى في التحقق.
   /// في المفاتيح المعتمدة (وحدة فندقية: استئجار وتأجير داخل كمبوند، واستئجار
   /// وتأجير خارج كمبوند — وكذلك ريسيل داخل كمبوند / شراء وبيع / شقة، وبرايمري
-  /// داخل كمبوند / شراء / شقة) الحقول دي
+  /// داخل كمبوند / شراء / شقة، وتأجير داخل كمبوند / ستديو) الحقول دي
   /// إجبارية بالحالة المعتمدة، فمبتتخطاش. باقي المفاتيح سلوكها زي ما هو.
   Set<String> get _hiddenUnitFieldsForValidation {
     if (isRentInInsideCompoundHotels ||
@@ -713,7 +722,8 @@ class CreateRequestCubit extends Cubit<CreateRequestStates> {
         isRentInOutsideCompoundHotels ||
         isResaleInsideCompoundPurchasingApartments ||
         isResaleInsideCompoundSellApartments ||
-        isPrimaryInsideCompoundPurchasingApartments) {
+        isPrimaryInsideCompoundPurchasingApartments ||
+        isRentOutInsideCompoundStudios) {
       return <String>{};
     }
     return shouldShowHotelUnitFields ? <String>{} : _insideCompoundApartmentHotelFields.toSet();
