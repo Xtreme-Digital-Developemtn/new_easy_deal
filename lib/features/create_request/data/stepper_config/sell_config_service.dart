@@ -1880,6 +1880,15 @@ class SellConfigService {
     ];
   }
 
+  // ==========================================================================
+  // SELL / RESALE INSIDE COMPOUND / APARTMENTS (شقة) — الحالة المعتمدة
+  // نطاق التخصص: ريسيل داخل كمبوند — النوع: بيع — نوع الوحدة: شقة
+  // الحقول والترتيب والإجبارية هنا متطابقة مع الحالة المعتمدة، ومعزولة في
+  // بيلدرز خاصة بالمفتاح ده لوحده عشان متأثرش على أي مفتاح تاني.
+  // الخطوات: 1 إعدادات الطلب، 2 الموقع، 3 بيانات الوحدة، 4 المستندات/الصور،
+  // 5 المعلومات المالية.
+  // ==========================================================================
+
   List<InputConfig> _createResaleInsideCompoundSellApartmentsConfig() {
     return [
       ..._createResaleInsideCompoundSellLocationInputs(),
@@ -1889,86 +1898,92 @@ class SellConfigService {
     ];
   }
 
+  /// خطوة 2 — المدينة والمنطقة والمنطقة الفرعية (ومعاها «المنطقة الفرعية
+  /// الأخرى» لما يختار «أخري») بيرسمهم الـ widget نفسه، وبعدهم باقي القائمة.
   List<InputConfig> _createResaleInsideCompoundSellLocationInputs() {
-    return [
+    return const [
       InputConfig(
         step: 2,
         name: 'compoundName',
         type: InputFieldType.text,
         label: 'Compound Name',
-        visibility: () => true,
+        requiredOverride: true,
       ),
       InputConfig(
         step: 2,
         name: 'cityId',
         type: InputFieldType.select,
         label: 'City',
-        options: const [],
+        requiredOverride: true,
       ),
       InputConfig(
         step: 2,
         name: 'areaId',
         type: InputFieldType.select,
         label: 'Area',
-        options: const [],
+        requiredOverride: true,
       ),
       InputConfig(
         step: 2,
         name: 'subAreaId',
         type: InputFieldType.select,
         label: 'Sub Area',
-        options: const [],
+        requiredOverride: false,
       ),
       InputConfig(
         step: 2,
         name: 'detailedAddress',
         type: InputFieldType.text,
         label: 'Detailed Address',
-        visibility: () => true,
+        requiredOverride: true,
       ),
       InputConfig(
         step: 2,
         name: 'addressLink',
         type: InputFieldType.url,
-        label: 'رابط الموقع على خرائط جوجل',
-        visibility: () => true,
+        label: 'detailedAddressLink',
+        requiredOverride: false,
       ),
       InputConfig(
         step: 2,
         name: 'projectManagement',
         type: InputFieldType.text,
-        label: 'ادارة التشغيل',
-        visibility: () => true,
+        label: 'projectManagement',
+        requiredOverride: false,
       ),
       InputConfig(
         step: 2,
         name: 'projectConstructor',
         type: InputFieldType.text,
-        label: 'منفذ المشروع',
-        visibility: () => true,
+        label: 'projectConstructor',
+        requiredOverride: false,
       ),
     ];
   }
 
+  /// خطوة 3 — بيانات الوحدة بالترتيب المعتمد.
   List<InputConfig> _createResaleInsideCompoundSellUnitInformationInputs() {
-    return [
-      const InputConfig(
+    return const [
+      InputConfig(
         step: 3,
         name: 'unitNumber',
         type: InputFieldType.text,
         label: 'Unit Number',
+        requiredOverride: true,
       ),
-      const InputConfig(
+      InputConfig(
         step: 3,
         name: 'buildingNumber',
         type: InputFieldType.text,
-        label: 'رقم العقار',
+        label: 'propertyNumber',
+        requiredOverride: true,
       ),
-      const InputConfig(
+      InputConfig(
         step: 3,
         name: 'unitArea',
         type: InputFieldType.number,
         label: 'Unit Area (m²)',
+        requiredOverride: true,
       ),
       InputConfig(
         step: 3,
@@ -1976,18 +1991,21 @@ class SellConfigService {
         type: InputFieldType.select,
         label: 'Floor',
         options: floorTypesOptions,
+        requiredOverride: true,
       ),
-      const InputConfig(
+      InputConfig(
         step: 3,
         name: 'rooms',
         type: InputFieldType.number,
         label: 'Number of Rooms',
+        requiredOverride: true,
       ),
-      const InputConfig(
+      InputConfig(
         step: 3,
         name: 'bathRooms',
         type: InputFieldType.number,
         label: 'Number of Bathrooms',
+        requiredOverride: true,
       ),
       InputConfig(
         step: 3,
@@ -1995,6 +2013,7 @@ class SellConfigService {
         type: InputFieldType.select,
         label: 'View',
         options: specificRentalUnitViewTypesOptions,
+        requiredOverride: true,
       ),
       InputConfig(
         step: 3,
@@ -2002,6 +2021,7 @@ class SellConfigService {
         type: InputFieldType.select,
         label: 'Finishing Status',
         options: purchaseSpecificFinishingStatusTypesOptions,
+        requiredOverride: true,
       ),
       InputConfig(
         step: 3,
@@ -2009,16 +2029,27 @@ class SellConfigService {
         type: InputFieldType.select,
         label: 'Delivery Status',
         options: purchaseDeliveryStatusTypesOptions,
+        requiredOverride: true,
+      ),
+      // «تاريخ التسليم» بيظهر بشرط الـ widget (حالة التسليم = تحت الإنشاء)،
+      // وهو اختياري بالحالة المعتمدة.
+      InputConfig(
+        step: 3,
+        name: 'deliveryDate',
+        type: InputFieldType.date,
+        label: 'Delivery Date',
+        requiredOverride: false,
       ),
       InputConfig(
         step: 3,
         name: 'financialStatus',
         type: InputFieldType.select,
-        label: 'الموقف المالي',
-        options: const [
-          OptionItem(key: 'مدفوع بالكامل', value: 'fully_paid'),
-          OptionItem(key: 'مدفوع جزئيا مع اقساط متبقية', value: 'partially_paid'),
-        ],
+        label: 'Financial Status',
+        // القيم لازم تكون المعتمدة على السيرفر (paid_in_full /
+        // partially_paid_with_remaining_installments)، وإلا بيرفض الحقل برسالة
+        // «attributes.financialStatus is invalid».
+        options: financialStatusSellTypesOptions,
+        requiredOverride: true,
       ),
       InputConfig(
         step: 3,
@@ -2026,61 +2057,78 @@ class SellConfigService {
         type: InputFieldType.multiSelect,
         label: 'الكماليات الاخري',
         options: primaryInsideCompoundOtherAccessoriesOptions,
+        requiredOverride: false,
       ),
-      const InputConfig(
+      InputConfig(
         step: 3,
         name: 'notes',
         type: InputFieldType.textarea,
         label: 'Notes',
+        requiredOverride: false,
       ),
     ];
   }
 
+  /// خطوة 4 — الصور، كلها اختيارية بالحالة المعتمدة.
   List<InputConfig> _createResaleInsideCompoundSellMediaInputs() {
-    return [
-      const InputConfig(
+    return const [
+      InputConfig(
         step: 4,
         name: 'mainImage',
         type: InputFieldType.file,
         label: 'Main Image',
+        requiredOverride: false,
       ),
-      const InputConfig(
+      InputConfig(
         step: 4,
         name: 'unitInMasterPlanImage',
         type: InputFieldType.file,
-        label: 'صورة الماستر بلان',
+        label: 'unitInMasterPlanImage',
+        requiredOverride: false,
       ),
-      const InputConfig(
+      InputConfig(
         step: 4,
         name: 'galleryImages',
         type: InputFieldType.file,
-        label: 'صور المعرض (صورة البيان المالي ان وجد)',
+        label: 'galleryImagesWithFinancialStatement',
+        requiredOverride: false,
       ),
     ];
   }
 
+  /// الخطوة المالية — نظام السداد المطلوب إجباري، وبعديه سعر الكاش و/أو سعر
+  /// التقسيط حسب اللي اتختار (الـ widget هو اللي بيظهرهم)، وآخر حقل الأوفر
+  /// المطلوب. حقول الأسعار اختيارية بالحالة المعتمدة.
   List<InputConfig> _createResaleInsideCompoundSellFinancialInputs() {
-    return [
+    return const [
       InputConfig(
         step: 5,
         name: 'paymentMethod',
         type: InputFieldType.select,
         label: 'Payment Method',
         options: paymentMethodOptions,
-        visibility: () => true,
+        requiredOverride: true,
       ),
       InputConfig(
         step: 5,
         name: 'cashPrice',
         type: InputFieldType.number,
         label: 'Cash Price',
-        visibility: () => true,
+        requiredOverride: false,
       ),
-      const InputConfig(
+      InputConfig(
         step: 5,
-        name: 'offer',
-        type: InputFieldType.textarea,
-        label: 'العرض',
+        name: 'installmentPrice',
+        type: InputFieldType.number,
+        label: 'Installment Price',
+        requiredOverride: false,
+      ),
+      InputConfig(
+        step: 5,
+        name: 'requestedOver',
+        type: InputFieldType.number,
+        label: 'Request Over',
+        requiredOverride: false,
       ),
     ];
   }

@@ -666,7 +666,7 @@
     "Super Lux": "سوبر لوكس",
     "Ultra Super Lux": "ألترا سوبر لوكس",
     "Paid in Full": "مدفوع بالكامل",
-    "Partially Paid with Remaining Installments": "مدوفع جزئياً مع أقساط متبقية",
+    "Partially Paid with Remaining Installments": "مدفوع جزئياً مع أقساط متبقية",
     "Licensed": "مرخص",
     "Reconciled": "يوجد تصالح",
     "Reconciliation Required": "مطلوب تصالح",

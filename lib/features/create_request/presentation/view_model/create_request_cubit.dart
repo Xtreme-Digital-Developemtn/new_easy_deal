@@ -685,6 +685,10 @@ class CreateRequestCubit extends Cubit<CreateRequestStates> {
   bool get isResaleInsideCompoundPurchasingApartments =>
       configKey == 'resale_inside_compound_purchasing_apartments';
 
+  /// ريسيل داخل كمبوند / بيع / شقة — ليه حالة حقول خاصة بيه.
+  bool get isResaleInsideCompoundSellApartments =>
+      configKey == 'resale_inside_compound_sell_apartments';
+
   /// «قيمة التأمين» بتظهر تحت «التأمين المطلوب» بس لما يختار «مبلغ ثابت»،
   /// ومبتظهرش مع «شهر» أو «شهرين». الشرط ده خاص بمفاتيح «تأجير / وحدة فندقية»
   /// (داخل وخارج كمبوند) بس، وباقي المفاتيح الحقل فيها ظاهر زي ما هو.
@@ -695,14 +699,15 @@ class CreateRequestCubit extends Cubit<CreateRequestStates> {
 
   /// حقول بيانات الوحدة اللي بتتخطى في التحقق.
   /// في المفاتيح المعتمدة (وحدة فندقية: استئجار وتأجير داخل كمبوند، واستئجار
-  /// وتأجير خارج كمبوند — وكذلك ريسيل داخل كمبوند / شراء / شقة) الحقول دي
+  /// وتأجير خارج كمبوند — وكذلك ريسيل داخل كمبوند / شراء وبيع / شقة) الحقول دي
   /// إجبارية بالحالة المعتمدة، فمبتتخطاش. باقي المفاتيح سلوكها زي ما هو.
   Set<String> get _hiddenUnitFieldsForValidation {
     if (isRentInInsideCompoundHotels ||
         isRentOutInsideCompoundHotels ||
         isRentOutOutsideCompoundHotels ||
         isRentInOutsideCompoundHotels ||
-        isResaleInsideCompoundPurchasingApartments) {
+        isResaleInsideCompoundPurchasingApartments ||
+        isResaleInsideCompoundSellApartments) {
       return <String>{};
     }
     return shouldShowHotelUnitFields ? <String>{} : _insideCompoundApartmentHotelFields.toSet();
@@ -1021,6 +1026,9 @@ class CreateRequestCubit extends Cubit<CreateRequestStates> {
     if (paymentMethod == 'installment' || paymentMethod == 'all_of_the_above_are_suitable') {
       addAttr('installmentPrice', getFormValueString('installmentPrice'));
     }
+
+    // «الأوفر المطلوب» — بيتبعت لما الحقل موجود في الحالة ومتملّي.
+    addAttr('requestedOver', getFormValueString('requestedOver'));
 
     // otherExpenses multi-select (rental)
     final expenses = getFormValueList('otherExpenses');
