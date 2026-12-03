@@ -1099,52 +1099,66 @@ class PurchasingConfigService {
     return baseInputs;
   }
 
-  List<InputConfig> _createResaleInsideCompoundLocationInputs() {
-    return [
+  // ==========================================================================
+  // PURCHASING / RESALE INSIDE COMPOUND / APARTMENTS (شقة) — الحالة المعتمدة
+  // نطاق التخصص: ريسيل داخل كمبوند — النوع: شراء — نوع الوحدة: شقة
+  // الحقول والترتيب والإجبارية هنا متطابقة مع الحالة المعتمدة، ومعزولة في
+  // بيلدرز خاصة بالمفتاح ده لوحده عشان متأثرش على أي مفتاح تاني.
+  // الخطوات: 1 إعدادات الطلب، 2 الموقع، 3 بيانات الوحدة، 4 المعلومات المالية
+  // (الشراء مفيهوش خطوة مستندات، فالخطوة المالية رقمها 4).
+  // ==========================================================================
+
+  /// خطوة 2 — المدينة والمنطقة والمنطقة الفرعية (ومعاها «المنطقة الفرعية
+  /// الأخرى» لما يختار «أخري») بيرسمهم الـ widget نفسه، وبعدهم اسم الكمبوند.
+  List<InputConfig> _createResaleInsideCompoundPurchasingApartmentsLocationInputs() {
+    return const [
       InputConfig(
         step: 2,
         name: 'compoundName',
         type: InputFieldType.text,
         label: 'Compound Name',
-        visibility: () => true,
+        requiredOverride: false,
       ),
       InputConfig(
         step: 2,
         name: 'cityId',
         type: InputFieldType.select,
         label: 'City',
-        options: const [],
+        requiredOverride: true,
       ),
       InputConfig(
         step: 2,
         name: 'areaId',
         type: InputFieldType.select,
         label: 'Area',
-        options: const [],
+        requiredOverride: true,
       ),
       InputConfig(
         step: 2,
         name: 'subAreaId',
         type: InputFieldType.select,
         label: 'Sub Area',
-        options: const [],
+        requiredOverride: false,
       ),
     ];
   }
 
-  List<InputConfig> _createResaleInsideCompoundPurchasingUnitInformationInputs() {
-    return [
-      const InputConfig(
+  /// خطوة 3 — بيانات الوحدة بالترتيب المعتمد.
+  List<InputConfig> _createResaleInsideCompoundPurchasingApartmentsUnitInformationInputs() {
+    return const [
+      InputConfig(
         step: 3,
         name: 'unitAreaMin',
         type: InputFieldType.number,
         label: 'Unit Area Min (m²)',
+        requiredOverride: true,
       ),
-      const InputConfig(
+      InputConfig(
         step: 3,
         name: 'unitAreaMax',
         type: InputFieldType.number,
         label: 'Unit Area Max (m²)',
+        requiredOverride: true,
       ),
       InputConfig(
         step: 3,
@@ -1152,18 +1166,21 @@ class PurchasingConfigService {
         type: InputFieldType.select,
         label: 'Floor',
         options: floorTypesOptions,
+        requiredOverride: true,
       ),
-      const InputConfig(
+      InputConfig(
         step: 3,
         name: 'rooms',
         type: InputFieldType.number,
         label: 'Number of Rooms',
+        requiredOverride: true,
       ),
-      const InputConfig(
+      InputConfig(
         step: 3,
         name: 'bathRooms',
         type: InputFieldType.number,
         label: 'Number of Bathrooms',
+        requiredOverride: true,
       ),
       InputConfig(
         step: 3,
@@ -1171,6 +1188,7 @@ class PurchasingConfigService {
         type: InputFieldType.select,
         label: 'View',
         options: specificRentalUnitViewTypesOptions,
+        requiredOverride: false,
       ),
       InputConfig(
         step: 3,
@@ -1178,6 +1196,7 @@ class PurchasingConfigService {
         type: InputFieldType.select,
         label: 'Finishing Status',
         options: purchaseSpecificFinishingStatusTypesOptions,
+        requiredOverride: true,
       ),
       InputConfig(
         step: 3,
@@ -1185,6 +1204,7 @@ class PurchasingConfigService {
         type: InputFieldType.select,
         label: 'Delivery Status',
         options: purchaseDeliveryStatusTypesOptions,
+        requiredOverride: true,
       ),
       InputConfig(
         step: 3,
@@ -1192,37 +1212,43 @@ class PurchasingConfigService {
         type: InputFieldType.multiSelect,
         label: 'الكماليات الاخري',
         options: primaryInsideCompoundOtherAccessoriesOptions,
+        requiredOverride: false,
       ),
-      const InputConfig(
+      InputConfig(
         step: 3,
         name: 'notes',
         type: InputFieldType.textarea,
         label: 'Notes',
+        requiredOverride: false,
       ),
     ];
   }
 
-  List<InputConfig> _createResaleInsideCompoundPurchasingFinancialInputs() {
-    return [
-      const InputConfig(
+  /// الخطوة المالية — الحد الأدنى والأقصى لمتوسط سعر الوحدة (إجباري)
+  /// ونظام السداد المطلوب (اختياري).
+  List<InputConfig> _createResaleInsideCompoundPurchasingApartmentsFinancialInputs() {
+    return const [
+      InputConfig(
         step: 4,
         name: 'averageUnitPriceMin',
         type: InputFieldType.number,
-        label: 'Unit Price Min',
+        label: 'Average Unit Price Min',
+        requiredOverride: true,
       ),
-      const InputConfig(
+      InputConfig(
         step: 4,
         name: 'averageUnitPriceMax',
         type: InputFieldType.number,
-        label: 'Unit Price Max',
+        label: 'Average Unit Price Max',
+        requiredOverride: true,
       ),
       InputConfig(
         step: 4,
         name: 'paymentMethod',
         type: InputFieldType.select,
-        label: 'Payment Methods',
+        label: 'Payment Method',
         options: paymentMethodOptions,
-        visibility: () => true,
+        requiredOverride: false,
       ),
     ];
   }
@@ -1355,9 +1381,9 @@ class PurchasingConfigService {
       StepperConfiguration(
         key: 'resale_inside_compound_purchasing_apartments',
         inputs: [
-          ..._createResaleInsideCompoundLocationInputs(),
-          ..._createResaleInsideCompoundPurchasingUnitInformationInputs(),
-          ..._createResaleInsideCompoundPurchasingFinancialInputs(),
+          ..._createResaleInsideCompoundPurchasingApartmentsLocationInputs(),
+          ..._createResaleInsideCompoundPurchasingApartmentsUnitInformationInputs(),
+          ..._createResaleInsideCompoundPurchasingApartmentsFinancialInputs(),
         ],
       ),
       StepperConfiguration(
