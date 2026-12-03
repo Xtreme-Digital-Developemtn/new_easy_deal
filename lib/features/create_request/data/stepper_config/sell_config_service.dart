@@ -2,6 +2,12 @@ import 'input_config_model.dart';
 import 'stepper_constants.dart';
 
 class SellConfigService {
+  final bool Function()? isClientCallback;
+
+  SellConfigService({this.isClientCallback});
+
+  bool _isClient() => isClientCallback?.call() ?? false;
+
   List<InputConfig> createSellLocationInputs() {
     return [
       InputConfig(
@@ -798,10 +804,17 @@ class SellConfigService {
       ),
       InputConfig(
         step: 3,
+        name: 'gardenArea',
+        type: InputFieldType.number,
+        label: 'Garden Area (m²)',
+        visibility: () => true,
+      ),
+      InputConfig(
+        step: 3,
         name: 'otherAccessories',
         type: InputFieldType.multiSelect,
         label: 'Other Accessories',
-        options: insideCompoundOtherAccessoriesOptions,
+        options: otherAccessoriesOptions,
         visibility: () => true,
       ),
       InputConfig(
@@ -910,10 +923,17 @@ class SellConfigService {
       ),
       InputConfig(
         step: 3,
+        name: 'gardenArea',
+        type: InputFieldType.number,
+        label: 'Garden Area (m²)',
+        visibility: () => true,
+      ),
+      InputConfig(
+        step: 3,
         name: 'otherAccessories',
         type: InputFieldType.multiSelect,
         label: 'Other Accessories',
-        options: insideCompoundOtherAccessoriesOptions,
+        options: otherAccessoriesOptions,
         visibility: () => true,
       ),
       InputConfig(
@@ -1775,13 +1795,6 @@ class SellConfigService {
         label: 'Unit Gallery Images',
         visibility: () => true,
       ),
-      InputConfig(
-        step: 4,
-        name: 'video',
-        type: InputFieldType.file,
-        label: 'Videos',
-        visibility: () => true,
-      ),
     ];
   }
 
@@ -1800,7 +1813,7 @@ class SellConfigService {
         name: 'unitPriceSuggestions',
         type: InputFieldType.checkbox,
         label: 'Price Suggestions',
-        visibility: () => true,
+        visibility: () => _isClient(),
       ),
       InputConfig(
         step: 5,
@@ -1841,7 +1854,7 @@ class SellConfigService {
         name: 'unitPriceSuggestions',
         type: InputFieldType.checkbox,
         label: 'Price Suggestions',
-        visibility: () => true,
+        visibility: () => _isClient(),
       ),
       InputConfig(
         step: 5,

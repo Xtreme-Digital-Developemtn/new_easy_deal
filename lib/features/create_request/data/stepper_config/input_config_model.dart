@@ -30,9 +30,6 @@ class InputConfig {
 const _requiredFields = <String>{
   'compoundName',
   'detailedAddress',
-  'addressLink',
-  'projectManagement',
-  'projectConstructor',
   'mallName',
   'cityId',
   'areaId',
