@@ -87,7 +87,7 @@ class PurchaseOutsideCompoundConfigService {
       StepperConfiguration(
         key: 'purchase_sell_outside_compound_purchasing_commercial_stores',
         inputs: [
-          ..._createPurchaseOutsideCompoundLocationInputs(),
+          ..._createPurchaseOutsideCompoundLocationInputsNoSuggestions(),
           ..._createPurchaseOutsideCompoundCommercialStoresUnitInformationInputs(),
           ..._createPurchaseOutsideCompoundFinancialInputs(),
         ],
@@ -361,14 +361,13 @@ class PurchaseOutsideCompoundConfigService {
 
   List<InputConfig> _createPurchaseOutsideCompoundCommercialStoreInputs() {
     return [
-      const InputConfig(step: 3, name: 'floor', type: InputFieldType.select, label: 'Floor', options: floorTypesOptions),
+      const InputConfig(step: 3, name: 'floor', type: InputFieldType.select, label: 'Floor', options: floorTypesOptions, requiredOverride: false),
       const InputConfig(step: 3, name: 'unitAreaMin', type: InputFieldType.number, label: 'Unit Area Min (m\u00B2)'),
       const InputConfig(step: 3, name: 'unitAreaMax', type: InputFieldType.number, label: 'Unit Area Max (m\u00B2)'),
-      const InputConfig(step: 3, name: 'areaSuggestions', type: InputFieldType.checkbox, label: 'Area Suggestions'),
-      const InputConfig(step: 3, name: 'unitView', type: InputFieldType.select, label: 'View', options: specialPurchaseUnitViewTypesOptions),
+      const InputConfig(step: 3, name: 'unitView', type: InputFieldType.select, label: 'View', options: specialPurchaseUnitViewTypesOptions, requiredOverride: false),
       const InputConfig(step: 3, name: 'finishingStatus', type: InputFieldType.select, label: 'Finishing Status', options: purchaseFinishingStatusTypesOptions),
       const InputConfig(step: 3, name: 'deliveryStatus', type: InputFieldType.select, label: 'Delivery Status', options: purchaseDeliveryStatusTypesOptions),
-      const InputConfig(step: 3, name: 'shopActivity', type: InputFieldType.text, label: 'Activity'),
+      const InputConfig(step: 3, name: 'shopActivity', type: InputFieldType.number, label: 'Activity', requiredOverride: true),
       const InputConfig(step: 3, name: 'otherAccessories', type: InputFieldType.multiSelect, label: 'Other Accessories', options: pharmacySellOutOtherAccessoriesOptions),
       const InputConfig(step: 3, name: 'notes', type: InputFieldType.textarea, label: 'Notes'),
     ];
