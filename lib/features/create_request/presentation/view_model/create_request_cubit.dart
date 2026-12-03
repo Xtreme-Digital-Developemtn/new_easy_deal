@@ -685,6 +685,10 @@ class CreateRequestCubit extends Cubit<CreateRequestStates> {
   bool get isResaleInsideCompoundPurchasingApartments =>
       configKey == 'resale_inside_compound_purchasing_apartments';
 
+  /// برايمري داخل كمبوند / شراء / شقة — ليه حالة حقول خاصة بيه.
+  bool get isPrimaryInsideCompoundPurchasingApartments =>
+      configKey == 'primary_inside_compound_purchasing_apartments';
+
   /// ريسيل داخل كمبوند / بيع / شقة — ليه حالة حقول خاصة بيه.
   bool get isResaleInsideCompoundSellApartments =>
       configKey == 'resale_inside_compound_sell_apartments';
@@ -699,7 +703,8 @@ class CreateRequestCubit extends Cubit<CreateRequestStates> {
 
   /// حقول بيانات الوحدة اللي بتتخطى في التحقق.
   /// في المفاتيح المعتمدة (وحدة فندقية: استئجار وتأجير داخل كمبوند، واستئجار
-  /// وتأجير خارج كمبوند — وكذلك ريسيل داخل كمبوند / شراء وبيع / شقة) الحقول دي
+  /// وتأجير خارج كمبوند — وكذلك ريسيل داخل كمبوند / شراء وبيع / شقة، وبرايمري
+  /// داخل كمبوند / شراء / شقة) الحقول دي
   /// إجبارية بالحالة المعتمدة، فمبتتخطاش. باقي المفاتيح سلوكها زي ما هو.
   Set<String> get _hiddenUnitFieldsForValidation {
     if (isRentInInsideCompoundHotels ||
@@ -707,7 +712,8 @@ class CreateRequestCubit extends Cubit<CreateRequestStates> {
         isRentOutOutsideCompoundHotels ||
         isRentInOutsideCompoundHotels ||
         isResaleInsideCompoundPurchasingApartments ||
-        isResaleInsideCompoundSellApartments) {
+        isResaleInsideCompoundSellApartments ||
+        isPrimaryInsideCompoundPurchasingApartments) {
       return <String>{};
     }
     return shouldShowHotelUnitFields ? <String>{} : _insideCompoundApartmentHotelFields.toSet();

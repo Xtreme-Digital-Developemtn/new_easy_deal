@@ -1253,6 +1253,160 @@ class PurchasingConfigService {
     ];
   }
 
+  // ==========================================================================
+  // PURCHASING / PRIMARY INSIDE COMPOUND / APARTMENTS (شقة) — الحالة المعتمدة
+  // نطاق التخصص: برايمري داخل كمبوند — النوع: شراء — نوع الوحدة: شقة
+  // الحقول والترتيب والإجبارية هنا متطابقة مع الحالة المعتمدة، ومعزولة في
+  // بيلدرز خاصة بالمفتاح ده لوحده عشان متأثرش على أي مفتاح تاني.
+  // الخطوات: 1 إعدادات الطلب، 2 الموقع، 3 بيانات الوحدة، 4 المعلومات المالية
+  // (الشراء مفيهوش خطوة مستندات، فالخطوة المالية رقمها 4).
+  // ==========================================================================
+
+  /// خطوة 2 — المدينة والمنطقة والمنطقة الفرعية (ومعاها «المنطقة الفرعية
+  /// الأخرى» لما يختار «أخري») بيرسمهم الـ widget نفسه، وبعدهم اسم الكمبوند.
+  List<InputConfig> _createPrimaryInsideCompoundPurchasingApartmentsLocationInputs() {
+    return const [
+      InputConfig(
+        step: 2,
+        name: 'compoundName',
+        type: InputFieldType.text,
+        label: 'Compound Name',
+        requiredOverride: false,
+      ),
+      InputConfig(
+        step: 2,
+        name: 'cityId',
+        type: InputFieldType.select,
+        label: 'City',
+        requiredOverride: true,
+      ),
+      InputConfig(
+        step: 2,
+        name: 'areaId',
+        type: InputFieldType.select,
+        label: 'Area',
+        requiredOverride: true,
+      ),
+      InputConfig(
+        step: 2,
+        name: 'subAreaId',
+        type: InputFieldType.select,
+        label: 'Sub Area',
+        requiredOverride: false,
+      ),
+    ];
+  }
+
+  /// خطوة 3 — بيانات الوحدة بالترتيب المعتمد.
+  List<InputConfig> _createPrimaryInsideCompoundPurchasingApartmentsUnitInformationInputs() {
+    return const [
+      InputConfig(
+        step: 3,
+        name: 'unitAreaMin',
+        type: InputFieldType.number,
+        label: 'Unit Area Min (m²)',
+        requiredOverride: true,
+      ),
+      InputConfig(
+        step: 3,
+        name: 'unitAreaMax',
+        type: InputFieldType.number,
+        label: 'Unit Area Max (m²)',
+        requiredOverride: true,
+      ),
+      InputConfig(
+        step: 3,
+        name: 'floor',
+        type: InputFieldType.select,
+        label: 'Floor',
+        options: floorTypesOptions,
+        requiredOverride: true,
+      ),
+      InputConfig(
+        step: 3,
+        name: 'rooms',
+        type: InputFieldType.number,
+        label: 'Number of Rooms',
+        requiredOverride: true,
+      ),
+      InputConfig(
+        step: 3,
+        name: 'bathRooms',
+        type: InputFieldType.number,
+        label: 'Number of Bathrooms',
+        requiredOverride: true,
+      ),
+      InputConfig(
+        step: 3,
+        name: 'unitView',
+        type: InputFieldType.select,
+        label: 'View',
+        options: specificRentalUnitViewTypesOptions,
+        requiredOverride: false,
+      ),
+      InputConfig(
+        step: 3,
+        name: 'finishingStatus',
+        type: InputFieldType.select,
+        label: 'Finishing Status',
+        options: purchaseSpecificFinishingStatusTypesOptions,
+        requiredOverride: true,
+      ),
+      InputConfig(
+        step: 3,
+        name: 'deliveryStatus',
+        type: InputFieldType.select,
+        label: 'Delivery Status',
+        options: purchaseDeliveryStatusTypesOptions,
+        requiredOverride: true,
+      ),
+      InputConfig(
+        step: 3,
+        name: 'otherAccessories',
+        type: InputFieldType.multiSelect,
+        label: 'الكماليات الاخري',
+        options: primaryInsideCompoundOtherAccessoriesOptions,
+        requiredOverride: false,
+      ),
+      InputConfig(
+        step: 3,
+        name: 'notes',
+        type: InputFieldType.textarea,
+        label: 'Notes',
+        requiredOverride: false,
+      ),
+    ];
+  }
+
+  /// الخطوة المالية — الحد الأدنى والأقصى لمتوسط سعر الوحدة (إجباري)
+  /// ونظام السداد المطلوب (اختياري).
+  List<InputConfig> _createPrimaryInsideCompoundPurchasingApartmentsFinancialInputs() {
+    return const [
+      InputConfig(
+        step: 4,
+        name: 'averageUnitPriceMin',
+        type: InputFieldType.number,
+        label: 'Average Unit Price Min',
+        requiredOverride: true,
+      ),
+      InputConfig(
+        step: 4,
+        name: 'averageUnitPriceMax',
+        type: InputFieldType.number,
+        label: 'Average Unit Price Max',
+        requiredOverride: true,
+      ),
+      InputConfig(
+        step: 4,
+        name: 'paymentMethod',
+        type: InputFieldType.select,
+        label: 'Payment Method',
+        options: paymentMethodOptions,
+        requiredOverride: false,
+      ),
+    ];
+  }
+
   List<InputConfig> _createPrimaryInsideCompoundPurchasingConfig({
     required bool includeRooms,
   }) {
@@ -1272,7 +1426,11 @@ class PurchasingConfigService {
     return [
       StepperConfiguration(
         key: 'primary_inside_compound_purchasing_apartments',
-        inputs: _createPrimaryInsideCompoundPurchasingConfig(includeRooms: true),
+        inputs: [
+          ..._createPrimaryInsideCompoundPurchasingApartmentsLocationInputs(),
+          ..._createPrimaryInsideCompoundPurchasingApartmentsUnitInformationInputs(),
+          ..._createPrimaryInsideCompoundPurchasingApartmentsFinancialInputs(),
+        ],
       ),
       StepperConfiguration(
         key: 'primary_inside_compound_purchasing_duplexes',
