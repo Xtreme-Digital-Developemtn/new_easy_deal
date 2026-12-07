@@ -344,6 +344,18 @@ class Units {
     }
   }
 
+  /// هل الوحدة دي اتبعتت من المُرسِل المطلوب — نفس شرط الردود المرسلة
+  /// (`SentResponseItem.isSentBySender`): أي `senderId` في الـreplyLog
+  /// بيساوي المستخدم الحالي، فبتتعرض كل بياناتها جوه شيت «رؤية»،
+  /// وغير كده البيانات الحساسة بس هي اللي بتختفي.
+  ///
+  /// لو الـsenderId مش معروف (null/0) بنرجّع true ونعرض الكل،
+  /// بدل ما نقلل البيانات لمجرد إننا معرفناش نقارن.
+  bool isSentBySender(int? senderId) {
+    if (senderId == null || senderId == 0) return true;
+    return replyLog?.any((log) => log.isSentBySender(senderId)) ?? false;
+  }
+
   Map<String, dynamic> toJson() {
     return {
       'id': id,

@@ -644,6 +644,17 @@ class ReplyLog {
     this.replyId,
   });
 
+  /// السجل ده مرسِلُه هو [senderId] (المستخدم الحالي)؟
+  ///
+  /// الـAPI ممكن يرجّع الـsender_id كـint أو String، فبنحوّله لـint
+  /// قبل المقارنة. نفس سلوك `ReplyLog.isSentBySender` في الردود المرسلة.
+  bool isSentBySender(int? senderId) {
+    if (senderId == null || senderId == 0) return false;
+    final raw = this.senderId;
+    final parsed = raw is int ? raw : int.tryParse(raw?.toString() ?? '');
+    return parsed == senderId;
+  }
+
   ReplyLog.fromJson(Map<String, dynamic> json) {
     unitId = json.containsKey("unit_id") ? json["unit_id"]?.toString() : null;
     senderId = json.containsKey("sender_id") ? json["sender_id"] : null;

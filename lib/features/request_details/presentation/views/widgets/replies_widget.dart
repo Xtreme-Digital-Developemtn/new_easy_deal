@@ -77,6 +77,8 @@ class _RepliesWidgetState extends State<RepliesWidget> {
           );
         }
 
+        // كل الصفوف بتظهر والزرار دايماً بيفتح؛ الشرط بتاع sender_id
+        // بيحدد بس إيه يظهر جوه الشيت — نفس الردود المرسلة بالظبط.
         final replies = cubit.repliesList;
         final hasMore = cubit.repliesHasMore;
         final isLoadingMore = cubit.isLoadingMoreReplies;
@@ -99,6 +101,7 @@ class _RepliesWidgetState extends State<RepliesWidget> {
                 ),
               RepliesModelTable(
                 replies: replies,
+                showAllDataFor: cubit.isSentByCurrentUserForReceived,
                 hasMore: hasMore,
                 isLoadingMore: isLoadingMore,
                 onLoadMore: hasMore && !isLoadingMore ? _onLoadMore : null,
