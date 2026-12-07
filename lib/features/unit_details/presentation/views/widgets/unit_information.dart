@@ -16,39 +16,36 @@ class UnitInformation extends StatelessWidget {
 
   /// Keys rendered by other widgets of the unit-details screen, or purely
   /// technical keys that mean nothing to the end user.
+  ///
+  /// المفاتيح التقنية (id / createdAt / gallery / broker / type / city ... إلخ)
+  /// مش محتاجة تتكتب هنا: الحارس في [_labelOf] بيخفي أي مفتاح مالوش label
+  /// معروف، عشان اسمه الإنجليزي ما يطلعش في الواجهة. اللي هنا بس اللي عنده
+  /// label وبرضه مش المفروض يظهر في الشبكة.
+  ///
   /// Keys are matched after [_normalizeKey], so a snake_case key sent by the
-  /// API (`broker_user_phone`) matches its camelCase entry here.
+  /// API (`owner_phone`) matches its camelCase entry here.
   static const Set<String> _hiddenKeys = {
-    // technical / internal
-    'id', 'modelId', 'brokerId', 'broker', 'brokerUserImage', 'advertisers',
-    'isArchived', 'createdAt', 'updatedAt',
-    'gallery', 'diagram', 'locationInMasterPlan',
-    'brokerUserId',
-    // broker contact details — reached through the contact buttons instead
-    'brokerUserPhone', 'brokerUserEmail',
-    // shown by UnitImageTypeLocation / UnitPriceStatusIndoor
-    'type', 'status', 'city', 'area', 'subArea', 'otherSubAreas',
-    // shown by UnitLocation
-    'location',
-    // detailed address — removed from the unit details display
-    'detailedAddress',
-    // shown by UnitFeatures
-    'otherAccessories',
-    // shown by UnitDescription
-    'notes',
-    // owner identity / internal numbering — not shown to the end user
+    // خصوصية / ترقيم داخلي — مش بتتعرض للمستخدم النهائي
     'ownerName', 'ownerPhone', 'unitNumber', 'buildingNumber',
-    // reference number — shown only at the top of the details page
-    'referenceCode', 'modelCode', 'unitCode',
+    'detailedAddress',
+    // منع التكرار — معروضة في أقسام تانية على نفس الشاشة
+    'notes', // قسم الوصف
+    'otherAccessories', // قسم المميزات
+    'otherSubAreas', // فوق صورة الوحدة
+    'referenceCode', 'modelCode', 'unitCode', // هيدر الصفحة
   };
 
-  /// الحقول الأساسية اللي المستخدم بيدوّر عليها دايمًا: تظهر حتى لو فاضية،
-  /// بقيمة «لا يوجد» بدل ما تختفي من الشبكة. الترتيب هنا هو ترتيب عرضها.
+  /// الحقول الأساسية اللي المستخدم بيدوّر عليها دايمًا: بتتعرض في أول الشبكة
+  /// بالترتيب المكتوب هنا، قبل باقي الحقول اللي بعتها الـ API.
+  ///
+  /// ده ترتيب أولوية بس — مش ضمان ظهور: الحقل الفاضي (null أو نص فاضي) بيختفي
+  /// زي أي حقل تاني، ومفيش «لا يوجد» بتتعرض بدله. شوف [_formatValue].
   static const List<String> _alwaysShownKeys = [
     'unitArea',
     'numberOfRooms',
     'numberOfBathrooms',
     'floor',
+    'unitDesign',
     'finishingType',
     'deliveryStatus',
     'deliveryDate',
@@ -60,6 +57,13 @@ class UnitInformation extends StatelessWidget {
     'dailyRent', 'monthlyRent', 'pricePerMeterInCash', 'totalPriceInCash',
     'pricePerMeterInInstallment', 'totalPriceInInstallment', 'insuranceValue',
     'otherExpensesValue', 'requestedOver',
+  };
+
+  /// المفاتيح اللي قيمة صفر فيها معناها «مش مدخَلة» فتختفي. أي مفتاح تاني
+  /// الصفر فيه قيمة حقيقية (الدور الأرضي = 0، عدد حمامات = 0) فبيتعرض عادي.
+  static const Set<String> _hideWhenZeroKeys = {
+    ..._moneyKeys,
+    'unitArea',
   };
 
   /// Labels for keys that have no entry in [ApFields.meta], keyed by the
@@ -146,7 +150,9 @@ class UnitInformation extends StatelessWidget {
 
     final flat = <String, dynamic>{};
     raw.forEach((key, value) {
-      if (key == 'additionalDetails') {
+      // الـ API ممكن تبعت الحاوية camelCase (`additionalDetails`) أو
+      // snake_case (`additional_details`) — نقلب الاتنين بنفس الحقول جوه.
+      if (_normalizeKey(key) == 'additionalDetails') {
         if (value is Map) {
           value.forEach((k, v) => flat['$k'] = v);
         }
@@ -162,13 +168,24 @@ class UnitInformation extends StatelessWidget {
 
     final entries = <MapEntry<String, String>>[];
 
+    // «الطابق» بيجي نوع (أرضي / الطابق الأخير / متكرر) و«رقم الدور» بيجي
+    // منفصل في floorNumber — بنضم الرقم جنب النوع في خانة واحدة:
+    // «متكرر (3)» بدل خانتين منفصلتين.
+    final floorNumberText =
+        _formatValue('floorNumber', normalized['floorNumber'], isArabic);
+    final floorText = _formatValue('floor', normalized['floor'], isArabic);
+    final floorMerged = floorText != null && floorNumberText != null;
+
+    String? textOf(String key) {
+      if (key == 'floor' && floorMerged) return '$floorText ($floorNumberText)';
+      return _formatValue(key, normalized[key], isArabic);
+    }
+
     // أولًا الحقول الأساسية بترتيب ثابت — نعرضها فقط إذا كانت قيمتها غير فاضية
     for (final key in _alwaysShownKeys) {
       final label = _labelOf(key, isArabic);
       if (label == null) continue;
-      final text = normalized.containsKey(key)
-          ? _formatValue(key, normalized[key], isArabic)
-          : null;
+      final text = normalized.containsKey(key) ? textOf(key) : null;
       if (text == null) continue;
       entries.add(MapEntry(label, text));
     }
@@ -177,6 +194,9 @@ class UnitInformation extends StatelessWidget {
     normalized.forEach((key, value) {
       if (_hiddenKeys.contains(key)) return;
       if (_alwaysShownKeys.contains(key)) return;
+      // الرقم اتعرض جوه خانة «الطابق» — ما يتكررش لوحده.
+      // لو مفيش نوع طابق بيفضل ظاهر بخانته «رقم الدور» عشان ما تضيعش القيمة.
+      if (key == 'floorNumber' && floorMerged) return;
       final label = _labelOf(key, isArabic);
       // No known label -> the key itself would leak into the UI in English.
       if (label == null) return;
@@ -201,12 +221,17 @@ class UnitInformation extends StatelessWidget {
     if (value == null) return null;
 
     if (value is bool) {
-      return value ? (isArabic ? 'نعم' : 'Yes') : null;
+      return value ? (isArabic ? 'نعم' : 'Yes') : (isArabic ? 'لا' : 'No');
     }
 
     if (value is Map) {
-      final name = isArabic ? value['name_ar'] : value['name_en'];
-      return _formatValue(key, name ?? value['name'], isArabic);
+      // الـ API بتبعت الأسماء أحيانًا snake_case وأحيانًا camelCase، فبنجرب
+      // الاتنين قبل ما نرجع لـ `name`، عشان نوع الطابق (أرضي/متكرر) ما يضيعش
+      // وبالتالي رقم الدور يفضل متعرض جنبه.
+      final name = isArabic
+          ? (value['name_ar'] ?? value['nameAr'] ?? value['name'])
+          : (value['name_en'] ?? value['nameEn'] ?? value['name']);
+      return _formatValue(key, name, isArabic);
     }
 
     if (value is List) {
@@ -218,7 +243,7 @@ class UnitInformation extends StatelessWidget {
     }
 
     if (value is num) {
-      if (value == 0) return null;
+      if (value == 0 && _hideWhenZeroKeys.contains(key)) return null;
       return _withUnit(key, _withCurrency(key, _formatNumber(value, isArabic)));
     }
 
@@ -227,7 +252,7 @@ class UnitInformation extends StatelessWidget {
 
     final asNumber = num.tryParse(text);
     if (asNumber != null) {
-      if (asNumber == 0) return null;
+      if (asNumber == 0 && _hideWhenZeroKeys.contains(key)) return null;
       return _withUnit(key, _withCurrency(key, _formatNumber(asNumber, isArabic)));
     }
 

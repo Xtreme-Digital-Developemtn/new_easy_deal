@@ -470,12 +470,14 @@ class AdditionalDetails {
   final dynamic notes;
   final dynamic unitFacing;
   final dynamic floorNumber;
+  final dynamic unitDesign;
   final dynamic otherExpensesValue;
 
   AdditionalDetails({
     this.notes,
     this.unitFacing,
     this.floorNumber,
+    this.unitDesign,
     this.otherExpensesValue,
   });
 
@@ -484,6 +486,7 @@ class AdditionalDetails {
       notes: json['notes'],
       unitFacing: json['unitFacing'],
       floorNumber: json['floorNumber'],
+      unitDesign: json['unitDesign'] ?? json['unit_design'],
       otherExpensesValue: json['otherExpensesValue'],
     );
   }
@@ -493,6 +496,7 @@ class AdditionalDetails {
       'notes': notes,
       'unitFacing': unitFacing,
       'floorNumber': floorNumber,
+      'unitDesign': unitDesign,
       'otherExpensesValue': otherExpensesValue,
     };
   }

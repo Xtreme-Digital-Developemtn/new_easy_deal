@@ -1,3 +1,4 @@
+import 'package:easy_deal/core/utils/location_launcher.dart';
 import 'package:easy_deal/main_imports.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:map_launcher/map_launcher.dart';
@@ -5,7 +6,8 @@ import 'package:map_launcher/map_launcher.dart';
 class UnitLocation extends StatefulWidget {
   const UnitLocation({super.key, this.location, this.title});
 
-  /// قيمة `location` كما جاءت من الـ API: "lat,lng" أو رابط خرائط.
+  /// قيمة `location` كما جاءت من الـ API: رابط خرائط زي
+  /// `https://maps.app.goo.gl/...` أو إحداثيات `lat,lng` أو عنوان نصّي.
   final String? location;
 
   /// الاسم اللي يظهر على الماركر (اسم المدينة مثلًا).
@@ -49,25 +51,47 @@ class _UnitLocationState extends State<UnitLocation> {
   }
 
   Future<void> _openMap() async {
-    final coords = _parseCoords(widget.location);
-    if (coords == null || availableMaps.isEmpty) {
-      if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(LangKeys.notAvailable.tr())),
-      );
+    final raw = widget.location?.trim() ?? '';
+    if (raw.isEmpty) {
+      _showMessage(LangKeys.notAvailable.tr());
       return;
     }
-    try {
-      await availableMaps.first.showMarker(
-        coords: Coords(coords.lat, coords.lng),
-        title: widget.title ?? '',
-      );
-    } catch (_) {
-      if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(LangKeys.somethingWentWrong.tr())),
-      );
+
+    // روابط خرائط جوجل المختصرة (maps.app.goo.gl) مالهاش إحداثيات جوه النص،
+    // وMapLauncher مش بيعرف يفتحها — فبنفتح الرابط زي ما هو في المتصفح/التطبيق.
+    final uri = Uri.tryParse(raw);
+    final isUrl = uri != null &&
+        uri.hasScheme &&
+        (uri.scheme == 'http' || uri.scheme == 'https');
+
+    if (!isUrl) {
+      final coords = _parseCoords(raw);
+      if (coords != null && availableMaps.isNotEmpty) {
+        try {
+          await availableMaps.first.showMarker(
+            coords: Coords(coords.lat, coords.lng),
+            title: widget.title ?? '',
+          );
+          return;
+        } catch (_) {
+          // فشل فتح تطبيق الخرائط — بنكمل ونحاول نفتح جوجل ماب بالرابط.
+        }
+      }
     }
+
+    // رابط، أو إحداثيات مفيش لها تطبيق خرائط، أو عنوان نصّي:
+    // openLocationInMaps بيفتح الرابط مباشرة أو بيدوّر على العنوان في جوجل ماب.
+    final opened = await openLocationInMaps(raw);
+    if (!opened) {
+      _showMessage(LangKeys.cannotOpenLocation.tr());
+    }
+  }
+
+  void _showMessage(String message) {
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(message)),
+    );
   }
 
   @override

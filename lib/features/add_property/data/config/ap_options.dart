@@ -160,10 +160,11 @@ class ApOptions {
   ];
 
   static const unitDesignTypes = <ApOptionItem>[
-    ApOptionItem(value: 'custom_design', ar: 'تصميم خاص', en: 'Custom Design'),
-    ApOptionItem(value: 'one_apartment_per_floor', ar: 'شقة واحدة بالدور', en: 'One Apartment Per Floor'),
-    ApOptionItem(value: 'two_apartments_per_floor', ar: 'شقتان بالدور', en: 'Two Apartments Per Floor'),
-    ApOptionItem(value: 'more_than_two_apartments_per_floor', ar: 'أكثر من شقتين بالدور', en: 'More Than Two Apartments Per Floor'),
+    ApOptionItem(value: 'custom_design', ar: 'تصميم مخصص', en: 'Custom Design'),
+    ApOptionItem(value: 'one_apartment_per_floor', ar: 'مقسم شقة لكل دور', en: 'One Apartment per Floor'),
+    ApOptionItem(value: 'two_apartments_per_floor', ar: 'مقسم شقتين لكل دور', en: 'Two Apartments per Floor'),
+    ApOptionItem(value: 'more_than_two_apartments_per_floor', ar: 'أكثر من شقتين لكل دور', en: 'More than Two Apartments per Floor'),
+    ApOptionItem(value: 'all_acceptable', ar: 'جميع الخيارات مقبولة', en: 'All Acceptable'),
   ];
 
   static const legalTypes = <ApOptionItem>[

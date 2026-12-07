@@ -149,6 +149,18 @@ class _UnitDetailsBody extends StatelessWidget {
     // فلازم تمر على ApOptions.label قبل العرض.
     String tr(dynamic value) => ApOptions.label(value?.toString(), isAr);
 
+    // «الطابق» بيرجع نوع (repeated / ground / last_floor) و«رقم الدور» جاي
+    // منفصل في additionalDetails.floorNumber — بنعرض الرقم جنب النوع في
+    // نفس السطر: «متكرر (3)» بدل ما النوع يطلع لوحده.
+    final floorText = tr(unit.floor);
+    final floorNumberText = NumberLocalization.formatDynamic(
+      unit.additionalDetails?.floorNumber,
+      isAr ? 'ar' : 'en',
+    );
+    final floorValue = floorText.isEmpty
+        ? floorNumberText
+        : (floorNumberText.isEmpty ? floorText : '$floorText ($floorNumberText)');
+
     return ListView(
       padding: EdgeInsets.fromLTRB(20.w, 20.h, 20.w, 32.h),
       children: [
@@ -215,7 +227,11 @@ class _UnitDetailsBody extends StatelessWidget {
           title: LangKeys.basicInformation.tr(),
           children: [
             _InfoRow(label: LangKeys.unitNumber.tr(), value: unit.unitNumber),
-            _InfoRow(label: LangKeys.floor.tr(), value: unit.floor),
+            _InfoRow(label: LangKeys.floor.tr(), value: floorValue),
+            _InfoRow(
+              label: LangKeys.unitDesign.tr(),
+              value: tr(unit.additionalDetails?.unitDesign),
+            ),
             _InfoRow(label: LangKeys.unitType.tr(), value: tr(unit.type)),
             _InfoRow(
               label: LangKeys.operationType.tr(),
