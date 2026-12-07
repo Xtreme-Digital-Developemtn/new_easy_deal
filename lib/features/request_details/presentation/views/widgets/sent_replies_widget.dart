@@ -74,7 +74,10 @@ class _SentRepliesWidgetState extends State<SentRepliesWidget> {
           );
         }
 
-        final items = cubit.sentResponsesList;
+        // بنعرض بس الوحدات اللي sender_id جوه الـreplyLog بتاعها بيساوي
+        // الـsenderId اللي اتبعت في الـURL (المستخدم الحالي) — وهي دي
+        // «الردود المرسلة» بتاعته، وبتتعرض بكل بياناتها في الجدول.
+        final items = cubit.visibleSentResponsesList;
         final hasMore = cubit.sentResponsesHasMore;
         final isLoadingMore = cubit.isLoadingMoreSentResponses;
 

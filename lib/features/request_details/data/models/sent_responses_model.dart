@@ -111,6 +111,10 @@ class SentResponseItem {
 
   List<ReplyLog>? replyLog;
 
+  /// الـjson الأصلي زي ما جه من الـAPI، عشان شيت «كل البيانات» يقرا منه
+  /// الحقول اللي مش معرّفة فوق بدل ما نضيف كل حقل يدوي هنا.
+  Map<String, dynamic>? raw;
+
   SentResponseItem({
     this.id,
     this.modelCode,
@@ -164,9 +168,11 @@ class SentResponseItem {
     this.updatedAt,
     this.gallery,
     this.replyLog,
+    this.raw,
   });
 
   SentResponseItem.fromJson(Map<String, dynamic> json) {
+    raw = json;
     id = json['id'] is int ? json['id'] as int : int.tryParse(json['id']?.toString() ?? '');
     modelCode = json['modelCode'];
     type = json['type'] as String?;
@@ -302,6 +308,20 @@ class SentResponseItem {
     if (gallery != null) data['gallery'] = gallery;
     if (replyLog != null) data['replyLog'] = replyLog!.map((v) => v.toJson()).toList();
     return data;
+  }
+
+  /// هل الوحدة دي اتبعتت من المُرسِل المطلوب — أي `senderId` المستخدم الحالي
+  /// اللي بيتبعت في الـURL (`...?senderId=<currentUserId>`)?
+  ///
+  /// المقارنة بتتم على `sender_id` اللي جوه كل عنصر في [replyLog]: لو أي
+  /// سجل مرسِلُه هو نفس المستخدم الحالي، الوحدة دي من «الردود المرسلة»
+  /// بتاعته وبتتعرض بكل بياناتها في تاب الردود المرسلة.
+  ///
+  /// لو الـsenderId مش معروف (null/0) بنرجّع true ونعرض الكل زي قبل كده،
+  /// بدل ما نخفي كل الردود لمجرد إننا معرفناش نقارن.
+  bool isSentBySender(int? senderId) {
+    if (senderId == null || senderId == 0) return true;
+    return replyLog?.any((log) => log.isSentBySender(senderId)) ?? false;
   }
 
   // Convenience getters for table UI
@@ -456,6 +476,10 @@ class ReplyLog {
   String? receiverPhone;
 
   ReplyLog({this.unitId, this.replyId, this.senderId, this.requestId, this.receiverId, this.senderName, this.senderPhone, this.receiverName, this.receiverPhone});
+
+  /// السجل ده مرسِلُه هو [senderId] (المستخدم الحالي اللي اتبعت في الـURL)؟
+  bool isSentBySender(int? senderId) =>
+      senderId != null && senderId != 0 && this.senderId == senderId;
 
   ReplyLog.fromJson(Map<String, dynamic> json) {
     unitId = json['unit_id']?.toString();

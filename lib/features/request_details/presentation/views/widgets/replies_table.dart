@@ -103,6 +103,13 @@ class RepliesTable extends StatelessWidget {
             city: _cityName(context, item),
             broker: item.displayBrokerName,
             finishing: _finishingText(context, item.finishingType),
+            // الصفوف اللي وصلت هنا مرسِلها هو المستخدم الحالي
+            // (sender_id في الـreplyLog = الـsenderId اللي في الـURL)،
+            // فزرار «رؤية» بيفتح كل بيانات الوحدة مش أعمدة الجدول بس.
+            onView: () => RecommendedUnitSheet.show(
+              context,
+              RecommendedData.fromJson(item.raw ?? item.toJson()),
+            ),
           );
         }),
         if (hasMore || isLoadingMore)

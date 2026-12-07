@@ -147,9 +147,31 @@ class RequestDetailsCubit extends Cubit<RequestDetailsStates> {
     emit(RequestDetailsChangeTabState());
   }
 
+  /// id المستخدم الحالي (`StorageKeys.userId`) — هو نفسه الـsenderId اللي
+  /// بيتبعت في الـURL لما بنجيب الردود المرسلة.
+  int? get currentUserId =>
+      _parseId(CacheHelper.getData(key: StorageKeys.userId));
+
   // ================= Sent Responses Pagination =================
   SentResponsesModel? sentResponsesModel;
   List<SentResponseItem> sentResponsesList = [];
+
+  /// الـsenderId اللي اتبعت فعلياً في الـURL في آخر طلب للردود المرسلة
+  /// (المستخدم الحالي ما لم يُمرَّر senderId صريح)، وبنقارن بيه
+  /// `replyLog.sender_id` قبل ما نعرض أي وحدة في تاب الردود المرسلة.
+  int? sentResponsesSenderId;
+
+  /// الردود المرسلة اللي مرسِلها هو المستخدم الحالي فعلاً: وحدة بتتعرض
+  /// في التاب بس لو `sender_id` جوه أي عنصر في الـreplyLog بتاعها بيساوي
+  /// الـsenderId اللي اتبعت في الـURL. الفلترة هنا (في العرض) مش في
+  /// [sentResponsesList] عشان الباجينيشن والـoffset يفضلوا على عدد
+  /// السيرفر الخام.
+  List<SentResponseItem> get visibleSentResponsesList {
+    final senderId = sentResponsesSenderId ?? currentUserId;
+    return sentResponsesList
+        .where((item) => item.isSentBySender(senderId))
+        .toList();
+  }
   int sentResponsesLimit = 10;
   int sentResponsesOffset = 0;
   int sentResponsesTotalCount = 0;
@@ -164,13 +186,13 @@ class RequestDetailsCubit extends Cubit<RequestDetailsStates> {
     int? limit,
   }) async {
     final int effectiveLimit = limit ?? sentResponsesLimit;
-    final int? cachedSender = _parseId(
-      CacheHelper.getData(key: StorageKeys.userId),
-    );
     final int? cachedBroker = _parseId(
       CacheHelper.getData(key: StorageKeys.brokerId),
     );
-    final int? sender = senderId ?? cachedSender;
+    // الـsenderId اللي بيتبعت في الـURL هو المستخدم الحالي، وهو نفس اللي
+    // هنقارن بيه sender_id جوه الـreplyLog عند العرض (visibleSentResponsesList)
+    final int? sender = senderId ?? currentUserId;
+    sentResponsesSenderId = sender;
     final int? broker = brokerId ?? cachedBroker;
 
     if (isLoadMore) {
