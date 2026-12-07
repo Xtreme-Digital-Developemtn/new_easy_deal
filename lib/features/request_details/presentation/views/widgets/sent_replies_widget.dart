@@ -46,7 +46,9 @@ class _SentRepliesWidgetState extends State<SentRepliesWidget> {
       builder: (context, state) {
         final cubit = context.read<RequestDetailsCubit>();
 
-        final isInitialLoading = state is GetSentResponsesLoadingState && cubit.sentResponsesList.isEmpty;
+        final isInitialLoading =
+            state is GetSentResponsesLoadingState &&
+            cubit.sentResponsesList.isEmpty;
 
         if (isInitialLoading) {
           return const Padding(
@@ -55,14 +57,19 @@ class _SentRepliesWidgetState extends State<SentRepliesWidget> {
           );
         }
 
-        if (state is GetSentResponsesErrorState && cubit.sentResponsesList.isEmpty) {
+        if (state is GetSentResponsesErrorState &&
+            cubit.sentResponsesList.isEmpty) {
           return Padding(
             padding: const EdgeInsets.only(top: 24),
             child: Center(
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Text(state.error, textAlign: TextAlign.center, style: const TextStyle(color: Colors.red)),
+                  Text(
+                    state.error,
+                    textAlign: TextAlign.center,
+                    style: const TextStyle(color: Colors.red),
+                  ),
                   const SizedBox(height: 12),
                   ElevatedButton(
                     onPressed: _fetchIfNeeded,
@@ -74,10 +81,10 @@ class _SentRepliesWidgetState extends State<SentRepliesWidget> {
           );
         }
 
-        // بنعرض بس الوحدات اللي sender_id جوه الـreplyLog بتاعها بيساوي
-        // الـsenderId اللي اتبعت في الـURL (المستخدم الحالي) — وهي دي
-        // «الردود المرسلة» بتاعته، وبتتعرض بكل بياناتها في الجدول.
-        final items = cubit.visibleSentResponsesList;
+        // كل الصفوف بتظهر والزرار دايماً بيفتح؛ الشرط بتاع sender_id
+        // بيحدد بس إيه يظهر جوه الشيت: كل البيانات لو المرسِل هو
+        // المستخدم الحالي، والبيانات الحساسة بس تختفي غير كده (showAllDataFor).
+        final items = cubit.sentResponsesList;
         final hasMore = cubit.sentResponsesHasMore;
         final isLoadingMore = cubit.isLoadingMoreSentResponses;
 
@@ -90,15 +97,21 @@ class _SentRepliesWidgetState extends State<SentRepliesWidget> {
                 Padding(
                   padding: const EdgeInsets.only(bottom: 8, left: 4),
                   child: Text(
-                    LangKeys.sentRepliesCountSummary.tr(namedArgs: {
-                      'total': '${cubit.sentResponsesTotalCount}',
-                      'shown': '${items.length}',
-                    }),
-                    style: const TextStyle(fontSize: 12, color: Color(0xff666666)),
+                    LangKeys.sentRepliesCountSummary.tr(
+                      namedArgs: {
+                        'total': '${cubit.sentResponsesTotalCount}',
+                        'shown': '${items.length}',
+                      },
+                    ),
+                    style: const TextStyle(
+                      fontSize: 12,
+                      color: Color(0xff666666),
+                    ),
                   ),
                 ),
               RepliesTable(
                 items: items,
+                showAllDataFor: cubit.isSentByCurrentUser,
                 hasMore: hasMore,
                 isLoadingMore: isLoadingMore,
                 onLoadMore: hasMore && !isLoadingMore ? _onLoadMore : null,
@@ -107,7 +120,10 @@ class _SentRepliesWidgetState extends State<SentRepliesWidget> {
                 Padding(
                   padding: const EdgeInsets.only(top: 8),
                   child: Center(
-                    child: Text(state.error, style: const TextStyle(color: Colors.red, fontSize: 12)),
+                    child: Text(
+                      state.error,
+                      style: const TextStyle(color: Colors.red, fontSize: 12),
+                    ),
                   ),
                 ),
               if (hasMore && !isLoadingMore)

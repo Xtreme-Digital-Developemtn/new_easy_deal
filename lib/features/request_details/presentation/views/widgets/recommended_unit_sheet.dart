@@ -12,15 +12,47 @@ import '../../../../../main_imports.dart';
 /// وبيعرض باقي الحقول اللي مش ظاهرة في الجدول، كلها بالعربي، وأي حقل فاضي
 /// أو صفر بيختفي هو وعنوانه.
 class RecommendedUnitSheet extends StatelessWidget {
-  const RecommendedUnitSheet({super.key, required this.item});
+  const RecommendedUnitSheet({
+    super.key,
+    required this.item,
+    this.showAllData = true,
+    this.showBrokerPhone,
+  });
 
   final RecommendedData item;
 
-  static Future<void> show(BuildContext context, RecommendedData item) {
+  /// الزرار دايماً بيفتح الشيت ده؛ الـflag ده هو اللي بيحدد المحتوى:
+  /// - true (الافتراضي): كل البيانات ظاهرة.
+  /// - false: البيانات الحساسة بس بتختفي
+  ///   ([RecommendedFields.secureFields] — اسم العميل، رقم التليفون،
+  ///   رقم المبنى والوحدة، العنوان التفصيلي، اسم المشروع والمطور)،
+  ///   وباقي البيانات بتفضل ظاهرة.
+  /// القرار بييجي من اللي بيفتح الشيت (مثلاً مطابقة `replyLog.sender_id`
+  /// مع الـsenderId الحالي في تاب الردود المرسلة).
+  final bool showAllData;
+
+  /// رقم الوسيط لوحده: هو مش من البيانات الحساسة (دي بيانات العميل)، لكنه
+  /// كان مربوط بـ[showAllData]. الشاشة اللي محتاجة تخفي الحساسة وتسيب رقم
+  /// الوسيط ظاهر (زي تاب «الردود» المستلمة) بتبعت `true` هنا.
+  /// `null` = اتبع [showAllData] زي الأول.
+  final bool? showBrokerPhone;
+
+  bool get _showBrokerPhone => showBrokerPhone ?? showAllData;
+
+  static Future<void> show(
+    BuildContext context,
+    RecommendedData item, {
+    bool showAllData = true,
+    bool? showBrokerPhone,
+  }) {
     return StandardBottomSheet.show<void>(
       context: context,
       isScrollControlled: true,
-      child: RecommendedUnitSheet(item: item),
+      child: RecommendedUnitSheet(
+        item: item,
+        showAllData: showAllData,
+        showBrokerPhone: showBrokerPhone,
+      ),
     ).then((_) {});
   }
 
@@ -136,6 +168,8 @@ class RecommendedUnitSheet extends StatelessWidget {
   }
 
   List<Widget> _sections(BuildContext context, Map<String, dynamic>? json) {
+    // الزرار فتح الشيت في الحالتين؛ الفرق في المحتوى بس: من غير مطابقة
+    // الـsender الحقول الحساسة (secureFields) بتختفي، والباقي بيظهر عادي.
     final sections = <Widget>[
       ..._group(context, json, LangKeys.keyDetails.tr(), RecommendedFields.highlights),
       for (final group in RecommendedFields.groups)
@@ -143,20 +177,21 @@ class RecommendedUnitSheet extends StatelessWidget {
       ..._contacts(context, json),
     ];
 
-    if (sections.isEmpty) {
-      return [
-        Padding(
-          padding: EdgeInsets.symmetric(vertical: 24.h),
-          child: Center(
-            child: Text(
-              LangKeys.noExtraUnitDetails.tr(),
-              style: const TextStyle(fontSize: 13, color: Color(0xff888888)),
-            ),
+    return sections.isEmpty ? _emptySections(context) : sections;
+  }
+
+  List<Widget> _emptySections(BuildContext context) {
+    return [
+      Padding(
+        padding: EdgeInsets.symmetric(vertical: 24.h),
+        child: Center(
+          child: Text(
+            LangKeys.noExtraUnitDetails.tr(),
+            style: const TextStyle(fontSize: 13, color: Color(0xff888888)),
           ),
         ),
-      ];
-    }
-    return sections;
+      ),
+    ];
   }
 
   /// القسم اللي كل حقوله فاضية بيختفي هو وعنوانه والمسافة اللي بعده
@@ -168,10 +203,12 @@ class RecommendedUnitSheet extends StatelessWidget {
   ) {
     final rows = <Widget?>[
       for (final field in fields)
-        optionalInfoRow(
-          title: field.label,
-          value: RecommendedFields.display(context, json, field),
-        ),
+        // المستخدم الحالي مش هو مرسِل الوحدة؟ الحقول الحساسة تختفي.
+        if (showAllData || !RecommendedFields.isSecureField(field.key))
+          optionalInfoRow(
+            title: field.label,
+            value: RecommendedFields.display(context, json, field),
+          ),
     ];
 
     if (!hasVisibleRows(rows)) return const [];
@@ -187,6 +224,8 @@ class RecommendedUnitSheet extends StatelessWidget {
     final children = <Widget>[];
 
     for (final field in RecommendedFields.contacts) {
+      // اسم العميل ورقم تليفونه من البيانات الحساسة: بيختفوا مع بعض.
+      if (!showAllData && RecommendedFields.isSecureField(field.key)) continue;
       final value = RecommendedFields.display(context, json, field);
       if (value == null) continue;
       if (field.kind == RecommendedFieldKind.phone) {
@@ -204,7 +243,9 @@ class RecommendedUnitSheet extends StatelessWidget {
     if (brokerName != null) {
       children.add(InfoRow(title: LangKeys.colBroker.tr(), value: brokerName));
     }
-    if (brokerPhone != null) {
+    // رقم الوسيط: بيتحكم فيه [_showBrokerPhone] لوحده، لأنه وسيلة التواصل
+    // مع صاحب الرد — مش من بيانات العميل الحساسة.
+    if (brokerPhone != null && _showBrokerPhone) {
       children.add(_PhoneRow(title: LangKeys.brokerPhone.tr(), phone: brokerPhone));
     }
 

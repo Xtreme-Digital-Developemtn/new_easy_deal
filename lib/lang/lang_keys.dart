@@ -949,6 +949,35 @@ abstract class LangKeys {
   static const String guideVideo3Title = 'guideVideo3Title';
   static const String guideVideo4Title = 'guideVideo4Title';
   static const String guideVideo5Title = 'guideVideo5Title';
+
+  // شاشتا ردود الطلب: الردود المعلقة / ردود الطلب
+  static const String pendingRepliesTitle = 'pendingRepliesTitle';
+  static const String requestRepliesTitle = 'requestRepliesTitle';
+  static const String contactName = 'contactName';
+  static const String contactPhone = 'contactPhone';
+  static const String phaseNo = 'phaseNo';
+  static const String diagram = 'diagram';
+  static const String noDiagramImage = 'noDiagramImage';
+  static const String unitSourceDevelopers = 'unitSourceDevelopers';
+  static const String unitSourceOwn = 'unitSourceOwn';
+  static const String compoundScopeAll = 'compoundScopeAll';
+  static const String noRepliesForThisSource = 'noRepliesForThisSource';
+  static const String repliesLoadFailed = 'repliesLoadFailed';
+  static const String colContact = 'colContact';
+  static const String colOperations = 'colOperations';
+  static const String openChat = 'openChat';
+  static const String completeRequestAction = 'completeRequestAction';
+  static const String sendAsReply = 'sendAsReply';
+  static const String createRequestFromUnit = 'createRequestFromUnit';
+  static const String archiveReply = 'archiveReply';
+  static const String replyAction = 'replyAction';
+  static const String replySentSuccessfully = 'replySentSuccessfully';
+  static const String dealCompletedSuccessfully = 'dealCompletedSuccessfully';
+  static const String packageLimitExceeded = 'packageLimitExceeded';
+  static const String selectedUnitsCount = 'selectedUnitsCount';
+  static const String pageIndicator = 'pageIndicator';
+  static const String cash = 'cash';
+  static const String installment = 'installment';
 }
 
 

@@ -178,6 +178,22 @@ class RecommendedFields {
     RecommendedField('ownerPhone', LangKeys.ownerPhone, RecommendedFieldKind.phone),
   ];
 
+  /// بيانات حساسة (secure data): لو المستخدم الحالي مش هو مرسِل الوحدة
+  /// (`sender_id` في الـreplyLog != الـsenderId الحالي) الحقول دي بتختفي
+  /// من شيت التفاصيل، وباقي البيانات بتفضل ظاهرة زي ما هي.
+  /// المُرسِل نفسه بيشوف كل البيانات عادي.
+  static const Set<String> secureFields = {
+    'ownerName', // اسم العميل / المالك
+    'ownerPhone', // رقم التليفون
+    'buildingNumber', // رقم المبنى
+    'unitNumber', // رقم الوحدة
+    'detailedAddress', // العنوان التفصيلي
+    'projectName', // اسم المشروع
+    'developerName', // اسم المطور
+  };
+
+  static bool isSecureField(String key) => secureFields.contains(key);
+
   /// بيدوّر على المفتاح في الـjson الأصلي، وجوه `additionalDetails`،
   /// وبصيغة snake_case كمان لأن الـAPI مش متسق في التسمية.
   static dynamic rawValue(Map<String, dynamic>? json, String key) {

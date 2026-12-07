@@ -18,8 +18,10 @@ class ReplyTableRow extends StatelessWidget {
   /// بقى بالعربي فما ينفعش نلوّن منه.
   final String? finishingRaw;
 
-  /// زرار "رؤية": لو null الزرار بيبقى معطّل بدل ما يكون شكل بلا وظيفة
-  final VoidCallback? onView;
+  /// زرار "رؤية": دايماً قابل للفتح ومطلوب في كل صف — مفيش زرار معطّل.
+  /// اللي بيتحكم في إيه يظهر جوه الشيت هو اللي بيمرّر الـonView
+  /// (مثلاً showAllData على حسب مطابقة sender_id)، مش الزرار نفسه.
+  final VoidCallback onView;
 
   const ReplyTableRow({
     super.key,
@@ -29,8 +31,8 @@ class ReplyTableRow extends StatelessWidget {
     required this.city,
     required this.broker,
     required this.finishing,
+    required this.onView,
     this.finishingRaw,
-    this.onView,
   });
 
   @override
@@ -125,17 +127,17 @@ class ReplyTableRow extends StatelessWidget {
 }
 
 class _ViewButton extends StatelessWidget {
-  final VoidCallback? onTap;
+  final VoidCallback onTap;
 
   const _ViewButton({
-    this.onTap,
+    required this.onTap,
   });
 
   @override
   Widget build(BuildContext context) {
-    final enabled = onTap != null;
+    // الزرار دايماً مفعّل وقابل للفتح، بلون الأساسي.
     return Material(
-      color: enabled ? const Color(0xff092FA3) : const Color(0xffBFC6DA),
+      color: const Color(0xff092FA3),
       borderRadius: BorderRadius.circular(8),
       clipBehavior: Clip.antiAlias,
       child: InkWell(

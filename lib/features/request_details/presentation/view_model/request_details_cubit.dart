@@ -158,20 +158,15 @@ class RequestDetailsCubit extends Cubit<RequestDetailsStates> {
 
   /// الـsenderId اللي اتبعت فعلياً في الـURL في آخر طلب للردود المرسلة
   /// (المستخدم الحالي ما لم يُمرَّر senderId صريح)، وبنقارن بيه
-  /// `replyLog.sender_id` قبل ما نعرض أي وحدة في تاب الردود المرسلة.
+  /// `replyLog.sender_id` عشان نحدد إيه يظهر جوه شيت «رؤية».
   int? sentResponsesSenderId;
 
-  /// الردود المرسلة اللي مرسِلها هو المستخدم الحالي فعلاً: وحدة بتتعرض
-  /// في التاب بس لو `sender_id` جوه أي عنصر في الـreplyLog بتاعها بيساوي
-  /// الـsenderId اللي اتبعت في الـURL. الفلترة هنا (في العرض) مش في
-  /// [sentResponsesList] عشان الباجينيشن والـoffset يفضلوا على عدد
-  /// السيرفر الخام.
-  List<SentResponseItem> get visibleSentResponsesList {
-    final senderId = sentResponsesSenderId ?? currentUserId;
-    return sentResponsesList
-        .where((item) => item.isSentBySender(senderId))
-        .toList();
-  }
+  /// هل الوحدة دي مرسِلها هو المستخدم الحالي؟ أي `sender_id` جوه أي عنصر
+  /// في الـreplyLog بتاعها بيساوي الـsenderId اللي اتبعت في الـURL.
+  /// ده اللي بيقرر «كل البيانات ولا البيانات الحساسة بس تختفي» جوه شيت «رؤية» —
+  /// الصفوف والزرار نفسهم دايماً ظاهرين وقابلين للفتح.
+  bool isSentByCurrentUser(SentResponseItem item) =>
+      item.isSentBySender(sentResponsesSenderId ?? currentUserId);
   int sentResponsesLimit = 10;
   int sentResponsesOffset = 0;
   int sentResponsesTotalCount = 0;
@@ -190,7 +185,7 @@ class RequestDetailsCubit extends Cubit<RequestDetailsStates> {
       CacheHelper.getData(key: StorageKeys.brokerId),
     );
     // الـsenderId اللي بيتبعت في الـURL هو المستخدم الحالي، وهو نفس اللي
-    // هنقارن بيه sender_id جوه الـreplyLog عند العرض (visibleSentResponsesList)
+    // هنقارن بيه sender_id جوه الـreplyLog عند فتح «رؤية» (isSentByCurrentUser)
     final int? sender = senderId ?? currentUserId;
     sentResponsesSenderId = sender;
     final int? broker = brokerId ?? cachedBroker;
@@ -286,6 +281,18 @@ class RequestDetailsCubit extends Cubit<RequestDetailsStates> {
   RepliesModel? repliesModel;
   List<ReplyData> repliesList = [];
   List<Units> repliesUnitsFlat = [];
+
+  /// الـsenderId اللي اتبعت فعلياً في الـURL في آخر طلب للردود المستلمة
+  /// (المستخدم الحالي ما لم يُمرَّر senderId صريح)، وبنقارن بيه
+  /// `replyLog.sender_id` عشان نحدد إيه يظهر جوه شيت «رؤية» —
+  /// نفس شرط الردود المرسلة (`isSentByCurrentUser`).
+  int? repliesSenderId;
+
+  /// هل الوحدة المستلمة دي مرسِلها هو المستخدم الحالي؟ ده اللي بيقرر
+  /// «كل البيانات ولا البيانات الحساسة بس تختفي» جوه شيت «رؤية» —
+  /// الصفوف والزرار نفسهم دايماً ظاهرين وقابلين للفتح.
+  bool isSentByCurrentUserForReceived(Units unit) =>
+      unit.isSentBySender(repliesSenderId ?? currentUserId);
   int repliesLimit = 10;
   int repliesOffset = 0;
   int repliesTotalCount = 0;
@@ -308,6 +315,9 @@ class RequestDetailsCubit extends Cubit<RequestDetailsStates> {
     );
     final int? broker = brokerId ?? cachedBroker;
     final int? sender = senderId ?? cachedSender;
+    // هنقارن بيه sender_id جوه الـreplyLog عند فتح «رؤية»
+    // (isSentByCurrentUserForReceived) — نفس الردود المرسلة.
+    repliesSenderId = sender;
 
     if (isLoadMore) {
       if (isLoadingMoreReplies || !repliesHasMore) return;
