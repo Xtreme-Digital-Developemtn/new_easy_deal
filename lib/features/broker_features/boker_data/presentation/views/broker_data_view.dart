@@ -3,6 +3,7 @@ import 'package:easy_deal/features/broker_features/boker_data/presentation/views
 import '../../../../../main_imports.dart';
 import 'package:easy_deal/core/app_services/remote_services/service_locator.dart';
 import 'package:easy_deal/core/shared_widgets/error_ui.dart';
+import '../../../broker_home/presentation/views/widgets/category_item.dart';
 import '../view_model/broker_data_cubit.dart';
 import '../view_model/broker_data_states.dart';
 
@@ -98,7 +99,9 @@ class _BrokerDataViewState extends State<BrokerDataView> {
               // null = المستخدم قفل النافذة من غير ما يطبّق، فمابنلمسش
               // الفلاتر الحالية. «إعادة تعيين» بترجّع نتيجة فاضية.
               if (result == null) return;
-              setState(() => _advancedFilters = result.hasFilters ? result : null);
+              setState(
+                () => _advancedFilters = result.hasFilters ? result : null,
+              );
               _fetchData();
             },
             icon: Stack(
@@ -168,36 +171,51 @@ class _BrokerDataViewState extends State<BrokerDataView> {
           ),
         ],
       ),
-      body: BlocBuilder<BrokerDataCubit, BrokerDataStates>(
-        buildWhen: (previous, current) {
-          return current is GetBrokerUnitsLoadingState ||
-              current is GetBrokerUnitsSuccessState ||
-              current is GetBrokerUnitsErrorState;
-        },
-        builder: (context, state) {
-          if (state is GetBrokerUnitsLoadingState) {
-            return const CustomLoading();
-          } else if (state is GetBrokerUnitsErrorState) {
-            // نفس شاشة الخطأ المستخدمة في باقي التطبيق (رسالة + إعادة محاولة).
-            return ErrorWidgetUi(
-              message: state.error,
-              isFullScreen: true,
-              onRetry: () => _fetchData(),
-            );
-          } else if (state is GetBrokerUnitsSuccessState) {
-            var data = state.brokerUnitsModel?.data ?? [];
-            return RefreshIndicator(
-              onRefresh: () => _fetchData(isRefresh: true),
-              // جدول قصير (صفوف قليلة) مابيبقاش قابل للتمرير، وساعتها السحب
-              // لتحديث مابيشتغلش. الـ behavior ده بيخلي التمرير متاح دايماً.
-              child: ScrollConfiguration(
-                behavior: const _AlwaysScrollableBehavior(),
-                child: DataTableWidget(data: data),
-              ),
-            );
-          }
-          return const SizedBox.shrink();
-        },
+      body: Column(
+        children: [
+          BrokerCategoryItem(
+            svgImage: SvgImages.house,
+            title: LangKeys.addProperty,
+            onTap: () {
+              context.pushNamed(Routes.addPropertyView);
+            },
+            isSelected: false,
+          ),
+          // الـ Column بيدي ارتفاع مفتوح؛ الجدول (DataTable2) لازم ارتفاع محدد.
+          Expanded(
+            child: BlocBuilder<BrokerDataCubit, BrokerDataStates>(
+              buildWhen: (previous, current) {
+                return current is GetBrokerUnitsLoadingState ||
+                    current is GetBrokerUnitsSuccessState ||
+                    current is GetBrokerUnitsErrorState;
+              },
+              builder: (context, state) {
+                if (state is GetBrokerUnitsLoadingState) {
+                  return const CustomLoading();
+                } else if (state is GetBrokerUnitsErrorState) {
+                  // نفس شاشة الخطأ المستخدمة في باقي التطبيق (رسالة + إعادة محاولة).
+                  return ErrorWidgetUi(
+                    message: state.error,
+                    isFullScreen: true,
+                    onRetry: () => _fetchData(),
+                  );
+                } else if (state is GetBrokerUnitsSuccessState) {
+                  var data = state.brokerUnitsModel?.data ?? [];
+                  return RefreshIndicator(
+                    onRefresh: () => _fetchData(isRefresh: true),
+                    // جدول قصير (صفوف قليلة) مابيبقاش قابل للتمرير، وساعتها السحب
+                    // لتحديث مابيشتغلش. الـ behavior ده بيخلي التمرير متاح دايماً.
+                    child: ScrollConfiguration(
+                      behavior: const _AlwaysScrollableBehavior(),
+                      child: DataTableWidget(data: data),
+                    ),
+                  );
+                }
+                return const SizedBox.shrink();
+              },
+            ),
+          ),
+        ],
       ),
     );
   }
