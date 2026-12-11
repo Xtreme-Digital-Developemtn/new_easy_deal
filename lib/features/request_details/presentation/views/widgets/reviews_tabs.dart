@@ -42,7 +42,7 @@ class RequestDetailsTabs extends StatelessWidget {
 
               _buildTab(
                 context: context,
-                title: LangKeys.tabReplies.tr(),
+                title: LangKeys.tabReceivedReplies.tr(),
                 index: 2,
                 isSelected: cubit.selectedIndex == 2,
               ),
@@ -53,7 +53,7 @@ class RequestDetailsTabs extends StatelessWidget {
 
                 _buildTab(
                   context: context,
-                  title: LangKeys.tabRecommendations.tr(),
+                  title: LangKeys.tabUnitRecommendations.tr(),
                   index: 3,
                   isSelected: cubit.selectedIndex == 3,
                 ),

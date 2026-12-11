@@ -64,7 +64,7 @@ class RequestInfoGrid extends StatelessWidget {
         icon: Icons.thumb_up_alt_outlined,
         // صفر ردود قيمة حقيقية بتفيد المستخدم
         value: DisplayValue.text(details?.numberOfReplies, zeroIsValid: true),
-        label: LangKeys.tabReplies.tr(),
+        label: LangKeys.tabReceivedReplies.tr(),
       ),
     ];
 

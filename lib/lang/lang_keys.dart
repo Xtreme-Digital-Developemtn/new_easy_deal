@@ -818,7 +818,9 @@ abstract class LangKeys {
   static const String tabOverview = 'tabOverview';
   static const String tabSentReplies = 'tabSentReplies';
   static const String tabReplies = 'tabReplies';
+  static const String tabReceivedReplies = 'tabReceivedReplies';
   static const String tabRecommendations = 'tabRecommendations';
+  static const String tabUnitRecommendations = 'tabUnitRecommendations';
   static const String viewAction = 'viewAction';
   static const String noExtraUnitDetails = 'noExtraUnitDetails';
   static const String colUnitCode = 'colUnitCode';
