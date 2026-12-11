@@ -44,7 +44,7 @@ class BottomNavigationBarWidget extends StatelessWidget {
             ),
             _buildItem(
               icon: SvgImages.add2,
-              title: LangKeys.request,
+              title: LangKeys.requests,
               context: context,
             ),
             // _buildItem(
