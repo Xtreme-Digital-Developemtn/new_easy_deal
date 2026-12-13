@@ -18,13 +18,16 @@ class AreaDisplay {
   static String _separator(BuildContext context) =>
       context.isArabic ? '، ' : ', ';
 
-  /// اسم المنطقة/المناطق لأول location في الطلب
+  /// أسماء المناطق من كل الـlocations في الطلب (مش أولهم بس)
   static String fromLocations(
     BuildContext context,
     List<Locations>? locations,
   ) {
     if (locations == null || locations.isEmpty) return _fallback;
-    return fromAreas(context, locations.first.areas);
+    return fromAreas(
+      context,
+      locations.expand((location) => location.areas ?? const []).toList(),
+    );
   }
 
   static String fromAreas(BuildContext context, List<dynamic>? areas) {

@@ -26,6 +26,7 @@ class RequestListItemCard extends StatefulWidget {
     required this.range,
     required this.id,
     this.assignedToLabel,
+    this.assignedBrokerSenderId,
     this.onReturn,
     this.onStatusChanged,
     this.onAssignBrokerTap,
@@ -40,6 +41,9 @@ class RequestListItemCard extends StatefulWidget {
   final String range;
   final int id;
   final String? assignedToLabel;
+
+  /// senderId بتاع صف الإسناد (المستلمة/المسندة) لصلاحية البيانات الحساسة
+  final dynamic assignedBrokerSenderId;
 
   /// بيتنده بعد الرجوع من شاشة التفاصيل **بس** لو حصل تغيير جوه التفاصيل
   /// (تحديث حالة / حفظ في الوحدات المباشرة). زرار الرجوع العادي مبيعملش
@@ -119,6 +123,7 @@ class _RequestListItemCardState extends State<RequestListItemCard> {
           onTap: () async {
             final changed = await context.pushNamed(Routes.requestDetailsView,arguments: {
               "requestId" : widget.id,
+              "assignedBrokerSenderId": widget.assignedBrokerSenderId,
             });
             if (!context.mounted) return;
             // شاشة التفاصيل بترجّع `true` بس لو ات عمل أكشن غيّر الطلب

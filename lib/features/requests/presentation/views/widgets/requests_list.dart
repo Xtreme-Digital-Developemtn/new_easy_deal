@@ -120,6 +120,7 @@ class RequestsList extends StatelessWidget {
               range: RequestTranslations.specializationScope(request.specializationScope, context.isArabic),
               id: request.id ,
               assignedToLabel: receiverName,
+              assignedBrokerSenderId: cubit.assignedBrokerSenderIdFor(request),
               // بعد الرجوع من التفاصيل بنعيد التحميل عشان الحالة لو اتغيّرت
               // جوه التفاصيل تتحدّث على الكارت
               onReturn: onRefresh == null ? null : () => onRefresh!(),

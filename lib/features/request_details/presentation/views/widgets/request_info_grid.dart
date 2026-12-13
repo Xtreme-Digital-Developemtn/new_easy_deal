@@ -39,10 +39,16 @@ class RequestInfoGrid extends StatelessWidget {
         MediaQuery.textScalerOf(context).scale(1).clamp(1.0, 1.4);
 
     /// الكارت اللي قيمته فاضية أو صفر (ما عدا الردود) بيختفي بالكامل
+    // الكارت مش بيعرض صاحب الطلب دايماً: getSender بيختار المرسل، ولو
+    // مفيش عنصر مطابق الاسم والتليفون بيظهروا "غير متوفر".
+    final sender = requestDetailsCubit.sender;
+    final notAvailable = LangKeys.unavailable.tr();
+    final senderPhone = DisplayValue.text(sender?.phone);
+
     final cards = <Widget>[
       ..._card(
         icon: Icons.person_outline,
-        value: DisplayValue.text(details?.user?.name),
+        value: DisplayValue.text(sender?.name) ?? notAvailable,
         // اسم العميل لو role = client واسم الوسيط لو role = broker
         label: requestDetailsCubit.requestUserNameLabel,
       ),
@@ -53,11 +59,11 @@ class RequestInfoGrid extends StatelessWidget {
       ),
       ..._card(
         icon: Icons.phone_outlined,
-        value: DisplayValue.text(details?.user?.phone),
+        value: senderPhone ?? notAvailable,
         label: LangKeys.phoneNumber.tr(),
-        // ضغطة على الكارت تفتح شاشة الاتصال على طول برقم الوسيط
-        onTap: ContactLauncher.hasPhone(details?.user?.phone)
-            ? () => ContactLauncher.call(context, details?.user?.phone)
+        // ضغطة على الكارت تفتح شاشة الاتصال على طول برقم المرسل
+        onTap: ContactLauncher.hasPhone(senderPhone)
+            ? () => ContactLauncher.call(context, senderPhone)
             : null,
       ),
       ..._card(

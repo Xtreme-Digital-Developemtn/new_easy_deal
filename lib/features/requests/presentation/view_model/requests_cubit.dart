@@ -142,6 +142,28 @@ class RequestsCubit extends Cubit<RequestsStates> {
       ? RequestType.assigned
       : RequestType.received;
 
+  /// `senderId` بتاع صف الإسناد اللي الكارت بيمثّله، بيتبعت لشاشة التفاصيل
+  /// عشان صلاحية البيانات الحساسة (زي assignedBrokerSenderId في الويب):
+  /// - المستلمة: الإسناد اللي brokerId بتاعه هو الوسيط الحالي.
+  /// - المسندة: الإسناد اللي senderId بتاعه هو المستخدم الحالي.
+  /// - المرسلة: مفيش صف إسناد.
+  dynamic assignedBrokerSenderIdFor(RequestItem request) {
+    AssignedBroker? match;
+    switch (currentType) {
+      case RequestType.received:
+        final brokerId = CacheHelper.getData(key: StorageKeys.brokerId);
+        match = request.assignedBrokers
+            .where((broker) => _isSameId(broker.brokerId, brokerId))
+            .firstOrNull;
+      case RequestType.assigned:
+        final userId = CacheHelper.getData(key: StorageKeys.userId);
+        match = _matchingAssignments(request, userId).firstOrNull;
+      case RequestType.sent:
+        return null;
+    }
+    return match?.senderId;
+  }
+
   List<AssignedBroker> _matchingAssignments(RequestItem request, dynamic userId) {
     return request.assignedBrokers
         .where((broker) => _isSameId(broker.senderId, userId))

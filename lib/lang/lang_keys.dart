@@ -955,6 +955,14 @@ abstract class LangKeys {
   static const String brokerSuggestionsSection = 'brokerSuggestionsSection';
   static const String suggestionYes = 'suggestionYes';
   static const String suggestionNo = 'suggestionNo';
+  static const String viewOnMap = 'viewOnMap';
+  static const String mediaGallery = 'mediaGallery';
+  static const String requiredRentValue = 'requiredRentValue';
+  static const String unavailable = 'unavailable';
+  static const String masterPlanImage = 'masterPlanImage';
+  static const String plotArea = 'plotArea';
+  static const String plotAreaMin = 'plotAreaMin';
+  static const String plotAreaMax = 'plotAreaMax';
 }
 
 

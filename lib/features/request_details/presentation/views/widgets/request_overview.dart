@@ -10,6 +10,7 @@ import 'additional_information_section.dart';
 import 'basic_information_section.dart';
 import 'financial_notes_section.dart';
 import 'location_details_section.dart';
+import 'media_gallery_section.dart';
 import 'suggestions_section.dart';
 
 class RequestOverview extends StatelessWidget {
@@ -22,27 +23,42 @@ class RequestOverview extends StatelessWidget {
   Widget build(BuildContext context) {
     // Resolve real data from model: prefers explicit param, falls back to cubit
     final resolved = data ?? context.read<RequestDetailsCubit>().requestDetailsModel?.data;
-    final isSellRequest = context.read<RequestDetailsCubit>().isSellRequest;
+    final canViewSensitiveAttributes =
+        context.read<RequestDetailsCubit>().canViewSensitiveAttributes;
 
     /// القسم اللي كل حقوله فاضية بيختفي هو وعنوانه والـDivider والمسافة
     /// اللي بعده، فالترتيب والـLayout بيفضلوا مظبوطين.
     final sections = <Widget>[
-      if (BasicInformationSection.hasData(context, resolved))
-        BasicInformationSection(data: resolved),
+      // المعلومات الأساسية ظاهرة دايماً
+      BasicInformationSection(data: resolved),
       if (LocationDetailsSection.hasData(context, resolved))
         LocationDetailsSection(data: resolved),
-      // في حالات البيع نعرض معلومات العنوان (العنوان التفصيلي + رابط الموقع)
-      // تحت تفاصيل الموقع.
-      if (isSellRequest && AddressInformationSection.hasData(context, resolved))
-        AddressInformationSection(data: resolved),
-      if (PropertyDetailsSection.hasData(context, resolved?.attributes))
-        PropertyDetailsSection(attributes: resolved?.attributes),
-      if (StatusInformationSection.hasData(context, resolved))
-        StatusInformationSection(data: resolved),
+      // معلومات العنوان: بتظهر لو حقل واحد على الأقل ظاهر، والعنوان التفصيلي
+      // مش بيتحسب لو المستخدم مالوش صلاحية يشوفه.
+      if (AddressInformationSection.hasData(resolved,
+          canViewSensitiveAttributes: canViewSensitiveAttributes))
+        AddressInformationSection(
+          data: resolved,
+          canViewSensitiveAttributes: canViewSensitiveAttributes,
+        ),
+      if (PropertyDetailsSection.hasData(context, resolved?.attributes,
+          canViewSensitiveAttributes: canViewSensitiveAttributes))
+        PropertyDetailsSection(
+          attributes: resolved?.attributes,
+          canViewSensitiveAttributes: canViewSensitiveAttributes,
+        ),
+      if (StatusInformationSection.hasData(context, resolved?.attributes))
+        StatusInformationSection(attributes: resolved?.attributes),
       if (AdditionalInformationSection.hasData(context, resolved?.attributes))
         AdditionalInformationSection(attributes: resolved?.attributes),
-      if (FinancialNotesSection.hasData(context, resolved?.attributes))
-        FinancialNotesSection(attributes: resolved?.attributes),
+      if (FinancialNotesSection.hasData(context, resolved?.attributes,
+          requestType: resolved?.type))
+        FinancialNotesSection(
+          attributes: resolved?.attributes,
+          requestType: resolved?.type,
+        ),
+      if (MediaGallerySection.hasData(resolved))
+        MediaGallerySection(data: resolved),
       if (SuggestionsSection.hasData(resolved?.attributes))
         SuggestionsSection(attributes: resolved?.attributes),
       if (RequestInformationSection.hasData(resolved))

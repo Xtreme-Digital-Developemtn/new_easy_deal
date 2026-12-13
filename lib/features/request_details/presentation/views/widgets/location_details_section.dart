@@ -12,12 +12,19 @@ class LocationDetailsSection extends StatelessWidget {
 
   final Data? data;
 
+  /// أسماء المدن من كل الـlocations (من غير تكرار)
   static String? _cityName(BuildContext context, Data? data) {
-    final city = data?.locations?.isNotEmpty == true ? data!.locations!.first.city : null;
-    if (city == null) return null;
-    return context.isArabic
-        ? DisplayValue.firstValid([city.nameAr, city.nameEn])
-        : DisplayValue.firstValid([city.nameEn, city.nameAr]);
+    final names = <String>{};
+    for (final location in data?.locations ?? const <Locations>[]) {
+      final city = location.city;
+      if (city == null) continue;
+      final name = context.isArabic
+          ? DisplayValue.firstValid([city.nameAr, city.nameEn])
+          : DisplayValue.firstValid([city.nameEn, city.nameAr]);
+      if (name != null) names.add(name);
+    }
+    if (names.isEmpty) return null;
+    return names.join(context.isArabic ? '، ' : ', ');
   }
 
   /// `AreaDisplay` بيرجّع '-' لو مفيش مناطق، فبنعدّيه على التحقق الموحد.
@@ -44,8 +51,9 @@ class LocationDetailsSection extends StatelessWidget {
         // العنوان التفصيلي اتشال من العرض
       ];
 
+  /// القسم بيظهر لو locations مش فاضية
   static bool hasData(BuildContext context, Data? data) =>
-      hasVisibleRows(_rows(context, data));
+      data?.locations?.isNotEmpty == true;
 
   @override
   Widget build(BuildContext context) {

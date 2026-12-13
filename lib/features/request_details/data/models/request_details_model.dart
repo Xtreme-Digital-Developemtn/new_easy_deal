@@ -29,6 +29,10 @@ class Data {
   String? specializationScope;
   String? type;
   String? unit;
+  /// نوع الوحدة الفرعي ونوع الكمبوند (inside_compound / outside_compound).
+  /// بنقراهم من مستوى الطلب، ولو مش موجودين هناك من attributes.
+  String? subUnitType;
+  String? compoundType;
   String? status;
   int? numberOfReplies;
   User? user;
@@ -39,6 +43,9 @@ class Data {
   Attributes? attributes;
   List<dynamic>? brokers;
   String? mainImage;
+  /// الصورة الرئيسية زي ما جات من الـAPI: ممكن تبقى رابط نصي أو object
+  /// فيه url و type (صورة أو فيديو)، فبنحتفظ بالخام عشان معرض الوسائط.
+  dynamic mainImageRaw;
   dynamic unitInMasterPlanImage;
   List<dynamic>? gallery;
   List<dynamic>? assignedBrokers;
@@ -64,12 +71,17 @@ class Data {
             .where((e) => e != null)
             .map((e) => Locations.fromJson(e!))
             .toList();
-    attributes = JsonParse.toMap(json["attributes"]) == null
-        ? null
-        : Attributes.fromJson(JsonParse.toMap(json["attributes"])!);
+    final rawAttributes = JsonParse.toMap(json["attributes"]);
+    attributes = rawAttributes == null ? null : Attributes.fromJson(rawAttributes);
+    subUnitType = JsonParse.toStringOrNull(
+        json["subUnitType"] ?? rawAttributes?["subUnitType"]);
+    compoundType = JsonParse.toStringOrNull(
+        json["compoundType"] ?? rawAttributes?["compoundType"]);
     brokers = JsonParse.toDynamicList(json["brokers"]);
     mainImage = JsonParse.toStringOrNull(json["mainImage"]);
-    unitInMasterPlanImage = json["unitInMasterPlanImage"];
+    mainImageRaw = json["mainImage"] ?? rawAttributes?["mainImage"];
+    unitInMasterPlanImage =
+        json["unitInMasterPlanImage"] ?? rawAttributes?["unitInMasterPlanImage"];
     gallery = JsonParse.toDynamicList(json["gallery"]);
     assignedBrokers = JsonParse.toDynamicList(json["assignedBrokers"]);
   }
@@ -112,6 +124,7 @@ class Data {
 
 class Attributes {
   String? compoundName;
+  String? villageName;
   String? detailedAddress;
   String? addressLink;
   String? unitNumber;
@@ -152,10 +165,15 @@ class Attributes {
   /// موجود في attributes بيتسجل حتى لو قيمته false أو 0 أو null.
   Map<String, dynamic> suggestions = {};
 
+  /// الـattributes الخام زي ما جات من الـAPI. قسم "تفاصيل العقار" فيه
+  /// أكتر من 40 حقل فبيقراهم من هنا بالمفتاح بدل ما نعمل field لكل واحد.
+  Map<String, dynamic> raw = {};
+
   Attributes({this.compoundName, this.detailedAddress, this.addressLink, this.unitNumber, this.buildingNumber, this.floor, this.unitArea, this.unitAreaMin, this.unitAreaMax, this.rooms, this.bathrooms, this.unitView, this.unitFacing, this.legalStatus, this.cashPrice, this.deliveryStatus, this.finishingStatus, this.furnishingStatus, this.otherAccessories, this.notes, this.unitPrice, this.unitPriceSuggestions, this.averageUnitPriceMin, this.averageUnitPriceMax, this.rentRecurrence, this.requiredInsurance, this.paymentMethod, this.otherExpenses, this.mainImage});
 
   Attributes.fromJson(Map<String, dynamic> json) {
     compoundName = JsonParse.toStringOrNull(json["compoundName"]);
+    villageName = JsonParse.toStringOrNull(json["villageName"]);
     detailedAddress = JsonParse.toStringOrNull(json["detailedAddress"]);
     addressLink = JsonParse.toStringOrNull(json["addressLink"]);
     unitNumber = JsonParse.toStringOrNull(json["unitNumber"]);
@@ -189,6 +207,7 @@ class Attributes {
     paymentMethod = JsonParse.toStringOrNull(json["paymentMethod"]);
     otherExpenses = JsonParse.toStringList(json["otherExpenses"]);
     mainImage = JsonParse.toStringOrNull(json["mainImage"]);
+    raw = Map<String, dynamic>.from(json);
     suggestions = {
       for (final entry in json.entries)
         if (entry.key.endsWith('Suggestions')) entry.key: entry.value,

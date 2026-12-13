@@ -91,6 +91,35 @@ class RequestDetailsCubit extends Cubit<RequestDetailsStates> {
   bool get isSellRequest =>
       requestDetailsModel?.data?.type?.trim().toLowerCase() == 'sell';
 
+  /// `senderId` بتاع صف الإسناد اللي الوسيط فتح منه الطلب (من جدول الطلبات
+  /// المستلمة أو المسندة). `null` لو الطلب اتفتح من مكان تاني.
+  int? assignedBrokerSenderId;
+
+  /// البيانات الحساسة الخمسة (اسم وتليفون المالك، رقم العقار، رقم الوحدة،
+  /// العنوان التفصيلي) بتظهر لشخصين بس — نفس canViewSensitiveAttributes في
+  /// request-overview.component.ts على الويب، وبنفس الترتيب:
+  /// 1. مفيش طلب أو مفيش مستخدم مسجل دخول: تختفي.
+  /// 2. المستخدم هو صاحب الطلب: تظهر.
+  /// 3. صاحب الطلب client والصف اللي اتفتح منه الطلب هو الطلب اللي العميل
+  ///    نفسه بعته للوسيط (assignedBrokerSenderId == request.user.id): تظهر.
+  /// 4. أي حالة تانية: تختفي.
+  bool get canViewSensitiveAttributes {
+    final requestUser = requestDetailsModel?.data?.user;
+    final currentUserId = _parseId(CacheHelper.getData(key: StorageKeys.userId));
+    if (requestUser == null || currentUserId == null) return false;
+
+    final ownerId = requestUser.id;
+    if (ownerId != null && ownerId == currentUserId) return true;
+
+    final ownerRole = requestUser.role?.trim().toLowerCase();
+    if (ownerRole == 'client' &&
+        ownerId != null &&
+        assignedBrokerSenderId == ownerId) {
+      return true;
+    }
+    return false;
+  }
+
   /// الزرار بيظهر بس لو نوع الطلب بيع أو إيجار والمستخدم صاحب الطلب role = client
   bool get canMakeUnit {
     final data = requestDetailsModel?.data;
@@ -132,9 +161,52 @@ class RequestDetailsCubit extends Cubit<RequestDetailsStates> {
     );
   }
 
-  /// لابل كارت الاسم بيتغير على حسب role صاحب الطلب
+  /// بيانات المرسل في كارت الاسم والتليفون (نفس getSender() في الويب):
+  /// 1. لو فيه assignedBrokerSenderId: عنصر assignedBrokers اللي senderId
+  ///    بتاعه يساوي القيمة دي.
+  /// 2. لو المستخدم هو صاحب الطلب: اسمه وتليفونه هو.
+  /// 3. غير كده: عنصر assignedBrokers اللي brokerId بتاعه يساوي brokerId
+  ///    المستخدم الحالي.
+  /// `null` لو مفيش عنصر مطابق (الاسم والتليفون بيظهروا "غير متوفر").
+  RequestSender? get sender {
+    final data = requestDetailsModel?.data;
+    if (data == null) return null;
+    final brokers = (data.assignedBrokers ?? const []).whereType<Map>();
+
+    RequestSender? fromAssignment(Map? entry) => entry == null
+        ? null
+        : RequestSender(
+            name: entry['name']?.toString(),
+            phone: entry['phone']?.toString(),
+            role: entry['role']?.toString(),
+          );
+
+    if (assignedBrokerSenderId != null) {
+      return fromAssignment(brokers
+          .where((b) => _parseId(b['senderId']) == assignedBrokerSenderId)
+          .firstOrNull);
+    }
+
+    final currentUserId = _parseId(CacheHelper.getData(key: StorageKeys.userId));
+    if (currentUserId != null && data.user?.id == currentUserId) {
+      return RequestSender(
+        name: data.user?.name,
+        phone: data.user?.phone,
+        role: data.user?.role,
+      );
+    }
+
+    final currentBrokerId =
+        _parseId(CacheHelper.getData(key: StorageKeys.brokerId));
+    if (currentBrokerId == null) return null;
+    return fromAssignment(brokers
+        .where((b) => _parseId(b['brokerId']) == currentBrokerId)
+        .firstOrNull);
+  }
+
+  /// لابل كارت الاسم بيتغير على حسب role المرسل
   String get requestUserNameLabel {
-    final role = requestDetailsModel?.data?.user?.role?.trim().toLowerCase();
+    final role = sender?.role?.trim().toLowerCase();
     if (role == 'client') return LangKeys.clientName.tr();
     if (role == 'broker') return LangKeys.brokerName.tr();
     return LangKeys.genericName.tr();
@@ -466,4 +538,13 @@ class RequestDetailsCubit extends Cubit<RequestDetailsStates> {
       isLoadMore: false,
     );
   }
+}
+
+/// المرسل اللي بيتعرض في كارت الاسم والتليفون في رأس صفحة الطلب
+class RequestSender {
+  const RequestSender({this.name, this.phone, this.role});
+
+  final String? name;
+  final String? phone;
+  final String? role;
 }

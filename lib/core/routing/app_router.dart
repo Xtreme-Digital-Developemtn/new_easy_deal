@@ -334,6 +334,9 @@ class AppRouter {
       case Routes.requestDetailsView:
         final arguments = settings.arguments as Map<String, dynamic>;
         final requestId = arguments['requestId'] as int;
+        // senderId بتاع صف الإسناد (من الطلبات المستلمة/المسندة) عشان
+        // صلاحية عرض البيانات الحساسة
+        final senderId = arguments['assignedBrokerSenderId'];
 
         return transition(
           screen: RequestDetailsView(
@@ -341,7 +344,10 @@ class AppRouter {
           ),
           cubit: RequestDetailsCubit(
             getIt.get<RequestDetailsRepoImpl>(),
-          )..requestDetails(requestId: requestId),
+          )
+            ..assignedBrokerSenderId =
+                senderId == null ? null : int.tryParse(senderId.toString())
+            ..requestDetails(requestId: requestId),
         );
       case Routes.brokerHomeView:
         return transition(

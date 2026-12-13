@@ -1216,5 +1216,13 @@
     "brokerSuggestionsSection": "مقترحات الوسيط",
     "suggestionYes": "نعم",
     "suggestionNo": "لا",
+    "viewOnMap": "عرض على الخريطة",
+    "mediaGallery": "معرض الوسائط",
+    "requiredRentValue": "قيمة الإيجار المطلوب",
+    "unavailable": "غير متوفر",
+    "masterPlanImage": "صورة الماستر بلان",
+    "plotArea": "مساحة قطعة الأرض",
+    "plotAreaMin": "الحد الأدنى لمساحة قطعة الأرض",
+    "plotAreaMax": "الحد الأقصى لمساحة قطعة الأرض",
   };
 }

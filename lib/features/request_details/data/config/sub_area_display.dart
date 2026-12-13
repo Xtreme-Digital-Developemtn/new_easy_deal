@@ -15,14 +15,17 @@ class SubAreaDisplay {
   static String _separator(BuildContext context) =>
       context.isArabic ? '، ' : ', ';
 
-  /// أسماء المناطق الفرعية لأول location في الطلب، أو `null` لو مفيش
+  /// أسماء المناطق الفرعية من كل الـlocations في الطلب، أو `null` لو مفيش
   /// (الصف بيختفي بالكامل في الحالة دي).
   static String? fromLocations(
     BuildContext context,
     List<Locations>? locations,
   ) {
     if (locations == null || locations.isEmpty) return null;
-    return fromAreas(context, locations.first.areas);
+    return fromAreas(
+      context,
+      locations.expand((location) => location.areas ?? const []).toList(),
+    );
   }
 
   static String? fromAreas(BuildContext context, List<dynamic>? areas) {

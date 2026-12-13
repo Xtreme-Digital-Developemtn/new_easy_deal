@@ -1,5 +1,7 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:easy_deal/features/request_details/data/models/request_details_model.dart';
+import 'package:easy_deal/features/request_details/presentation/views/widgets/financial_notes_section.dart';
+import 'package:easy_deal/features/request_details/presentation/views/widgets/property_details_section.dart';
 import 'package:easy_deal/features/request_details/presentation/views/widgets/request_section.dart';
 
 import '../../../../../main_imports.dart';
@@ -27,7 +29,7 @@ class SuggestionsSection extends StatelessWidget {
 
   /// أي حقل جديد مش في الخريطة: نحوّل الـcamelCase لكلمات ("rentPriceSuggestions"
   /// ← "Rent Price Suggestions") ونحاول نترجمه.
-  static String _label(String key) {
+  static String label(String key) {
     final known = _labelKeys[key];
     if (known != null) return known.tr();
     final words = key
@@ -44,12 +46,27 @@ class SuggestionsSection extends StatelessWidget {
       value == '1' ||
       (value is String && value.trim().toLowerCase() == 'true');
 
+  /// المفاتيح دي بتتعرض في قسم "معلومات العنوان" فمش بنكررها هنا، وكمان
+  /// مقترحات الأسعار ومساحة المبنى بتتعرض في "تفاصيل العقار".
+  static const Set<String> shownInAddressSection = {
+    'locationSuggestions',
+    'areaSuggestions',
+  };
+
+  static Map<String, dynamic> _visible(Attributes? attributes) => {
+        for (final entry in (attributes?.suggestions ?? const {}).entries)
+          if (!shownInAddressSection.contains(entry.key) &&
+              !PropertyDetailsSection.suggestionKeys.contains(entry.key) &&
+              entry.key != FinancialNotesSection.unitPriceSuggestionsKey)
+            entry.key: entry.value,
+      };
+
   static bool hasData(Attributes? attributes) =>
-      attributes?.suggestions.isNotEmpty == true;
+      _visible(attributes).isNotEmpty;
 
   @override
   Widget build(BuildContext context) {
-    final suggestions = attributes?.suggestions ?? const {};
+    final suggestions = _visible(attributes);
     if (suggestions.isEmpty) return const SizedBox.shrink();
 
     return RequestSection(
@@ -57,15 +74,15 @@ class SuggestionsSection extends StatelessWidget {
       child: InfoCard(
         children: [
           for (final entry in suggestions.entries)
-            _SuggestionRow(title: _label(entry.key), isYes: isYes(entry.value)),
+            SuggestionRow(title: label(entry.key), isYes: isYes(entry.value)),
         ],
       ),
     );
   }
 }
 
-class _SuggestionRow extends StatelessWidget {
-  const _SuggestionRow({required this.title, required this.isYes});
+class SuggestionRow extends StatelessWidget {
+  const SuggestionRow({super.key, required this.title, required this.isYes});
 
   final String title;
   final bool isYes;

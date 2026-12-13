@@ -1216,5 +1216,13 @@
     "brokerSuggestionsSection": "Broker Suggestions",
     "suggestionYes": "Yes",
     "suggestionNo": "No",
+    "viewOnMap": "View on map",
+    "mediaGallery": "Media Gallery",
+    "requiredRentValue": "Required Rent Value",
+    "unavailable": "Not available",
+    "masterPlanImage": "Master Plan Image",
+    "plotArea": "Plot Area",
+    "plotAreaMin": "Minimum Plot Area",
+    "plotAreaMax": "Maximum Plot Area",
   };
 }
