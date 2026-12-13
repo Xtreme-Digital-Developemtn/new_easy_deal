@@ -31,13 +31,17 @@ class FinancialNotesSection extends StatelessWidget {
     return [
       optionalInfoRow(
         title: 'السعر نقدا',
-        value: DisplayValue.withSuffix(
-          NumberLocalization.formatDynamic(
-            attributes?.cashPrice,
-            context.isArabic ? 'ar' : 'en',
-          ),
-          LangKeys.egp.tr(),
-        ),
+        // نتحقق من القيمة الخام الأول: بعد التنسيق بالعربي الصفر بيبقى "٠"
+        // ومش بيتعرف كصفر، فكان الصف بيظهر "٠ جنيه".
+        value: DisplayValue.isValid(attributes?.cashPrice)
+            ? DisplayValue.withSuffix(
+                NumberLocalization.formatDynamic(
+                  attributes?.cashPrice,
+                  context.isArabic ? 'ar' : 'en',
+                ),
+                LangKeys.egp.tr(),
+              )
+            : null,
       ),
       optionalInfoRow(
         title: LangKeys.paymentSystem.tr(),
