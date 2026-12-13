@@ -207,9 +207,10 @@ class AppRouter {
           screen: UnitDetailsView(
              unitId: args["unitId"] as dynamic,
              gallery: args["gallery"] as List<dynamic>?,
-             caption: args["caption"] as String?,
            ),
           cubit: UnitDetailsCubit(getIt.get<UnitDetailsRepoImpl>())
+            // الإعلان اللي المستخدم فتح الوحدة منه (currentAdvertiserId)
+            ..currentAdvertiserId = args["advertiserId"]
             ..getUnitDetails(unitId: args["unitId"] as dynamic),
         );
       // case Routes.modelDetailsView:

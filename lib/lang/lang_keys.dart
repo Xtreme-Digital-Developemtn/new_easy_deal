@@ -959,6 +959,9 @@ abstract class LangKeys {
   static const String mediaGallery = 'mediaGallery';
   static const String requiredRentValue = 'requiredRentValue';
   static const String unavailable = 'unavailable';
+  static const String realEstateConsultant = 'realEstateConsultant';
+  static const String noDescriptionAvailable = 'noDescriptionAvailable';
+  static const String realEstateDeveloper = 'realEstateDeveloper';
   static const String masterPlanImage = 'masterPlanImage';
   static const String plotArea = 'plotArea';
   static const String plotAreaMin = 'plotAreaMin';

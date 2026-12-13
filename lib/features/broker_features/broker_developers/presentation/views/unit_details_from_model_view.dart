@@ -307,11 +307,7 @@ class _UnitDetailsBody extends StatelessWidget {
         // ── البروكر ───────────────────────────────────────────────────
         UnitBrokerInfo(
           brokerName: unit.brokerUserFullName ?? unit.broker.name,
-          brokerRate: '5.0',
           brokerImage: unit.brokerUserImage,
-          brokerVerify: true,
-          // brokerSpecializationsList: const [],
-          // brokerLicense: '',
         ),
         Gap(16.h),
 

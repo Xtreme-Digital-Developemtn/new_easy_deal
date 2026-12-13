@@ -28,8 +28,11 @@ class ConsultationView extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           ConsultantHeader(brokerName: brokerName),
-          const SizedBox(height: 20),
-          ContactButtons(brokerPhone: phone),
+          // زراير الاتصال والواتساب بيظهروا بس لو فيه تليفون
+          if (phone.isNotEmpty) ...[
+            const SizedBox(height: 20),
+            ContactButtons(brokerPhone: phone),
+          ],
           const SizedBox(height: 22),
           const ConsultationForm(),
         ],

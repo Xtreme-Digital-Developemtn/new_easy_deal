@@ -62,6 +62,10 @@ class _AdCard extends StatelessWidget {
       caption: item.advertisers != null && item.advertisers!.isNotEmpty
           ? item.advertisers!.first.caption
           : null,
+      // نفس الإعلان اللي الكارت بيعرض وصفه، عشان التفاصيل تفتح عليه
+      advertiserId: item.advertisers != null && item.advertisers!.isNotEmpty
+          ? item.advertisers!.first.advertiserId
+          : null,
       diagram: item.diagram?.toString(),
       typeLabel: BrokerTextHelper.unitTypeText(item.type ?? ''),
       title: item.projectName?.toString() ?? item.developerName?.toString(),

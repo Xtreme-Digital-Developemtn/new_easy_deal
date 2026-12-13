@@ -10,6 +10,7 @@ class UnitAdCard extends StatelessWidget {
     required this.unitId,
     this.gallery,
     this.caption,
+    this.advertiserId,
     this.diagram,
     this.typeLabel,
     this.title,
@@ -34,6 +35,10 @@ class UnitAdCard extends StatelessWidget {
 
   /// وصف الإعلان (caption).
   final String? caption;
+
+  /// `advertiserId` بتاع الإعلان اللي الكارت بيمثّله. بيتبعت لتفاصيل الوحدة
+  /// عشان الاسم والتليفون والوصف ييجوا من نفس الإعلان (currentAdvertiserId).
+  final dynamic advertiserId;
 
   /// صورة الـ fallback (الدايجرام) لو مفيش صور في الجاليري.
   final String? diagram;
@@ -207,7 +212,7 @@ class UnitAdCard extends StatelessWidget {
         borderRadius: BorderRadius.circular(16.r),
         onTap: () => context.pushNamed(
           Routes.unitDetailsView,
-          arguments: {"unitId": unitId, "gallery": gallery, "caption": caption},
+          arguments: {"unitId": unitId, "gallery": gallery, "advertiserId": advertiserId},
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -462,7 +467,7 @@ class UnitAdCard extends StatelessWidget {
                     child: OutlinedButton.icon(
                       onPressed: () => context.pushNamed(
                         Routes.unitDetailsView,
-                        arguments: {"unitId": unitId, "gallery": gallery, "caption": caption},
+                        arguments: {"unitId": unitId, "gallery": gallery, "advertiserId": advertiserId},
                       ),
                       icon: const Icon(Icons.visibility_outlined, size: 16),
                       label: Text("عرض".tr()),

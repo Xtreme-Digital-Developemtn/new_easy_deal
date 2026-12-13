@@ -14,11 +14,10 @@ import 'package:easy_deal/features/unit_details/presentation/views/widgets/unit_
 import 'package:easy_deal/main_imports.dart';
 
 class UnitDetailsView extends StatelessWidget {
-  const UnitDetailsView({super.key, required this.unitId, this.gallery, this.caption});
+  const UnitDetailsView({super.key, required this.unitId, this.gallery});
 
   final dynamic unitId;
   final List<dynamic>? gallery;
-  final String? caption;
 
   @override
   Widget build(BuildContext context) {
@@ -134,9 +133,12 @@ class UnitDetailsView extends StatelessWidget {
                               ?.toString()
                               .trim();
                           return UnitPriceStatusIndoor(
-                            price: unitDetailsCubit
-                                .unitDetailsModel?.data?.totalPriceInCash
+                            // سعر واحد بس: كاش ← تقسيط ← يومي ← شهري
+                            price: unitDetailsCubit.headerPrice?.value
                                 ?.toString(),
+                            priceSuffix: unitDetailsCubit
+                                .headerPrice?.suffixKey
+                                ?.tr(),
                             type: ApOptions.label(
                               unitDetailsCubit.unitDetailsModel?.data?.type,
                               context.isArabic,
@@ -151,15 +153,11 @@ class UnitDetailsView extends StatelessWidget {
                         },
                       ),
                       Gap(24.h),
+                      // كارت الناشر: من الإعلان اللي المستخدم فتحه
                       UnitBrokerInfo(
-                        brokerName: unitDetailsCubit
-                            .unitDetailsModel?.data?.broker?.name,
-                        brokerRate: "5.0",
-                        brokerImage: unitDetailsCubit
-                        .unitDetailsModel?.data?.brokerUserImage,
-                        brokerVerify: true,
-                        // brokerSpecializationsList: [],
-                        // brokerLicense: "",
+                        brokerName: unitDetailsCubit.publisherName,
+                        brokerImage: unitDetailsCubit.publisherImage,
+                        title: unitDetailsCubit.publisherTitleKey.tr(),
                       ),
                       Gap(24.h),
                       UnitInformation(
@@ -181,17 +179,10 @@ class UnitDetailsView extends StatelessWidget {
                       Gap(24.h),
                       Builder(
                         builder: (context) {
-                          final data = unitDetailsCubit.unitDetailsModel?.data;
-                          final desc = (caption != null && caption!.trim().isNotEmpty)
-                              ? caption!.trim()
-                              : ((data?.raw?['caption']?.toString().trim().isNotEmpty == true)
-                                  ? data!.raw!['caption'].toString().trim()
-                                  : (data?.additionalDetails?.notes?.toString().trim().isNotEmpty == true
-                                      ? data!.additionalDetails!.notes!.toString().trim()
-                                      : null));
-                          if (desc == null || desc.isEmpty) {
-                            return const SizedBox.shrink();
-                          }
+                          // الوصف من الإعلان المفتوح مش من أول إعلان
+                          // لو الوصف فاضي بيظهر "لا يوجد وصف" بدل ما القسم يختفي
+                          final desc = unitDetailsCubit.description ??
+                              LangKeys.noDescriptionAvailable.tr();
                           return Container(
                             padding: EdgeInsets.all(12.r),
                             width: double.infinity,
@@ -225,13 +216,11 @@ class UnitDetailsView extends StatelessWidget {
                       Gap(24.h),
                       Builder(
                         builder: (context) {
-                          final data = unitDetailsCubit.unitDetailsModel?.data;
-                          // الأولوية لرقم البروكر الخاص بالوحدة، ثم ownerPhone كـ fallback
-                          final brokerPhone = data?.broker?.phone?.toString().trim().isNotEmpty == true
-                              ? data!.broker!.phone.toString()
-                              : (data?.ownerPhone?.toString() ?? '');
-                          final brokerName = data?.broker?.name?.toString();
-                          return ConsultationView(brokerPhone: brokerPhone, brokerName: brokerName);
+                          // الاسم والتليفون من الإعلان المفتوح
+                          return ConsultationView(
+                            brokerPhone: unitDetailsCubit.contactPhone,
+                            brokerName: unitDetailsCubit.publisherName,
+                          );
                         },
                       ),
                       // مسافة أخيرة عشان آخر قسم ما يلزقش في الشريط السفلي
@@ -243,12 +232,12 @@ class UnitDetailsView extends StatelessWidget {
       ),
       bottomNavigationBar: BlocBuilder<UnitDetailsCubit, UnitDetailsStates>(
         builder: (context, state) {
-          final unit = context.read<UnitDetailsCubit>().unitDetailsModel?.data;
-          if (unit == null) return const SizedBox.shrink();
-          final brokerPhone = unit.broker?.phone?.toString().trim().isNotEmpty == true
-              ? unit.broker!.phone.toString()
-              : (unit.ownerPhone?.toString() ?? '');
-          return UnitBottomNavigationBarWidget(phone: brokerPhone);
+          final cubit = context.read<UnitDetailsCubit>();
+          // زراير الاتصال والواتساب بيظهروا بس لو contactPhone رجّعت قيمة
+          if (cubit.unitDetailsModel?.data == null || cubit.contactPhone.isEmpty) {
+            return const SizedBox.shrink();
+          }
+          return UnitBottomNavigationBarWidget(phone: cubit.contactPhone);
         },
       ),
     );

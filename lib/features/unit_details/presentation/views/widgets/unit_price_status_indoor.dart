@@ -9,8 +9,12 @@ class UnitPriceStatusIndoor extends StatelessWidget {
     required this.type,
     required this.status,
     this.rawStatus,
+    this.priceSuffix,
   });
   final String? price;
+
+  /// "/ يوم" أو "/ شهر" للإيجار، و`null` لسعر البيع
+  final String? priceSuffix;
   final String? type;
   final String? status;
 
@@ -37,7 +41,17 @@ class UnitPriceStatusIndoor extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(price != null ? '${NumberLocalization.formatDynamic(price, context.isArabic ? 'ar' : 'en')} ${LangKeys.egp.tr()}' : LangKeys.notAvailable.tr(),style: AppStyles.green20ExtraBold,),
+        Text(
+          price != null
+              ? [
+                  NumberLocalization.formatDynamic(
+                      price, context.isArabic ? 'ar' : 'en'),
+                  LangKeys.egp.tr(),
+                  if (priceSuffix != null) priceSuffix,
+                ].join(' ')
+              : LangKeys.notAvailable.tr(),
+          style: AppStyles.green20ExtraBold,
+        ),
         Gap(12.h),
         Row(
           children: [
