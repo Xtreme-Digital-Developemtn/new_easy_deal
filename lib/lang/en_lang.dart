@@ -1213,5 +1213,8 @@
     "guideVideo3Title": "Getting started with Easy Deal as a broker",
     "guideVideo4Title": "Developer registration and services",
     "guideVideo5Title": "Client registration and requests",
+    "brokerSuggestionsSection": "Broker Suggestions",
+    "suggestionYes": "Yes",
+    "suggestionNo": "No",
   };
 }

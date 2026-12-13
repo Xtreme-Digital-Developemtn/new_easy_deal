@@ -1213,5 +1213,8 @@
     "guideVideo3Title": "البدء مع إيزي ديل كوسيط",
     "guideVideo4Title": "تسجيل وخدمات المطور",
     "guideVideo5Title": "تسجيل وطلبات العملاء",
+    "brokerSuggestionsSection": "مقترحات الوسيط",
+    "suggestionYes": "نعم",
+    "suggestionNo": "لا",
   };
 }

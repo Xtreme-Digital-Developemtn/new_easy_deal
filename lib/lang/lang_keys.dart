@@ -952,6 +952,9 @@ abstract class LangKeys {
   static const String guideVideo3Title = 'guideVideo3Title';
   static const String guideVideo4Title = 'guideVideo4Title';
   static const String guideVideo5Title = 'guideVideo5Title';
+  static const String brokerSuggestionsSection = 'brokerSuggestionsSection';
+  static const String suggestionYes = 'suggestionYes';
+  static const String suggestionNo = 'suggestionNo';
 }
 
 

@@ -147,6 +147,11 @@ class Attributes {
   List<String>? otherExpenses;
   String? mainImage;
 
+  /// حقول نعم/لا اللي اسمها بينتهي بـ`Suggestions` (areaSuggestions،
+  /// locationSuggestions...) بقيمتها الخام وبنفس ترتيب الـAPI. أي مفتاح
+  /// موجود في attributes بيتسجل حتى لو قيمته false أو 0 أو null.
+  Map<String, dynamic> suggestions = {};
+
   Attributes({this.compoundName, this.detailedAddress, this.addressLink, this.unitNumber, this.buildingNumber, this.floor, this.unitArea, this.unitAreaMin, this.unitAreaMax, this.rooms, this.bathrooms, this.unitView, this.unitFacing, this.legalStatus, this.cashPrice, this.deliveryStatus, this.finishingStatus, this.furnishingStatus, this.otherAccessories, this.notes, this.unitPrice, this.unitPriceSuggestions, this.averageUnitPriceMin, this.averageUnitPriceMax, this.rentRecurrence, this.requiredInsurance, this.paymentMethod, this.otherExpenses, this.mainImage});
 
   Attributes.fromJson(Map<String, dynamic> json) {
@@ -176,13 +181,18 @@ class Attributes {
     unitPriceSuggestions = JsonParse.toIntOrNull(json["unitPriceSuggestions"]);
     averageUnitPriceMin =
         JsonParse.toNumOrNull(json["averageUnitPriceMin"] ?? json["unitPrice"]);
-    averageUnitPriceMax = JsonParse.toNumOrNull(
-        json["averageUnitPriceMax"] ?? json["unitPriceSuggestions"]);
+    // unitPriceSuggestions حقل نعم/لا مش سعر، فمينفعش يبقى fallback هنا
+    // (كان بيعرض "1 جنيه" في أعلى متوسط سعر).
+    averageUnitPriceMax = JsonParse.toNumOrNull(json["averageUnitPriceMax"]);
     rentRecurrence = JsonParse.toStringOrNull(json["rentRecurrence"]);
     requiredInsurance = JsonParse.toStringOrNull(json["requiredInsurance"]);
     paymentMethod = JsonParse.toStringOrNull(json["paymentMethod"]);
     otherExpenses = JsonParse.toStringList(json["otherExpenses"]);
     mainImage = JsonParse.toStringOrNull(json["mainImage"]);
+    suggestions = {
+      for (final entry in json.entries)
+        if (entry.key.endsWith('Suggestions')) entry.key: entry.value,
+    };
   }
 
   Map<String, dynamic> toJson() {

@@ -10,6 +10,7 @@ import 'additional_information_section.dart';
 import 'basic_information_section.dart';
 import 'financial_notes_section.dart';
 import 'location_details_section.dart';
+import 'suggestions_section.dart';
 
 class RequestOverview extends StatelessWidget {
   const RequestOverview({super.key, this.data});
@@ -42,6 +43,8 @@ class RequestOverview extends StatelessWidget {
         AdditionalInformationSection(attributes: resolved?.attributes),
       if (FinancialNotesSection.hasData(context, resolved?.attributes))
         FinancialNotesSection(attributes: resolved?.attributes),
+      if (SuggestionsSection.hasData(resolved?.attributes))
+        SuggestionsSection(attributes: resolved?.attributes),
       if (RequestInformationSection.hasData(resolved))
         RequestInformationSection(data: resolved),
     ];
