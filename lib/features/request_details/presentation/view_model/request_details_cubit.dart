@@ -888,106 +888,108 @@ class RequestDetailsCubit extends Cubit<RequestDetailsStates> {
   bool recommendedHasMore = true;
   bool isLoadingMoreRecommended = false;
 
+  /// رقم آخر تحميل للتوصيات. فتح الصفحة وفتح التاب بينادوا التحميل ورا بعض،
+  /// فالتحميل الأحدث بيلغي القديم بدل ما الاتنين يكتبوا في نفس الليستة (كانوا
+  /// بيكرروا وحدات أو يقفوا في النص فالجدول يطلع ناقص).
+  int _recommendedLoadId = 0;
+
+  /// بيجيب **كل** التوصيات: صفحة ورا صفحة (limit 10 زي الويب) لحد ما يوصل
+  /// لـ `count`، وكل صفحة بتظهر أول ما توصل. الويب بيعرض نفس الوحدات بس
+  /// مقسّمة على صفحات.
+  ///
+  /// [isLoadMore] متساب عشان التوافق: كل الصفحات بتتجاب لوحدها فمالوش لازمة.
   Future<void> getRecommendedUnits({
     required int requestId,
     int? brokerId,
     bool isLoadMore = false,
     int? limit,
   }) async {
-    final int effectiveLimit = limit ?? recommendedLimit;
+    if (isLoadMore) return;
+    final int pageSize = limit ?? recommendedLimit;
     // brokerId بتاع الوسيط الحالي في الـ path. من غيره مفيش توصيات نجيبها
     // (قبل كده كان بيبعت 1 كـ fallback فيجيب توصيات وسيط تاني).
     final int? broker = brokerId ?? SessionCache.brokerId;
     if (broker == null) return;
 
-    if (isLoadMore) {
-      if (isLoadingMoreRecommended || !recommendedHasMore) return;
-      isLoadingMoreRecommended = true;
-      emit(GetRecommendedLoadMoreLoadingState());
-    } else {
-      recommendedOffset = 0;
-      recommendedHasMore = true;
-      recommendedList = [];
-      recommendedTotalCount = 0;
-      emit(GetRecommendedLoadingState());
-    }
+    final loadId = ++_recommendedLoadId;
+    recommendedOffset = 0;
+    recommendedHasMore = true;
+    recommendedList = [];
+    recommendedTotalCount = 0;
+    isLoadingMoreRecommended = false;
+    emit(GetRecommendedLoadingState());
 
-    final result = await requestDetailsRepo!.getRecommendedUnits(
-      requestId: requestId,
-      brokerId: broker,
-      limit: effectiveLimit,
-      offset: recommendedOffset,
-      // من غير فلاتر: كل التوصيات في جدول واحد زي الويب
-    );
+    final items = <RecommendedData>[];
+    final seenIds = <int>{};
+    var offset = 0;
+    var isFirstPage = true;
 
-    result.fold(
-      (failure) {
-        isLoadingMoreRecommended = false;
-        // توصيات المطورين بتترفض لما عمليات الباقة تخلص: نفضّي القائمة ونقول ليه
-        if (PackageLimit.isExhausted(failure.errMessage)) {
-          recommendedList = [];
-          recommendedTotalCount = 0;
+    while (true) {
+      final result = await requestDetailsRepo!.getRecommendedUnits(
+        requestId: requestId,
+        brokerId: broker,
+        limit: pageSize,
+        offset: offset,
+        // من غير فلاتر: كل التوصيات في جدول واحد زي الويب
+      );
+      // تحميل أحدث بدأ (أو الصفحة اتقفلت): سيب النتيجة دي
+      if (loadId != _recommendedLoadId || isClosed) return;
+
+      final keepGoing = result.fold(
+        (failure) {
+          isLoadingMoreRecommended = false;
           recommendedHasMore = false;
-          emit(GetRecommendedErrorState(_packageLimitMessage(
-              LangKeys.serviceDeveloperRecommendations)));
-          return;
-        }
-        if (isLoadMore) {
-          emit(GetRecommendedLoadMoreErrorState(failure.errMessage));
-        } else {
-          emit(GetRecommendedErrorState(failure.errMessage));
-        }
-      },
-      (data) {
-        recommendedModel = data;
-        final newItems = data.data ?? [];
-        recommendedTotalCount = data.count ?? newItems.length;
-
-        if (isLoadMore) {
-          recommendedList.addAll(newItems);
-          recommendedOffset += newItems.length;
-        } else {
-          recommendedList = newItems;
-          recommendedOffset = newItems.length;
-        }
-
-        if (recommendedTotalCount > 0) {
-          recommendedHasMore = recommendedOffset < recommendedTotalCount;
-        } else {
-          recommendedHasMore = newItems.length >= effectiveLimit;
-        }
-
-        isLoadingMoreRecommended = false;
-        if (isLoadMore) {
-          emit(GetRecommendedLoadMoreSuccessState(data));
-        } else {
-          emit(GetRecommendedSuccessState(data));
-        }
-      },
-    );
+          // توصيات المطورين بتترفض لما عمليات الباقة تخلص: نفضّي القائمة ونقول ليه
+          if (PackageLimit.isExhausted(failure.errMessage)) {
+            recommendedList = [];
+            recommendedTotalCount = 0;
+            emit(GetRecommendedErrorState(_packageLimitMessage(
+                LangKeys.serviceDeveloperRecommendations)));
+          } else if (isFirstPage) {
+            emit(GetRecommendedErrorState(failure.errMessage));
+          } else {
+            // اللي اتجاب قبل كده بيفضل ظاهر
+            emit(GetRecommendedLoadMoreErrorState(failure.errMessage));
+          }
+          return false;
+        },
+        (data) {
+          recommendedModel = data;
+          final newItems = data.data ?? const <RecommendedData>[];
+          offset += newItems.length;
+          for (final item in newItems) {
+            // نفس الوحدة مش بتتكرر لو السيرفر رجّعها في صفحتين
+            if (item.id == null || seenIds.add(item.id!)) items.add(item);
+          }
+          final total = data.count ?? 0;
+          recommendedList = List.of(items);
+          recommendedOffset = offset;
+          recommendedTotalCount = total > 0 ? total : items.length;
+          recommendedHasMore = newItems.isNotEmpty &&
+              (total > 0 ? offset < total : newItems.length >= pageSize);
+          isLoadingMoreRecommended = recommendedHasMore;
+          emit(isFirstPage
+              ? GetRecommendedSuccessState(data)
+              : GetRecommendedLoadMoreSuccessState(data));
+          return recommendedHasMore;
+        },
+      );
+      if (!keepGoing) return;
+      isFirstPage = false;
+    }
   }
 
   Future<void> loadMoreRecommended({
     required int requestId,
     int? brokerId,
-  }) async {
-    await getRecommendedUnits(
-      requestId: requestId,
-      brokerId: brokerId,
-      isLoadMore: true,
-    );
-  }
+  }) =>
+      getRecommendedUnits(requestId: requestId, brokerId: brokerId);
 
   Future<void> refreshRecommended({
     required int requestId,
     int? brokerId,
-  }) async {
-    await getRecommendedUnits(
-      requestId: requestId,
-      brokerId: brokerId,
-      isLoadMore: false,
-    );
-  }
+  }) =>
+      getRecommendedUnits(requestId: requestId, brokerId: brokerId);
 }
 
 /// المرسل اللي بيتعرض في كارت الاسم والتليفون في رأس صفحة الطلب

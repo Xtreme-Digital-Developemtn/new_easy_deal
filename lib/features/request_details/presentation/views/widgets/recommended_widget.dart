@@ -66,18 +66,7 @@ class _RecommendedWidgetState extends State<RecommendedWidget> {
                 message: LangKeys.noRecommendationsMessage.tr(),
               )
             else if (rows.isNotEmpty) ...[
-              if (cubit.recommendedTotalCount > 0)
-                Padding(
-                  padding: const EdgeInsets.only(bottom: 8),
-                  child: Text(
-                    LangKeys.recommendationsCountSummary.tr(namedArgs: {
-                      'total': '${cubit.recommendedTotalCount}',
-                      'shown': '${rows.length}',
-                    }),
-                    style: const TextStyle(
-                        fontSize: 12, color: Color(0xff666666)),
-                  ),
-                ),
+              // من غير سطر الإجمالي: كل التوصيات بتتجاب وتتعرض مرة واحدة
               ReplyUnitsTable(
                 rows: rows,
                 columns: cubit.recommendedColumns,
@@ -89,18 +78,11 @@ class _RecommendedWidgetState extends State<RecommendedWidget> {
                 onToggleAll: (v) =>
                     cubit.toggleAllUnits(ReplyTableKind.recommendations, v),
               ),
-              if (cubit.recommendedHasMore)
-                Padding(
-                  padding: const EdgeInsets.only(top: 12),
-                  child: Center(
-                    child: cubit.isLoadingMoreRecommended
-                        ? const CustomLoading()
-                        : OutlinedButton(
-                            onPressed: () => cubit.loadMoreRecommended(
-                                requestId: _requestId!),
-                            child: Text(LangKeys.loadMore.tr()),
-                          ),
-                  ),
+              // باقي الصفحات بتتجاب لوحدها، فبنعرض Loading لحد ما تخلص
+              if (cubit.isLoadingMoreRecommended)
+                const Padding(
+                  padding: EdgeInsets.only(top: 12),
+                  child: Center(child: CustomLoading()),
                 ),
               ReplyActionButton(
                 disabled: cubit.isRepliedFromRecommendations,
