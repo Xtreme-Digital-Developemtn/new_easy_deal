@@ -282,7 +282,7 @@ class RequestDetailsCubit extends Cubit<RequestDetailsStates> {
   RequestDetailsTab selectedTab = RequestDetailsTab.overview;
 
   /// شروط ظهور التابات (render-request.component.html):
-  /// - نظرة عامة والسجل: دايماً.
+  /// - نظرة عامة: دايماً. (تاب السجل اتشال من العرض)
   /// - توصيات الوحدات: canReply و مش isSellType و isBroker.
   /// - الردود المستلمة: مش isSellType.
   /// - الردود المرسلة (المعلقة): isBroker و مش isSellType.
@@ -293,7 +293,6 @@ class RequestDetailsCubit extends Cubit<RequestDetailsStates> {
   List<RequestDetailsTab> get visibleTabs => [
         RequestDetailsTab.overview,
         if (showRecommendationsTab) RequestDetailsTab.recommendations,
-        RequestDetailsTab.history,
         if (showRepliesTab) RequestDetailsTab.replies,
         if (showPendingRepliesTab) RequestDetailsTab.pendingReplies,
       ];

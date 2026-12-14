@@ -191,7 +191,6 @@ void main() {
       expect(c.canWhatsAppOwner, isFalse);
       expect(c.visibleTabs, [
         RequestDetailsTab.overview,
-        RequestDetailsTab.history,
         RequestDetailsTab.replies,
       ]);
     });
@@ -211,7 +210,6 @@ void main() {
       expect(c.visibleTabs, [
         RequestDetailsTab.overview,
         RequestDetailsTab.recommendations,
-        RequestDetailsTab.history,
         RequestDetailsTab.replies,
         RequestDetailsTab.pendingReplies,
       ]);
@@ -243,7 +241,6 @@ void main() {
         expect(c.isSellType, isTrue);
         expect(c.visibleTabs, [
           RequestDetailsTab.overview,
-          RequestDetailsTab.history,
         ]);
       }
     });
