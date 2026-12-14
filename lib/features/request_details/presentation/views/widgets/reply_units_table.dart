@@ -4,6 +4,7 @@ import '../../../../../core/shared_widgets/unit_gallery_dialog.dart';
 import '../../../../../main_imports.dart';
 import '../../../data/config/recommended_fields.dart';
 import '../../../data/config/reply_table_columns.dart';
+import '../../../data/config/reply_units_logic.dart';
 import '../../../data/models/recommended_model.dart';
 import '../../view_model/request_details_cubit.dart';
 import 'recommended_unit_sheet.dart';
@@ -36,7 +37,23 @@ class ReplyUnitsTable extends StatelessWidget {
     this.allSelected = false,
     this.onToggleAll,
     this.cellVisible,
+    this.zeroDefaultPriceKeys = const {},
+    this.showDetailsColumn = true,
+    this.translateAccessories = false,
+    this.headerLabels = const {},
   });
+
+  /// عناوين أعمدة مخصوصة للجدول ده (مفتاح الحقل => مفتاح الترجمة)
+  final Map<String, String> headerLabels;
+
+  /// كماليات أخرى بتتترجم من ملف الترجمة (جدول التوصيات)
+  final bool translateAccessories;
+
+  /// آخر عمود (زرار تفاصيل الوحدة). متشال من جدول التوصيات.
+  final bool showDetailsColumn;
+
+  /// الأعمدة اللي لو قيمتها فاضية أو 0 بتتعرض "0 جنيه مصري" بدل "-"
+  final Set<String> zeroDefaultPriceKeys;
 
   final List<ReplyUnitRow> rows;
   final List<String> columns;
@@ -100,30 +117,33 @@ class ReplyUnitsTable extends StatelessWidget {
           for (final c in leading) _headerCell(c.title, c.width),
           for (final key in columns)
             _headerCell(
-              (ReplyTableColumns.field(key)?.labelKey ?? key).tr(),
+              (headerLabels[key] ??
+                      ReplyTableColumns.field(key)?.labelKey ??
+                      key)
+                  .tr(),
               _cellWidth,
             ),
           for (final c in trailing) _headerCell(c.title, c.width),
-          _headerCell(LangKeys.view.tr(), _detailsWidth),
+          if (showDetailsColumn) _headerCell(LangKeys.view.tr(), _detailsWidth),
         ],
       ),
     );
   }
 
   Widget _headerCell(String title, double width) => SizedBox(
-        width: width,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 12),
-          child: Text(
-            title,
-            style: const TextStyle(
-              fontSize: 12,
-              fontWeight: FontWeight.w700,
-              color: Color(0xff202477),
-            ),
-          ),
+    width: width,
+    child: Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 12),
+      child: Text(
+        title,
+        style: const TextStyle(
+          fontSize: 12,
+          fontWeight: FontWeight.w700,
+          color: Color(0xff202477),
         ),
-      );
+      ),
+    ),
+  );
 
   Widget _row(BuildContext context, ReplyUnitRow row, int index) {
     final id = row.unitId;
@@ -153,18 +173,22 @@ class ReplyUnitsTable extends StatelessWidget {
             SizedBox(width: _cellWidth, child: _valueCell(context, row, key)),
           for (final c in trailing)
             SizedBox(width: c.width, child: c.cell(context, row)),
-          SizedBox(
-            width: _detailsWidth,
-            child: IconButton(
-              tooltip: LangKeys.viewDetails.tr(),
-              icon: const Icon(Icons.visibility_outlined,
-                  color: Color(0xff202477), size: 20),
-              onPressed: () => RecommendedUnitSheet.show(
-                context,
-                RecommendedData.fromJson(row.unit),
+          if (showDetailsColumn)
+            SizedBox(
+              width: _detailsWidth,
+              child: IconButton(
+                tooltip: LangKeys.viewDetails.tr(),
+                icon: const Icon(
+                  Icons.visibility_outlined,
+                  color: Color(0xff202477),
+                  size: 20,
+                ),
+                onPressed: () => RecommendedUnitSheet.show(
+                  context,
+                  RecommendedData.fromJson(row.unit),
+                ),
               ),
             ),
-          ),
         ],
       ),
     );
@@ -185,15 +209,57 @@ class ReplyUnitsTable extends StatelessWidget {
         child: TextButton.icon(
           onPressed: () => showUnitGalleryDialog(context, [url]),
           icon: const Icon(Icons.image_outlined, size: 18),
-          label: Text(LangKeys.view.tr()),
+          // موقع الوحدة في المخطط الرئيسي: "عرض الموقع" وبيفتح الصورة
+          label: Text(
+            key == 'locationInMasterPlan'
+                ? LangKeys.viewLocation.tr()
+                : LangKeys.view.tr(),
+          ),
         ),
       );
     }
 
-    final text = RecommendedFields.display(context, row.unit, field) ?? '-';
-    if (key == 'status') return _StatusBadge(raw: row.unit['status'], text: text);
+    if (translateAccessories && key == 'otherAccessories') {
+      return ReplyTextCell(_accessoriesText(row.unit) ?? '-');
+    }
+
+    final value = RecommendedFields.display(context, row.unit, field);
+    // أعمدة أسعار معينة (التوصيات): فاضي أو null أو 0 => "0 جنيه مصري"
+    if (value == null && zeroDefaultPriceKeys.contains(key)) {
+      return ReplyTextCell(LangKeys.zeroEgyptianPounds.tr());
+    }
+    final text = value ?? '-';
+    if (key == 'status')
+      return _StatusBadge(raw: row.unit['status'], text: text);
     return ReplyTextCell(text);
   }
+}
+
+/// كماليات أخرى من ملف الترجمة: `land_share` => مفتاح "Land Share" =>
+/// "حصة أرض". لو مفيش مفتاح بيتعرض الاسم زي ما هو.
+String? _accessoriesText(Map<String, dynamic> unit) {
+  final raw = ReplyUnitsLogic.fieldValue(unit, 'otherAccessories');
+  final values = raw is Iterable ? raw : (raw == null ? const [] : [raw]);
+  final labels = <String>{};
+  for (final value in values) {
+    final text = value?.toString().trim() ?? '';
+    if (text.isEmpty || text == 'null') continue;
+    final titleKey = text
+        .split(RegExp(r'[_\s]+'))
+        .where((w) => w.isNotEmpty)
+        .map((w) => w[0].toUpperCase() + w.substring(1).toLowerCase())
+        .join(' ');
+    String label = text;
+    for (final k in [titleKey, text]) {
+      final translated = k.tr();
+      if (translated != k) {
+        label = translated;
+        break;
+      }
+    }
+    labels.add(label);
+  }
+  return labels.isEmpty ? null : labels.join(LangKeys.listSeparator.tr());
 }
 
 /// خانة نص عادية في الجدول
@@ -205,18 +271,18 @@ class ReplyTextCell extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 12),
-        child: Text(
-          text,
-          maxLines: 3,
-          overflow: TextOverflow.ellipsis,
-          style: TextStyle(
-            fontSize: 12,
-            fontWeight: bold ? FontWeight.w700 : FontWeight.w400,
-            color: const Color(0xff333333),
-          ),
-        ),
-      );
+    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 12),
+    child: Text(
+      text,
+      maxLines: 3,
+      overflow: TextOverflow.ellipsis,
+      style: TextStyle(
+        fontSize: 12,
+        fontWeight: bold ? FontWeight.w700 : FontWeight.w400,
+        color: const Color(0xff333333),
+      ),
+    ),
+  );
 }
 
 /// حالة الوحدة: مباع / متاح / جديد / محجوز بألوان الويب

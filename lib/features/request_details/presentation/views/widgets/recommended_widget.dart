@@ -70,6 +70,10 @@ class _RecommendedWidgetState extends State<RecommendedWidget> {
               ReplyUnitsTable(
                 rows: rows,
                 columns: cubit.recommendedColumns,
+                zeroDefaultPriceKeys: ReplyTableColumns.zeroDefaultPriceKeys,
+                showDetailsColumn: false,
+                translateAccessories: true,
+                headerLabels: ReplyTableColumns.recommendationHeaderLabels,
                 selectedIds: cubit.selectedRecommendedUnitIds,
                 allSelected:
                     cubit.isAllSelected(ReplyTableKind.recommendations),

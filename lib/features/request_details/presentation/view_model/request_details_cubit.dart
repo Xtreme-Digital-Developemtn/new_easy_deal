@@ -486,7 +486,10 @@ class RequestDetailsCubit extends Cubit<RequestDetailsStates> {
       for (final key in ReplyTableColumns.keysFor(
           ReplyTableKind.recommendations,
           userRole: _role))
-        if (ReplyUnitsLogic.hasDataInColumn(units, key, zeroIsEmpty: true)) key,
+        // أعمدة الأسعار التلاتة بتظهر دايماً حتى لو كلها فاضية ("0 جنيه مصري")
+        if (ReplyTableColumns.zeroDefaultPriceKeys.contains(key) ||
+            ReplyUnitsLogic.hasDataInColumn(units, key, zeroIsEmpty: true))
+          key,
     ];
   }
 

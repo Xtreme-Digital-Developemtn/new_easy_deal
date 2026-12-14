@@ -28,6 +28,13 @@ class ReplyTableColumns {
 
   static RecommendedField? field(String key) => _byKey[key];
 
+  /// عناوين أعمدة بتختلف في جدول التوصيات بس (مفتاح الحقل => مفتاح الترجمة)
+  static const recommendationHeaderLabels = {
+    'floorNumber': LangKeys.storeyNumber,
+    'legalStatus': LangKeys.legalCondition,
+    'financialStatus': LangKeys.financialStatement,
+  };
+
   // ترتيب الأعمدة من request-replies.component.html. رقم العقار ورقم الوحدة
   // متعلّقين في الويب فمخفيين دايماً.
   static const _replies = [
@@ -92,13 +99,22 @@ class ReplyTableColumns {
     'unitPrice', 'unitPriceSuggestions', 'dailyRent', 'monthlyRent',
     'askingPrice', 'requestedOver', 'notes', 'paymentSystem',
     'insuranceValue', 'rentRecurrence', 'requiredInsurance', 'villageName',
-    'compoundName', 'caption', 'otherExpenses', 'groundLayoutStatus',
+    // اسم الكمبوند اتشال من جدول التوصيات
+    'caption', 'otherExpenses', 'groundLayoutStatus',
     'otherAccessories', 'status',
   ];
 
   /// أعمدة المشروع والمرحلة والمطور: في "الردود" بتظهر بس لو المستخدم مش
   /// broker ولا client. في المعلقة والتوصيات من غير شرط دور.
   static const roleRestrictedInReplies = {'projectName', 'phaseNo', 'developerName'};
+
+  /// أعمدة أسعار في التوصيات بتظهر دايماً، ولو السعر فاضي أو null أو 0
+  /// بيتعرض "0 جنيه مصري" بدل خانة فاضية.
+  static const zeroDefaultPriceKeys = {
+    'pricePerMeterInInstallment',
+    'totalPriceInCash',
+    'totalPriceInInstallment',
+  };
 
   static List<String> keysFor(ReplyTableKind kind, {required String userRole}) {
     switch (kind) {

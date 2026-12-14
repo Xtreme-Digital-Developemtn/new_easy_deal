@@ -846,6 +846,11 @@ abstract class LangKeys {
   static const String unitTitle = 'unitTitle';
   static const String listSeparator = 'listSeparator';
   static const String priceWithCurrency = 'priceWithCurrency';
+  static const String zeroEgyptianPounds = 'zeroEgyptianPounds';
+  static const String viewLocation = 'viewLocation';
+  static const String storeyNumber = 'storeyNumber';
+  static const String legalCondition = 'legalCondition';
+  static const String financialStatement = 'financialStatement';
 
   // حقول الوحدة الموصى بها
   static const String finishing = 'finishing';
