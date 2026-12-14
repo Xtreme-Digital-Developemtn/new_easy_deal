@@ -88,6 +88,9 @@ class ReplyUnitsTable extends StatelessWidget {
             SizedBox(
               width: _checkWidth,
               child: Checkbox(
+                activeColor: const Color(0xff202477),
+                checkColor: Colors.white,
+                side: const BorderSide(color: Color(0xff202477), width: 1.5),
                 value: allSelected,
                 onChanged: onToggleAll == null
                     ? null
@@ -135,6 +138,9 @@ class ReplyUnitsTable extends StatelessWidget {
             SizedBox(
               width: _checkWidth,
               child: Checkbox(
+                activeColor: const Color(0xff202477),
+                checkColor: Colors.white,
+                side: const BorderSide(color: Color(0xff202477), width: 1.5),
                 value: id != null && selectedIds!.contains(id),
                 onChanged: id == null || onToggle == null
                     ? null
