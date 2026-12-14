@@ -363,11 +363,7 @@ class RequestDetailsCubit extends Cubit<RequestDetailsStates> {
       .fold(0, (sum, e) => sum + (e.numberOfReplies ?? 0));
 
   // ================= جداول الردود / المعلقة / التوصيات =================
-  // الفلاتر الافتراضية زي الويب: المصدر "own" والكمبوند "all".
-  UnitSourceFilter repliesSource = UnitSourceFilter.own;
-  CompoundFilter repliesCompound = CompoundFilter.all;
-  UnitSourceFilter pendingSource = UnitSourceFilter.own;
-  CompoundFilter pendingCompound = CompoundFilter.all;
+  // من غير فلاتر: كل الوحدات في جدول واحد زي التوصيات.
 
   final Set<int> selectedReplyUnitIds = {};
   final Set<int> selectedRecommendedUnitIds = {};
@@ -383,17 +379,13 @@ class RequestDetailsCubit extends Cubit<RequestDetailsStates> {
   String get _role => SessionCache.role;
 
   // ---------- الردود ----------
-  /// الردود فيها وحدات خالص (قبل الفلتر)
   bool get hasAnyReplies => repliesList.isNotEmpty;
 
-  /// صفوف "الردود" بعد فلتر المصدر والكمبوند. الرد اللي مالوش وحدات بعد
-  /// الفلتر بيختفي.
-  List<ReplyUnitRow> get filteredReplyRows => [
+  /// صفوف "الردود": كل وحدات كل الردود
+  List<ReplyUnitRow> get replyRows => [
         for (final reply in repliesList)
           for (final unit in reply.units ?? const <Units>[])
-            if (unit.raw != null &&
-                ReplyUnitsLogic.matchesFilters(
-                    unit.raw!, repliesSource, repliesCompound))
+            if (unit.raw != null)
               ReplyUnitRow(unit: unit.raw!, unitId: unit.id, reply: reply),
       ];
 
@@ -420,27 +412,17 @@ class RequestDetailsCubit extends Cubit<RequestDetailsStates> {
   /// عمود "الخيارات": المستخدم مش client
   bool get showOperationsColumn => !isClient;
 
-  void setRepliesFilters({UnitSourceFilter? source, CompoundFilter? compound}) {
-    repliesSource = source ?? repliesSource;
-    repliesCompound = compound ?? repliesCompound;
-    selectedReplyUnitIds.clear();
-    emit(ReplyUnitsChangedState());
-  }
-
   // ---------- الردود المعلقة ----------
   bool get hasAnyPending => sentResponsesList.isNotEmpty;
 
-  List<ReplyUnitRow> get filteredPendingRows => [
+  List<ReplyUnitRow> get pendingRows => [
         for (final item in sentResponsesList)
-          if (item.raw != null &&
-              ReplyUnitsLogic.matchesFilters(
-                  item.raw!, pendingSource, pendingCompound))
-            ReplyUnitRow(unit: item.raw!, unitId: item.id),
+          if (item.raw != null) ReplyUnitRow(unit: item.raw!, unitId: item.id),
       ];
 
-  /// أعمدة المعلقة بتتحسب من الوحدات بعد الفلتر (زي الويب)
+  /// أعمدة المعلقة بتتحسب من كل الوحدات
   List<String> get pendingColumns {
-    final units = filteredPendingRows.map((r) => r.unit);
+    final units = pendingRows.map((r) => r.unit);
     return [
       for (final key in ReplyTableColumns.keysFor(ReplyTableKind.pendingReplies,
           userRole: _role))
@@ -466,12 +448,6 @@ class RequestDetailsCubit extends Cubit<RequestDetailsStates> {
         userId: SessionCache.userId,
         requestId: requestDetailsModel?.data?.id,
       );
-
-  void setPendingFilters({UnitSourceFilter? source, CompoundFilter? compound}) {
-    pendingSource = source ?? pendingSource;
-    pendingCompound = compound ?? pendingCompound;
-    emit(ReplyUnitsChangedState());
-  }
 
   // ---------- التوصيات ----------
   List<ReplyUnitRow> get recommendedRows => [
@@ -502,12 +478,12 @@ class RequestDetailsCubit extends Cubit<RequestDetailsStates> {
     emit(ReplyUnitsChangedState());
   }
 
-  /// "اختيار الكل" بيختار وحدات الصفوف الظاهرة بعد الفلتر بس
+  /// "اختيار الكل" بيختار كل وحدات الجدول
   void toggleAllUnits(ReplyTableKind table, bool selected) {
     final isRecommended = table == ReplyTableKind.recommendations;
     final set =
         isRecommended ? selectedRecommendedUnitIds : selectedReplyUnitIds;
-    final rows = isRecommended ? recommendedRows : filteredReplyRows;
+    final rows = isRecommended ? recommendedRows : replyRows;
     set.clear();
     if (selected) set.addAll(rows.map((r) => r.unitId).whereType<int>());
     emit(ReplyUnitsChangedState());
@@ -515,7 +491,7 @@ class RequestDetailsCubit extends Cubit<RequestDetailsStates> {
 
   bool isAllSelected(ReplyTableKind table) {
     final isRecommended = table == ReplyTableKind.recommendations;
-    final rows = isRecommended ? recommendedRows : filteredReplyRows;
+    final rows = isRecommended ? recommendedRows : replyRows;
     final set =
         isRecommended ? selectedRecommendedUnitIds : selectedReplyUnitIds;
     return rows.isNotEmpty && set.length == rows.length;
@@ -668,7 +644,7 @@ class RequestDetailsCubit extends Cubit<RequestDetailsStates> {
     );
   }
 
-  // ================= Sent Responses Pagination =================
+  // ================= Sent Responses (الردود المعلقة) - تحميل الكل =================
   SentResponsesModel? sentResponsesModel;
   List<SentResponseItem> sentResponsesList = [];
   int sentResponsesLimit = 10;
@@ -677,6 +653,13 @@ class RequestDetailsCubit extends Cubit<RequestDetailsStates> {
   bool sentResponsesHasMore = true;
   bool isLoadingMoreSentResponses = false;
 
+  /// رقم آخر تحميل للمعلقة: التحميل الأحدث بيلغي القديم (زي التوصيات)
+  int _sentResponsesLoadId = 0;
+
+  /// بيجيب **كل** الردود المعلقة صفحة ورا صفحة لحد ما يوصل لـ `count`، وكل
+  /// صفحة بتظهر أول ما توصل (زي التوصيات).
+  ///
+  /// [isLoadMore] متساب عشان التوافق: كل الصفحات بتتجاب لوحدها.
   Future<void> getSentResponses({
     required int requestId,
     int? senderId,
@@ -684,7 +667,8 @@ class RequestDetailsCubit extends Cubit<RequestDetailsStates> {
     bool isLoadMore = false,
     int? limit,
   }) async {
-    final int effectiveLimit = limit ?? sentResponsesLimit;
+    if (isLoadMore) return;
+    final int pageSize = limit ?? sentResponsesLimit;
     // الردود المعلقة بتتجاب بـ requestId و brokerId و senderId، والـ senderId
     // هو assignedBrokerSenderId لو موجود، وإلا user.id (request-pending-replies)
     final int? sender =
@@ -693,94 +677,81 @@ class RequestDetailsCubit extends Cubit<RequestDetailsStates> {
     // الويب ما بيبعتش الطلب لو أي واحد من التلاتة ناقص
     if (sender == null || broker == null) return;
 
-    if (isLoadMore) {
-      if (isLoadingMoreSentResponses || !sentResponsesHasMore) return;
-      isLoadingMoreSentResponses = true;
-      emit(GetSentResponsesLoadMoreLoadingState());
-    } else {
-      // fresh load / reset pagination
-      sentResponsesOffset = 0;
-      sentResponsesHasMore = true;
-      sentResponsesList = [];
-      sentResponsesTotalCount = 0;
-      emit(GetSentResponsesLoadingState());
+    final loadId = ++_sentResponsesLoadId;
+    sentResponsesOffset = 0;
+    sentResponsesHasMore = true;
+    sentResponsesList = [];
+    sentResponsesTotalCount = 0;
+    isLoadingMoreSentResponses = false;
+    emit(GetSentResponsesLoadingState());
+
+    final items = <SentResponseItem>[];
+    final seenIds = <int>{};
+    var offset = 0;
+    var isFirstPage = true;
+
+    while (true) {
+      final result = await requestDetailsRepo!.getSentResponses(
+        requestId: requestId,
+        senderId: sender,
+        brokerId: broker,
+        limit: pageSize,
+        offset: offset,
+      );
+      if (loadId != _sentResponsesLoadId || isClosed) return;
+
+      final keepGoing = result.fold(
+        (failure) {
+          isLoadingMoreSentResponses = false;
+          sentResponsesHasMore = false;
+          emit(isFirstPage
+              ? GetSentResponsesErrorState(failure.errMessage)
+              // اللي اتجاب قبل كده بيفضل ظاهر
+              : GetSentResponsesLoadMoreErrorState(failure.errMessage));
+          return false;
+        },
+        (data) {
+          sentResponsesModel = data;
+          final newItems = data.data ?? const <SentResponseItem>[];
+          offset += newItems.length;
+          for (final item in newItems) {
+            if (item.id == null || seenIds.add(item.id!)) items.add(item);
+          }
+          final total = data.count ?? data.totalCount ?? 0;
+          sentResponsesList = List.of(items);
+          sentResponsesOffset = offset;
+          sentResponsesTotalCount = total > 0 ? total : items.length;
+          sentResponsesHasMore = newItems.isNotEmpty &&
+              (total > 0 ? offset < total : newItems.length >= pageSize);
+          isLoadingMoreSentResponses = sentResponsesHasMore;
+          emit(isFirstPage
+              ? GetSentResponsesSuccessState(data)
+              : GetSentResponsesLoadMoreSuccessState(data));
+          return sentResponsesHasMore;
+        },
+      );
+      if (!keepGoing) return;
+      isFirstPage = false;
     }
-
-    final result = await requestDetailsRepo!.getSentResponses(
-      requestId: requestId,
-      senderId: sender,
-      brokerId: broker,
-      limit: effectiveLimit,
-      offset: sentResponsesOffset,
-    );
-
-    result.fold(
-      (failure) {
-        isLoadingMoreSentResponses = false;
-        if (isLoadMore) {
-          emit(GetSentResponsesLoadMoreErrorState(failure.errMessage));
-        } else {
-          emit(GetSentResponsesErrorState(failure.errMessage));
-        }
-      },
-      (data) {
-        sentResponsesModel = data;
-        final newItems = data.data ?? [];
-        sentResponsesTotalCount =
-            data.count ?? data.totalCount ?? newItems.length;
-
-        if (isLoadMore) {
-          sentResponsesList.addAll(newItems);
-          sentResponsesOffset += newItems.length;
-        } else {
-          sentResponsesList = newItems;
-          sentResponsesOffset = newItems.length;
-        }
-
-        // hasMore if offset < totalCount and last fetch was full page
-        if (sentResponsesTotalCount > 0) {
-          sentResponsesHasMore = sentResponsesOffset < sentResponsesTotalCount;
-        } else {
-          sentResponsesHasMore = newItems.length >= effectiveLimit;
-        }
-
-        isLoadingMoreSentResponses = false;
-        if (isLoadMore) {
-          emit(GetSentResponsesLoadMoreSuccessState(data));
-        } else {
-          emit(GetSentResponsesSuccessState(data));
-        }
-      },
-    );
   }
 
   Future<void> loadMoreSentResponses({
     required int requestId,
     int? senderId,
     int? brokerId,
-  }) async {
-    await getSentResponses(
-      requestId: requestId,
-      senderId: senderId,
-      brokerId: brokerId,
-      isLoadMore: true,
-    );
-  }
+  }) =>
+      getSentResponses(
+          requestId: requestId, senderId: senderId, brokerId: brokerId);
 
   Future<void> refreshSentResponses({
     required int requestId,
     int? senderId,
     int? brokerId,
-  }) async {
-    await getSentResponses(
-      requestId: requestId,
-      senderId: senderId,
-      brokerId: brokerId,
-      isLoadMore: false,
-    );
-  }
+  }) =>
+      getSentResponses(
+          requestId: requestId, senderId: senderId, brokerId: brokerId);
 
-  // ================= Replies (request/replies) Pagination - نفس الطريقة =================
+  // ================= Replies (request/replies) - تحميل الكل =================
   RepliesModel? repliesModel;
   List<ReplyData> repliesList = [];
   List<Units> repliesUnitsFlat = [];
@@ -790,6 +761,13 @@ class RequestDetailsCubit extends Cubit<RequestDetailsStates> {
   bool repliesHasMore = true;
   bool isLoadingMoreReplies = false;
 
+  /// رقم آخر تحميل للردود: التحميل الأحدث بيلغي القديم (زي التوصيات)
+  int _repliesLoadId = 0;
+
+  /// بيجيب **كل** الردود صفحة ورا صفحة لحد ما يوصل لـ `count`، وكل صفحة
+  /// بتظهر أول ما توصل (زي التوصيات).
+  ///
+  /// [isLoadMore] متساب عشان التوافق: كل الصفحات بتتجاب لوحدها.
   Future<void> getReplies({
     required int requestId,
     int? brokerId,
@@ -797,90 +775,79 @@ class RequestDetailsCubit extends Cubit<RequestDetailsStates> {
     bool isLoadMore = false,
     int? limit,
   }) async {
-    final int effectiveLimit = limit ?? repliesLimit;
+    if (isLoadMore) return;
+    final int pageSize = limit ?? repliesLimit;
     // request-replies: الوسيط بيشوف ردوده هو بس (فلتر brokerId = user.brokerId)،
     // والعميل أو صاحب الطلب بيشوف كل الردود من غير فلتر.
     final int? broker = isBroker ? (brokerId ?? SessionCache.brokerId) : null;
     final int? sender = senderId;
 
-    if (isLoadMore) {
-      if (isLoadingMoreReplies || !repliesHasMore) return;
-      isLoadingMoreReplies = true;
-      emit(GetRepliesLoadMoreLoadingState());
-    } else {
-      repliesOffset = 0;
-      repliesHasMore = true;
-      repliesList = [];
-      repliesUnitsFlat = [];
-      repliesTotalCount = 0;
-      emit(GetRepliesLoadingState());
+    final loadId = ++_repliesLoadId;
+    repliesOffset = 0;
+    repliesHasMore = true;
+    repliesList = [];
+    repliesUnitsFlat = [];
+    repliesTotalCount = 0;
+    isLoadingMoreReplies = false;
+    emit(GetRepliesLoadingState());
+
+    final items = <ReplyData>[];
+    final seenIds = <int>{};
+    var offset = 0;
+    var isFirstPage = true;
+
+    while (true) {
+      final result = await requestDetailsRepo!.getReplies(
+        requestId: requestId,
+        brokerId: broker,
+        senderId: sender,
+        limit: pageSize,
+        offset: offset,
+      );
+      if (loadId != _repliesLoadId || isClosed) return;
+
+      final keepGoing = result.fold(
+        (failure) {
+          isLoadingMoreReplies = false;
+          repliesHasMore = false;
+          emit(isFirstPage
+              ? GetRepliesErrorState(failure.errMessage)
+              // اللي اتجاب قبل كده بيفضل ظاهر
+              : GetRepliesLoadMoreErrorState(failure.errMessage));
+          return false;
+        },
+        (data) {
+          repliesModel = data;
+          final newItems = data.data ?? const <ReplyData>[];
+          offset += newItems.length;
+          for (final item in newItems) {
+            if (item.id == null || seenIds.add(item.id!)) items.add(item);
+          }
+          final total = data.count ?? 0;
+          repliesList = List.of(items);
+          repliesUnitsFlat =
+              repliesList.expand((e) => e.units ?? <Units>[]).toList();
+          repliesOffset = offset;
+          repliesTotalCount = total > 0 ? total : items.length;
+          repliesHasMore = newItems.isNotEmpty &&
+              (total > 0 ? offset < total : newItems.length >= pageSize);
+          isLoadingMoreReplies = repliesHasMore;
+          emit(isFirstPage
+              ? GetRepliesSuccessState(data)
+              : GetRepliesLoadMoreSuccessState(data));
+          return repliesHasMore;
+        },
+      );
+      if (!keepGoing) return;
+      isFirstPage = false;
     }
-
-    final result = await requestDetailsRepo!.getReplies(
-      requestId: requestId,
-      brokerId: broker,
-      senderId: sender,
-      limit: effectiveLimit,
-      offset: repliesOffset,
-    );
-
-    result.fold(
-      (failure) {
-        isLoadingMoreReplies = false;
-        if (isLoadMore) {
-          emit(GetRepliesLoadMoreErrorState(failure.errMessage));
-        } else {
-          emit(GetRepliesErrorState(failure.errMessage));
-        }
-      },
-      (data) {
-        repliesModel = data;
-        final newItems = data.data ?? [];
-        repliesTotalCount = data.count ?? newItems.length;
-
-        if (isLoadMore) {
-          repliesList.addAll(newItems);
-          repliesOffset += newItems.length;
-        } else {
-          repliesList = newItems;
-          repliesOffset = newItems.length;
-        }
-
-        repliesUnitsFlat = repliesList
-            .expand((e) => e.units ?? <Units>[])
-            .toList();
-
-        if (repliesTotalCount > 0) {
-          repliesHasMore = repliesOffset < repliesTotalCount;
-        } else {
-          repliesHasMore = newItems.length >= effectiveLimit;
-        }
-
-        isLoadingMoreReplies = false;
-        if (isLoadMore) {
-          emit(GetRepliesLoadMoreSuccessState(data));
-        } else {
-          emit(GetRepliesSuccessState(data));
-        }
-      },
-    );
   }
 
-  Future<void> loadMoreReplies({required int requestId, int? brokerId}) async {
-    await getReplies(
-      requestId: requestId,
-      brokerId: brokerId,
-      isLoadMore: true,
-    );
-  }
+  Future<void> loadMoreReplies({required int requestId, int? brokerId}) =>
+      getReplies(requestId: requestId, brokerId: brokerId);
 
-  Future<void> refreshReplies({required int requestId, int? brokerId}) async {
-    await getReplies(
-      requestId: requestId,
-      brokerId: brokerId,
-      isLoadMore: false,
-    );
-  }
+  Future<void> refreshReplies({required int requestId, int? brokerId}) =>
+      getReplies(requestId: requestId, brokerId: brokerId);
 
   // ================= Recommended (requests/recommend/units) Pagination - نفس الطريقة =================
   RecommendedModel? recommendedModel;

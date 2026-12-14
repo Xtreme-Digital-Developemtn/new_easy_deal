@@ -11,7 +11,6 @@ import 'package:easy_deal/features/request_details/data/models/sent_responses_mo
 import 'package:easy_deal/features/request_details/data/models/update_status_model.dart';
 import 'package:easy_deal/features/request_details/data/repos/request_repo.dart';
 import 'package:easy_deal/features/request_details/data/config/reply_table_columns.dart';
-import 'package:easy_deal/features/request_details/data/config/reply_units_logic.dart';
 import 'package:easy_deal/features/request_details/presentation/view_model/request_details_cubit.dart';
 import 'package:easy_deal/features/request_details/presentation/view_model/request_details_states.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -417,7 +416,7 @@ void main() {
       expect(c.isRepliedFromReplies, isFalse);
     });
 
-    test('فلتر الردود بيشيل الوحدات اللي مش مطابقة', () async {
+    test('الردود بتعرض كل الوحدات من غير فلتر', () async {
       await _login(userId: 10, role: 'broker', brokerId: 3);
       final c = _cubit(assigned())
         ..repliesList = RepliesModel.fromJson({
@@ -429,11 +428,7 @@ void main() {
             },
           ],
         }).data!;
-      expect(c.filteredReplyRows.map((r) => r.unitId), [1, 3]);
-      c.setRepliesFilters(compound: CompoundFilter.insideCompound);
-      expect(c.filteredReplyRows.map((r) => r.unitId), [1]);
-      c.setRepliesFilters(source: UnitSourceFilter.developers);
-      expect(c.filteredReplyRows.map((r) => r.unitId), [2]);
+      expect(c.replyRows.map((r) => r.unitId), [1, 2, 3]);
       expect(c.replyColumns, contains('floor'));
     });
 

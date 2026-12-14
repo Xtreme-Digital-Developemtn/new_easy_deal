@@ -6,11 +6,11 @@ import '../../../../../main_imports.dart';
 import '../../../data/config/reply_table_columns.dart';
 import '../../view_model/request_details_cubit.dart';
 import '../../view_model/request_details_states.dart';
-import 'reply_units_filters.dart';
+import 'reply_units_filters.dart' show ReplyUnitsNotice;
 import 'reply_units_table.dart';
 
-/// تاب "الردود" (request-replies في الويب): الوحدات اللي اتبعتت كرد على
-/// الطلب، بفلتر المصدر والكمبوند، وأعمدة بتظهر حسب البيانات والدور.
+/// تاب "الردود" (request-replies في الويب): كل الوحدات اللي اتبعتت كرد على
+/// الطلب من غير فلاتر، وأعمدة بتظهر حسب البيانات والدور.
 class RepliesWidget extends StatefulWidget {
   const RepliesWidget({super.key});
 
@@ -58,22 +58,25 @@ class _RepliesWidgetState extends State<RepliesWidget> {
           );
         }
 
-        final rows = cubit.filteredReplyRows;
+        final rows = cubit.replyRows;
+        // من غير فلاتر ولا "تحميل المزيد": كل الردود في جدول واحد بنفس شكل
+        // جدول التوصيات
         return Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            ReplyUnitsFilters(
-              source: cubit.repliesSource,
-              compound: cubit.repliesCompound,
-              onSourceChanged: (s) => cubit.setRepliesFilters(source: s),
-              onCompoundChanged: (c) => cubit.setRepliesFilters(compound: c),
-            ),
             if (rows.isEmpty)
-              ReplyUnitsNotice(title: LangKeys.noRepliesForFilter.tr())
+              ReplyUnitsNotice(
+                title: LangKeys.noRepliesAvailable.tr(),
+                message: LangKeys.noRepliesMessage.tr(),
+              )
             else ...[
               ReplyUnitsTable(
                 rows: rows,
                 columns: cubit.replyColumns,
+                showDetailsColumn: false,
+                translateAccessories: true,
+                headerLabels: ReplyTableColumns.recommendationHeaderLabels,
+                coloredValues: true,
                 selectedIds: cubit.selectedReplyUnitIds,
                 allSelected: cubit.isAllSelected(ReplyTableKind.replies),
                 onToggle: (id, v) =>
@@ -83,8 +86,11 @@ class _RepliesWidgetState extends State<RepliesWidget> {
                 leading: [
                   ReplyExtraColumn(
                     title: LangKeys.brokerName.tr(),
-                    cell: (_, row) =>
-                        ReplyTextCell(row.reply?.brokerName ?? '-', bold: true),
+                    width: 140,
+                    cell: (_, row) => ReplyChipCell(
+                      _orDash(row.reply?.brokerName),
+                      colorIndex: 0,
+                    ),
                   ),
                 ],
                 trailing: [
@@ -110,18 +116,11 @@ class _RepliesWidgetState extends State<RepliesWidget> {
                     ),
                 ],
               ),
-              if (cubit.repliesHasMore)
-                Padding(
-                  padding: const EdgeInsets.only(top: 12),
-                  child: Center(
-                    child: cubit.isLoadingMoreReplies
-                        ? const CustomLoading()
-                        : OutlinedButton(
-                            onPressed: () => cubit.loadMoreReplies(
-                                requestId: _requestId!),
-                            child: Text(LangKeys.loadMore.tr()),
-                          ),
-                  ),
+              // باقي الصفحات بتتجاب لوحدها، فبنعرض Loading لحد ما تخلص
+              if (cubit.isLoadingMoreReplies)
+                const Padding(
+                  padding: EdgeInsets.only(top: 12),
+                  child: Center(child: CustomLoading()),
                 ),
               if (cubit.showReplyButtonInReplies)
                 ReplyActionButton(
@@ -136,6 +135,9 @@ class _RepliesWidgetState extends State<RepliesWidget> {
       },
     );
   }
+
+  static String _orDash(String? v) =>
+      (v == null || v.trim().isEmpty) ? '-' : v;
 }
 
 /// اتصال وواتساب للوسيط اللي بعت الرد. أيقونة المحادثة مش موجودة لأن شاشة

@@ -42,7 +42,12 @@ class ReplyUnitsTable extends StatelessWidget {
     this.translateAccessories = false,
     this.headerLabels = const {},
     this.coloredValues = false,
+    this.expandableTextKeys = const {},
   });
+
+  /// أعمدة نصها ممكن يبقى طويل (زي الملاحظات): الضغط على الخانة بيفتح
+  /// ديالوج فيه الكلام كله بدل ما يفضل مقصوص
+  final Set<String> expandableTextKeys;
 
   /// كل قيمة بتتعرض في مربع بخلفية ملونة، وكل عمود بلون (جدول التوصيات)
   final bool coloredValues;
@@ -245,7 +250,48 @@ class ReplyUnitsTable extends StatelessWidget {
     final text = value ?? '-';
     if (key == 'status')
       return _StatusBadge(raw: row.unit['status'], text: text);
+    if (expandableTextKeys.contains(key) && text != '-') {
+      final title = (headerLabels[key] ?? field.labelKey).tr();
+      return _ValueChip(
+        text: text,
+        colors: _colorsFor(key),
+        icon: Icons.open_in_full,
+        onTap: () => _showFullText(context, title, text),
+      );
+    }
     return _textCell(text, key);
+  }
+
+  static void _showFullText(BuildContext context, String title, String text) {
+    showDialog<void>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: Text(
+          title,
+          style: const TextStyle(
+            fontSize: 16,
+            fontWeight: FontWeight.w700,
+            color: Color(0xff202477),
+          ),
+        ),
+        content: SingleChildScrollView(
+          child: SelectableText(
+            text,
+            style: const TextStyle(
+              fontSize: 14,
+              height: 1.6,
+              color: Color(0xff333333),
+            ),
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(),
+            child: Text(LangKeys.closeAction.tr()),
+          ),
+        ],
+      ),
+    );
   }
 
   /// "-" بيفضل نص عادي، وغير كده مربع ملون لو [coloredValues]
@@ -255,11 +301,30 @@ class ReplyUnitsTable extends StatelessWidget {
           : ReplyTextCell(text);
 
   /// لون العمود: بيلف على [_chipPalette] بترتيب الأعمدة، فالأعمدة اللي جنب
-  /// بعض ألوانها مختلفة.
+  /// بعض ألوانها مختلفة. الأعمدة الإضافية في [leading] واخدة أول الألوان
+  /// (ReplyChipCell)، فأعمدة البيانات بتكمل بعدها.
   _ChipColors _colorsFor(String key) {
     final index = columns.indexOf(key);
-    return _chipPalette[(index < 0 ? 0 : index) % _chipPalette.length];
+    return _chipPalette[
+        ((index < 0 ? 0 : index) + leading.length) % _chipPalette.length];
   }
+}
+
+/// خانة عمود إضافي بنفس شكل خانات الجدول الملون: [colorIndex] هو ترتيب
+/// العمود في [ReplyUnitsTable.leading]. "-" بيفضل نص عادي.
+class ReplyChipCell extends StatelessWidget {
+  const ReplyChipCell(this.text, {super.key, required this.colorIndex});
+
+  final String text;
+  final int colorIndex;
+
+  @override
+  Widget build(BuildContext context) => text == '-'
+      ? const ReplyTextCell('-')
+      : _ValueChip(
+          text: text,
+          colors: _chipPalette[colorIndex % _chipPalette.length],
+        );
 }
 
 class _ChipColors {
