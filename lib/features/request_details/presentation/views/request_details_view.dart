@@ -9,6 +9,7 @@ import 'package:easy_deal/features/request_details/presentation/views/widgets/re
 import 'package:easy_deal/features/request_details/presentation/views/widgets/request_header.dart';
 import 'package:easy_deal/features/request_details/presentation/views/widgets/request_info_grid.dart';
 import 'package:easy_deal/features/request_details/presentation/views/widgets/reviews_tabs.dart';
+import 'package:easy_deal/features/request_details/presentation/views/widgets/rate_broker_dialog.dart';
 import 'package:easy_deal/main_imports.dart';
 
 class RequestDetailsView extends StatefulWidget {
@@ -31,20 +32,10 @@ class _RequestDetailsViewState extends State<RequestDetailsView> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final cubit = context.read<RequestDetailsCubit>();
       final id = widget.requestId ?? 0;
-      // تحميل أوتوماتيك أول ما الصفحة تفتح بدون زرار - كل التابات
+      // تحميل أوتوماتيك أول ما الصفحة تفتح. نجاح تحميل الطلب بيجيب بيانات
+      // التابات الظاهرة بس (loadVisibleTabsData) حسب الدور ونوع الطلب.
       if (cubit.requestDetailsModel == null) {
         cubit.requestDetails(requestId: id);
-      } else {
-        if (cubit.repliesList.isEmpty) {
-          cubit.getReplies(requestId: id);
-        }
-        if (cubit.sentResponsesList.isEmpty) {
-          cubit.getSentResponses(requestId: id);
-        }
-        // طلبات البيع مفيهاش توصيات فمش بنجيبها
-        if (!cubit.isSellRequest && cubit.recommendedList.isEmpty) {
-          cubit.getRecommendedUnits(requestId: id);
-        }
       }
     });
   }
@@ -89,6 +80,20 @@ class _RequestDetailsViewState extends State<RequestDetailsView> {
             );
           } else if (state is MakeUnitErrorState) {
             Toast.showErrorToast(msg: state.error, context: context);
+          } else if (state is RequestDetailsWarningState) {
+            Toast.showErrorToast(msg: state.message, context: context);
+          } else if (state is RequestDetailsActionSuccessState) {
+            _hasChanges = true;
+            Toast.showSuccessToast(msg: state.message, context: context);
+          } else if (state is RequestDetailsActionErrorState) {
+            Toast.showErrorToast(msg: state.message, context: context);
+          } else if (state is ShowRateBrokerState) {
+            RateBrokerDialog.show(context, brokerId: state.brokerId);
+          } else if (state is OpenAssignForNewRequestState) {
+            context.pushNamed(
+              Routes.assignToBrokerView,
+              arguments: {'requestId': state.requestId},
+            );
           }
         },
         buildWhen: (prev, curr) =>
@@ -145,22 +150,31 @@ class _RequestDetailsViewState extends State<RequestDetailsView> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
+                      // كل زرار بيجي null لو شرط ظهوره مش متحقق فما بيظهرش
+                      // (نفس شروط render-request.component.html)
                       RequestActions(
-                        // طلبات البيع مفيهاش تعيين لوسيط فالشيب بيتخفي
-                        onAssignBrokerTap: requestDetailsCubit.isSellRequest
-                            ? null
-                            : () {
-                                context.pushNamed(
-                                  Routes.assignToBrokerView,
-                                  arguments: {'requestId': widget.requestId},
-                                );
-                              },
-                        onNewTap: () => updateStatus('new'),
-                        onCompleteTap: () => updateStatus('finished'),
-                        onStartProcessingTap: () => updateStatus('in_processing'),
-                        // واتساب بنفس رقم الوسيط، والشيب يختفي لو مفيش رقم
-                        // حفظ في العقارات المباشره: شرط ظهوره النوع (بيع/إيجار)
-                        // ودور صاحب الطلب client
+                        // إرسال لوسطاء: ظاهر دايماً، والطلب المنتهي بيظهر
+                        // تحذير ومفيش انتقال
+                        onAssignBrokerTap: () {
+                          if (!requestDetailsCubit.tryOpenAssignToBrokers()) {
+                            return;
+                          }
+                          context.pushNamed(
+                            Routes.assignToBrokerView,
+                            arguments: {'requestId': widget.requestId},
+                          );
+                        },
+                        // طلب منتهي: صاحب الطلب والحالة new أو in_processing
+                        onCompleteTap: requestDetailsCubit.canFinishRequest
+                            ? () => updateStatus('finished')
+                            : null,
+                        // بدء المعالجة: وسيط والحالة new
+                        onStartProcessingTap:
+                            requestDetailsCubit.canStartProcessing
+                                ? () => updateStatus('in_processing')
+                                : null,
+                        // حفظ في العقارات المباشرة: وسيط + بيع/تأجير + صاحب
+                        // الطلب client + العميل بعته له مباشرة
                         onSaveToDirectUnitsTap: requestDetailsCubit.canMakeUnit
                             ? () => requestDetailsCubit.makeUnit(
                                   requestId: widget.requestId,
@@ -168,7 +182,9 @@ class _RequestDetailsViewState extends State<RequestDetailsView> {
                             : null,
                         isSavingToDirectUnits:
                             requestDetailsCubit.isMakingUnit,
-                        onWhatsAppTap: ContactLauncher.hasPhone(details?.user?.phone)
+                        // واتساب على رقم صاحب الطلب: وسيط ومش صاحب الطلب
+                        onWhatsAppTap: requestDetailsCubit.canWhatsAppOwner &&
+                                ContactLauncher.hasPhone(details?.user?.phone)
                             ? () => ContactLauncher.whatsApp(
                                   context,
                                   details?.user?.phone,

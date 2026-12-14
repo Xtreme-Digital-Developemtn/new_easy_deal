@@ -966,6 +966,60 @@ abstract class LangKeys {
   static const String plotArea = 'plotArea';
   static const String plotAreaMin = 'plotAreaMin';
   static const String plotAreaMax = 'plotAreaMax';
+
+  // ===== سجل الطلب + إرسال طلب منتهي لوسطاء =====
+  static const String tabHistory = 'tabHistory';
+  static const String noHistoryAvailable = 'noHistoryAvailable';
+  static const String historyRepliesCount = 'historyRepliesCount';
+  static const String historyRepliesCountHint = 'historyRepliesCountHint';
+  static const String historyEventCreate = 'historyEventCreate';
+  static const String historyEventAssign = 'historyEventAssign';
+  static const String historyEventUpdateStatus = 'historyEventUpdateStatus';
+  static const String historyEventReply = 'historyEventReply';
+  static const String sendToBrokers = 'sendToBrokers';
+  static const String cannotAssignFinishedRequest = 'cannotAssignFinishedRequest';
+  static const String replyFilterFromDevelopers = 'replyFilterFromDevelopers';
+  static const String replyFilterFromOwn = 'replyFilterFromOwn';
+  static const String compoundFilterAll = 'compoundFilterAll';
+  static const String compoundFilterInside = 'compoundFilterInside';
+  static const String compoundFilterOutside = 'compoundFilterOutside';
+  static const String phaseName = 'phaseName';
+  static const String replyColumnContact = 'replyColumnContact';
+  static const String replyColumnFinishRequest = 'replyColumnFinishRequest';
+  static const String replyDealButton = 'replyDealButton';
+  static const String replyColumnOperations = 'replyColumnOperations';
+  static const String replySendAsReply = 'replySendAsReply';
+  static const String replyMakeRequest = 'replyMakeRequest';
+  static const String replyArchive = 'replyArchive';
+  static const String replyButton = 'replyButton';
+  static const String selectAllUnits = 'selectAllUnits';
+  static const String noRepliesAvailable = 'noRepliesAvailable';
+  static const String noRepliesMessage = 'noRepliesMessage';
+  static const String noPendingRepliesAvailable = 'noPendingRepliesAvailable';
+  static const String noPendingRepliesMessage = 'noPendingRepliesMessage';
+  static const String requiredPaymentPlan = 'requiredPaymentPlan';
+  static const String otherNotes = 'otherNotes';
+  static const String noRepliesForFilter = 'noRepliesForFilter';
+  static const String requestCompletedTitle = 'requestCompletedTitle';
+  static const String requestCompletedMessage = 'requestCompletedMessage';
+  static const String noMatchingUnits = 'noMatchingUnits';
+  static const String noRecommendationsMessage = 'noRecommendationsMessage';
+  static const String replySentSuccessfully = 'replySentSuccessfully';
+  static const String selectUnitsToReply = 'selectUnitsToReply';
+  static const String replyArchivedSuccessfully = 'replyArchivedSuccessfully';
+  static const String errorArchivingReply = 'errorArchivingReply';
+  static const String errorMakingRequest = 'errorMakingRequest';
+  static const String packageLimitExhausted = 'packageLimitExhausted';
+  static const String serviceReplies = 'serviceReplies';
+  static const String serviceDeveloperRecommendations = 'serviceDeveloperRecommendations';
+  static const String rateBrokerTitle = 'rateBrokerTitle';
+  static const String ratingResponseSpeed = 'ratingResponseSpeed';
+  static const String ratingCommunicationStyle = 'ratingCommunicationStyle';
+  static const String ratingRequestUnderstanding = 'ratingRequestUnderstanding';
+  static const String ratingProjectExecution = 'ratingProjectExecution';
+  static const String submitRating = 'submitRating';
+  static const String ratingSubmitted = 'ratingSubmitted';
+  static const String ratingFailed = 'ratingFailed';
 }
 
 

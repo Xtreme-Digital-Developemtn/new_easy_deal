@@ -1,5 +1,3 @@
-
-
 import 'package:easy_localization/easy_localization.dart';
 
 import '../../../../../main_imports.dart';
@@ -9,53 +7,43 @@ import '../../view_model/request_details_states.dart';
 class RequestDetailsTabs extends StatelessWidget {
   const RequestDetailsTabs({super.key});
 
+  static String _title(RequestDetailsTab tab) {
+    switch (tab) {
+      case RequestDetailsTab.overview:
+        return LangKeys.tabOverview.tr();
+      case RequestDetailsTab.recommendations:
+        return LangKeys.tabUnitRecommendations.tr();
+      case RequestDetailsTab.history:
+        return LangKeys.tabHistory.tr();
+      case RequestDetailsTab.replies:
+        return LangKeys.tabReceivedReplies.tr();
+      case RequestDetailsTab.pendingReplies:
+        return LangKeys.tabSentReplies.tr();
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return BlocBuilder<RequestDetailsCubit, RequestDetailsStates>(
       buildWhen: (previous, current) =>
-      current is RequestDetailsChangeTabState ||
-      current is GetRequestDetailsSuccessState,
+          current is RequestDetailsChangeTabState ||
+          current is GetRequestDetailsSuccessState,
       builder: (context, state) {
         final cubit = RequestDetailsCubit.get(context);
+        // التابات الظاهرة بتتحدد في الكيوبت حسب الدور ونوع الطلب
+        final tabs = cubit.visibleTabs;
 
         return SingleChildScrollView(
           scrollDirection: Axis.horizontal,
           child: Row(
             children: [
-              _buildTab(
-                context: context,
-                title: LangKeys.tabOverview.tr(),
-                index: 0,
-                isSelected: cubit.selectedIndex == 0,
-              ),
-
-              const SizedBox(width: 12),
-
-              _buildTab(
-                context: context,
-                title: LangKeys.tabSentReplies.tr(),
-                index: 1,
-                isSelected: cubit.selectedIndex == 1,
-              ),
-
-              const SizedBox(width: 12),
-
-              _buildTab(
-                context: context,
-                title: LangKeys.tabReceivedReplies.tr(),
-                index: 2,
-                isSelected: cubit.selectedIndex == 2,
-              ),
-
-              /// طلبات البيع مفيهاش توصيات فالتاب مبيظهرش خالص
-              if (!cubit.isSellRequest) ...[
-                const SizedBox(width: 12),
-
+              for (var i = 0; i < tabs.length; i++) ...[
+                if (i > 0) const SizedBox(width: 12),
                 _buildTab(
                   context: context,
-                  title: LangKeys.tabUnitRecommendations.tr(),
-                  index: 3,
-                  isSelected: cubit.selectedIndex == 3,
+                  title: _title(tabs[i]),
+                  tab: tabs[i],
+                  isSelected: cubit.selectedTab == tabs[i],
                 ),
               ],
             ],
@@ -68,12 +56,12 @@ class RequestDetailsTabs extends StatelessWidget {
   Widget _buildTab({
     required BuildContext context,
     required String title,
-    required int index,
+    required RequestDetailsTab tab,
     required bool isSelected,
   }) {
     return GestureDetector(
       onTap: () {
-        RequestDetailsCubit.get(context).changeTab(index);
+        RequestDetailsCubit.get(context).changeTab(tab);
       },
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 250),

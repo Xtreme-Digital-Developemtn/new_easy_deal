@@ -4,6 +4,7 @@ import '../../../../../core/utils/contact_launcher.dart';
 import '../../../../../main_imports.dart';
 import '../../../data/config/display_value.dart';
 import '../../view_model/request_details_cubit.dart';
+import '../../view_model/request_details_states.dart';
 
 class RequestInfoGrid extends StatelessWidget {
   const RequestInfoGrid({
@@ -33,6 +34,18 @@ class RequestInfoGrid extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // بيتبني تاني لما الردود تتحمل، عشان كارت "عدد الردود" بتاع العميل
+    // بياخد إجمالي الردود من القائمة لو الطلب ما رجّعش numberOfReplies
+    return BlocBuilder<RequestDetailsCubit, RequestDetailsStates>(
+      buildWhen: (_, curr) =>
+          curr is GetRequestDetailsSuccessState ||
+          curr is GetRepliesSuccessState ||
+          curr is UpdateRequestStatusSuccessState,
+      builder: (context, _) => _buildGrid(context),
+    );
+  }
+
+  Widget _buildGrid(BuildContext context) {
     var requestDetailsCubit = context.read<RequestDetailsCubit>();
     var details = requestDetailsCubit.requestDetailsModel?.data;
     final textScale =
@@ -54,7 +67,8 @@ class RequestInfoGrid extends StatelessWidget {
       ),
       ..._card(
         icon: Icons.calendar_month_outlined,
-        value: DisplayValue.text(details?.createdAt),
+        // الكروت الأربعة ظاهرة دايماً زي الويب
+        value: DisplayValue.text(details?.createdAt) ?? notAvailable,
         label: LangKeys.requestDate.tr(),
       ),
       ..._card(
@@ -68,8 +82,9 @@ class RequestInfoGrid extends StatelessWidget {
       ),
       ..._card(
         icon: Icons.thumb_up_alt_outlined,
-        // صفر ردود قيمة حقيقية بتفيد المستخدم
-        value: DisplayValue.text(details?.numberOfReplies, zeroIsValid: true),
+        // numberOfReplies، ولو مفيش قيمة والمستخدم client إجمالي الردود من
+        // قائمة الردود، وفي غير كده 0 (الكارت ظاهر دايماً)
+        value: '${requestDetailsCubit.repliesCountForCard}',
         label: LangKeys.tabReceivedReplies.tr(),
       ),
     ];

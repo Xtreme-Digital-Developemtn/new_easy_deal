@@ -122,3 +122,49 @@ class GetRecommendedLoadMoreErrorState extends RequestDetailsStates {
   final String error;
   GetRecommendedLoadMoreErrorState(this.error);
 }
+
+// ================= Request History (requests/history/{id}) =================
+class GetRequestHistoryLoadingState extends RequestDetailsStates {}
+
+class GetRequestHistorySuccessState extends RequestDetailsStates {}
+
+class GetRequestHistoryErrorState extends RequestDetailsStates {
+  final String error;
+  GetRequestHistoryErrorState(this.error);
+}
+
+/// تحذير من غير ما الشاشة تتبني تاني (زي إرسال طلب منتهي لوسطاء)
+class RequestDetailsWarningState extends RequestDetailsStates {
+  final String message;
+  RequestDetailsWarningState(this.message);
+}
+
+// ================= الرد على الطلب (الردود / التوصيات) =================
+/// اتغير فلتر أو اختيار في جداول الردود/المعلقة/التوصيات
+class ReplyUnitsChangedState extends RequestDetailsStates {}
+
+class SendReplyLoadingState extends RequestDetailsStates {}
+
+/// نجاح أكشن (رد / أرشفة / تقييم) — رسالة toast
+class RequestDetailsActionSuccessState extends RequestDetailsStates {
+  final String message;
+  RequestDetailsActionSuccessState(this.message);
+}
+
+/// فشل أكشن — رسالة toast
+class RequestDetailsActionErrorState extends RequestDetailsStates {
+  final String message;
+  RequestDetailsActionErrorState(this.message);
+}
+
+/// "تم التعامل" نجح: الطلب بقى finished ولازم تتفتح نافذة تقييم الوسيط
+class ShowRateBrokerState extends RequestDetailsStates {
+  final int brokerId;
+  ShowRateBrokerState(this.brokerId);
+}
+
+/// "إنشاء طلب" من وحدة نجح: افتح شاشة الإسناد للطلب الجديد
+class OpenAssignForNewRequestState extends RequestDetailsStates {
+  final int requestId;
+  OpenAssignForNewRequestState(this.requestId);
+}

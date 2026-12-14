@@ -8,8 +8,8 @@ void main() {
       expect(RequestTranslations.type('Sell', false), 'Sell');
       expect(RequestTranslations.unit('Apartments', true), 'شقة');
       expect(RequestTranslations.unit('Apartments', false), 'Apartments');
-      expect(RequestTranslations.status('in_processing', true), 'قيد المعالجة');
-      expect(RequestTranslations.status('in_processing', false), 'In Processing');
+      expect(RequestTranslations.status('in_processing', true), 'جاري تنفيذ طلبك');
+      expect(RequestTranslations.status('in_processing', false), 'Your request is in progress');
     });
 
     test('filter-cased keys resolve through normalization', () {

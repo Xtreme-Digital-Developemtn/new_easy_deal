@@ -7,7 +7,8 @@ import 'package:easy_localization/easy_localization.dart';
 import '../../../../main_imports.dart';
 
 /// نوع القيمة، بيحدد شكل العرض (وحدة المساحة، الجنيه، تاريخ، ليستة...)
-enum RecommendedFieldKind { text, enumLabel, area, price, date, list, phone }
+/// `image`: رابط صورة (المخطط / الموقع في الماستر بلان) بيتعرض كزرار "عرض"
+enum RecommendedFieldKind { text, enumLabel, area, price, date, list, phone, image }
 
 /// حقل واحد من حقول الوحدة الموصى بها: مفتاح الـAPI + مفتاح الترجمة + نوعه
 class RecommendedField {
@@ -217,6 +218,8 @@ class RecommendedFields {
           raw,
           (value) => ApOptions.label(value?.toString(), context.isArabic),
         );
+      case RecommendedFieldKind.image:
+        return DisplayValue.text(raw);
       case RecommendedFieldKind.date:
         return _date(raw);
       case RecommendedFieldKind.list:

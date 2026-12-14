@@ -47,10 +47,9 @@ class SuggestionsSection extends StatelessWidget {
       (value is String && value.trim().toLowerCase() == 'true');
 
   /// المفاتيح دي بتتعرض في قسم "معلومات العنوان" فمش بنكررها هنا، وكمان
-  /// مقترحات الأسعار ومساحة المبنى بتتعرض في "تفاصيل العقار".
+  /// مقترحات الأسعار والمساحات بتتعرض في "تفاصيل العقار".
   static const Set<String> shownInAddressSection = {
     'locationSuggestions',
-    'areaSuggestions',
   };
 
   static Map<String, dynamic> _visible(Attributes? attributes) => {

@@ -1,13 +1,16 @@
-import 'package:easy_deal/features/request_details/presentation/view_model/request_details_cubit.dart';
 import 'package:easy_localization/easy_localization.dart';
-import 'package:easy_deal/features/request_details/presentation/view_model/request_details_states.dart';
 
 import '../../../../../main_imports.dart';
-import 'replies_table.dart';
+import '../../../data/config/reply_table_columns.dart';
+import '../../view_model/request_details_cubit.dart';
+import '../../view_model/request_details_states.dart';
+import 'replies_widget.dart';
+import 'reply_units_filters.dart';
+import 'reply_units_table.dart';
 
-/// RecommendedWidget - تاب توصيات
-/// API: https://new.easydealmasr.com/api/v1/requests/recommend/units/{requestId}/{brokerId}?limit=10&offset=0&sort=desc&sortBy=id
-/// نفس طريقة الباجينيشن والـ auto-load بدون زرار
+/// تاب "توصيات الوحدات" (request-recommendations في الويب).
+/// API: `GET requests/recommend/units/{requestId}/{brokerId}` + source و
+/// compoundScope. الوسيط بيختار وحدات ويرد بيها على الطلب.
 class RecommendedWidget extends StatefulWidget {
   const RecommendedWidget({super.key});
 
@@ -16,111 +19,106 @@ class RecommendedWidget extends StatefulWidget {
 }
 
 class _RecommendedWidgetState extends State<RecommendedWidget> {
+  RequestDetailsCubit get _cubit => context.read<RequestDetailsCubit>();
+  int? get _requestId => _cubit.requestDetailsModel?.data?.id;
+
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      _fetchIfNeeded();
+      if (_cubit.recommendedList.isEmpty) _fetch();
     });
   }
 
-  void _fetchIfNeeded() {
-    final cubit = context.read<RequestDetailsCubit>();
-    if (cubit.recommendedList.isNotEmpty) return;
-    final requestId = cubit.requestDetailsModel?.data?.id;
-    if (requestId != null) {
-      cubit.getRecommendedUnits(requestId: requestId);
-    }
-  }
-
-  void _onLoadMore() {
-    final cubit = context.read<RequestDetailsCubit>();
-    final requestId = cubit.requestDetailsModel?.data?.id;
-    if (requestId != null) {
-      cubit.loadMoreRecommended(requestId: requestId);
-    }
+  void _fetch() {
+    if (_requestId != null) _cubit.getRecommendedUnits(requestId: _requestId!);
   }
 
   @override
   Widget build(BuildContext context) {
     return BlocBuilder<RequestDetailsCubit, RequestDetailsStates>(
       builder: (context, state) {
-        final cubit = context.read<RequestDetailsCubit>();
+        final cubit = _cubit;
+        final rows = cubit.recommendedRows;
+        final loading = state is GetRecommendedLoadingState && rows.isEmpty;
 
-        final isInitialLoading = state is GetRecommendedLoadingState && cubit.recommendedList.isEmpty;
-
-        if (isInitialLoading) {
-          return const Padding(
-            padding: EdgeInsets.only(top: 24),
-            child: Center(child: CustomLoading()),
-          );
-        }
-
-        if (state is GetRecommendedErrorState && cubit.recommendedList.isEmpty) {
-          return Padding(
-            padding: const EdgeInsets.only(top: 24),
-            child: Center(
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text(state.error, textAlign: TextAlign.center, style: const TextStyle(color: Colors.red)),
-                  const SizedBox(height: 12),
-                  ElevatedButton(
-                    onPressed: _fetchIfNeeded,
-                    child: Text(LangKeys.retry.tr()),
-                  ),
-                ],
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            // الطلب منتهي: رسالة "تم إكمال الطلب" ومن غير فلاتر، والجدول
+            // يفضل ظاهر لو فيه وحدات
+            if (cubit.isFinished)
+              ReplyUnitsNotice(
+                success: true,
+                title: LangKeys.requestCompletedTitle.tr(),
+                message: LangKeys.requestCompletedMessage.tr(),
               ),
-            ),
-          );
-        }
-
-        final items = cubit.recommendedList;
-        final hasMore = cubit.recommendedHasMore;
-        final isLoadingMore = cubit.isLoadingMoreRecommended;
-
-        return Padding(
-          padding: const EdgeInsets.only(top: 4),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
+            if (cubit.showRecommendationFilters)
+              ReplyUnitsFilters(
+                source: cubit.recommendedSource,
+                compound: cubit.recommendedCompound,
+                onSourceChanged: (s) => cubit.setRecommendedFilters(source: s),
+                onCompoundChanged: (c) =>
+                    cubit.setRecommendedFilters(compound: c),
+              ),
+            if (loading)
+              const Padding(
+                padding: EdgeInsets.only(top: 24),
+                child: Center(child: CustomLoading()),
+              )
+            else if (state is GetRecommendedErrorState && rows.isEmpty)
+              ReplyErrorRetry(message: state.error, onRetry: _fetch)
+            else if (rows.isEmpty && !cubit.isFinished)
+              ReplyUnitsNotice(
+                title: LangKeys.noMatchingUnits.tr(),
+                message: LangKeys.noRecommendationsMessage.tr(),
+              )
+            else if (rows.isNotEmpty) ...[
               if (cubit.recommendedTotalCount > 0)
                 Padding(
-                  padding: const EdgeInsets.only(bottom: 8, left: 4),
+                  padding: const EdgeInsets.only(bottom: 8),
                   child: Text(
                     LangKeys.recommendationsCountSummary.tr(namedArgs: {
                       'total': '${cubit.recommendedTotalCount}',
-                      'shown': '${items.length}',
+                      'shown': '${rows.length}',
                     }),
-                    style: const TextStyle(fontSize: 12, color: Color(0xff666666)),
+                    style: const TextStyle(
+                        fontSize: 12, color: Color(0xff666666)),
                   ),
                 ),
-              RecommendedTable(
-                items: items,
-                hasMore: hasMore,
-                isLoadingMore: isLoadingMore,
-                onLoadMore: hasMore && !isLoadingMore ? _onLoadMore : null,
+              ReplyUnitsTable(
+                rows: rows,
+                columns: cubit.recommendedColumns,
+                selectedIds: cubit.selectedRecommendedUnitIds,
+                allSelected:
+                    cubit.isAllSelected(ReplyTableKind.recommendations),
+                onToggle: (id, v) => cubit.toggleUnitSelection(
+                    ReplyTableKind.recommendations, id, v),
+                onToggleAll: (v) =>
+                    cubit.toggleAllUnits(ReplyTableKind.recommendations, v),
               ),
-              if (state is GetRecommendedLoadMoreErrorState)
-                Padding(
-                  padding: const EdgeInsets.only(top: 8),
-                  child: Center(
-                    child: Text(state.error, style: const TextStyle(color: Colors.red, fontSize: 12)),
-                  ),
-                ),
-              if (hasMore && !isLoadingMore)
+              if (cubit.recommendedHasMore)
                 Padding(
                   padding: const EdgeInsets.only(top: 12),
                   child: Center(
-                    child: OutlinedButton(
-                      onPressed: _onLoadMore,
-                      child: Text(LangKeys.loadMore.tr()),
-                    ),
+                    child: cubit.isLoadingMoreRecommended
+                        ? const CustomLoading()
+                        : OutlinedButton(
+                            onPressed: () => cubit.loadMoreRecommended(
+                                requestId: _requestId!),
+                            child: Text(LangKeys.loadMore.tr()),
+                          ),
                   ),
                 ),
-              const SizedBox(height: 16),
+              ReplyActionButton(
+                disabled: cubit.isRepliedFromRecommendations,
+                loading: cubit.isSendingReply,
+                onPressed: () =>
+                    cubit.sendReply(ReplyTableKind.recommendations),
+              ),
             ],
-          ),
+            const SizedBox(height: 16),
+          ],
         );
       },
     );

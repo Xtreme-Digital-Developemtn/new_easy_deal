@@ -19,7 +19,7 @@ class RequestTranslations {
 
   static const Map<String, _Label> _status = {
     'new': _Label('جديد', 'New'),
-    'in_processing': _Label('قيد المعالجة', 'In Processing'),
+    'in_processing': _Label('جاري تنفيذ طلبك', 'Your request is in progress'),
     'finished': _Label('طلب منتهي', 'Finished'),
     'completed': _Label('طلب منتهي', 'Finished'),
     'pending': _Label('قيد الانتظار', 'Pending'),

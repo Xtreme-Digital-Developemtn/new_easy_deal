@@ -1,12 +1,15 @@
-import 'package:easy_deal/features/request_details/presentation/view_model/request_details_cubit.dart';
 import 'package:easy_localization/easy_localization.dart';
-import 'package:easy_deal/features/request_details/presentation/view_model/request_details_states.dart';
 
 import '../../../../../main_imports.dart';
-import 'replies_table.dart';
+import '../../view_model/request_details_cubit.dart';
+import '../../view_model/request_details_states.dart';
+import 'replies_widget.dart';
+import 'reply_units_filters.dart';
+import 'reply_units_table.dart';
 
-/// SentRepliesWidget - يعرض الردود المرسلة `unit/list-sent-unit-requests`
-/// نفس طريقة الـ pagination والـ auto-load بدون زرار
+/// تاب "الردود المعلقة" (request-pending-replies في الويب):
+/// `GET unit/list-sent-unit-requests`. أول عمودين اسم وتليفون المرسل بقواعد
+/// ReplyUnitsLogic.pendingSender، وبعض الخانات بتظهر "-" لو الوحدة مش بتاعتك.
 class SentRepliesWidget extends StatefulWidget {
   const SentRepliesWidget({super.key});
 
@@ -15,113 +18,96 @@ class SentRepliesWidget extends StatefulWidget {
 }
 
 class _SentRepliesWidgetState extends State<SentRepliesWidget> {
+  RequestDetailsCubit get _cubit => context.read<RequestDetailsCubit>();
+  int? get _requestId => _cubit.requestDetailsModel?.data?.id;
+
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      _fetchIfNeeded();
+      if (_cubit.sentResponsesList.isEmpty) _fetch();
     });
   }
 
-  void _fetchIfNeeded() {
-    final cubit = context.read<RequestDetailsCubit>();
-    if (cubit.sentResponsesList.isNotEmpty) return;
-    final requestId = cubit.requestDetailsModel?.data?.id;
-    if (requestId != null) {
-      cubit.getSentResponses(requestId: requestId);
-    }
-  }
-
-  void _onLoadMore() {
-    final cubit = context.read<RequestDetailsCubit>();
-    final requestId = cubit.requestDetailsModel?.data?.id;
-    if (requestId != null) {
-      cubit.loadMoreSentResponses(requestId: requestId);
-    }
+  void _fetch() {
+    if (_requestId != null) _cubit.getSentResponses(requestId: _requestId!);
   }
 
   @override
   Widget build(BuildContext context) {
     return BlocBuilder<RequestDetailsCubit, RequestDetailsStates>(
       builder: (context, state) {
-        final cubit = context.read<RequestDetailsCubit>();
+        final cubit = _cubit;
 
-        final isInitialLoading = state is GetSentResponsesLoadingState && cubit.sentResponsesList.isEmpty;
-
-        if (isInitialLoading) {
+        if (state is GetSentResponsesLoadingState && !cubit.hasAnyPending) {
           return const Padding(
             padding: EdgeInsets.only(top: 24),
             child: Center(child: CustomLoading()),
           );
         }
-
-        if (state is GetSentResponsesErrorState && cubit.sentResponsesList.isEmpty) {
-          return Padding(
-            padding: const EdgeInsets.only(top: 24),
-            child: Center(
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text(state.error, textAlign: TextAlign.center, style: const TextStyle(color: Colors.red)),
-                  const SizedBox(height: 12),
-                  ElevatedButton(
-                    onPressed: _fetchIfNeeded,
-                    child: Text(LangKeys.retry.tr()),
-                  ),
-                ],
-              ),
-            ),
+        if (state is GetSentResponsesErrorState && !cubit.hasAnyPending) {
+          return ReplyErrorRetry(message: state.error, onRetry: _fetch);
+        }
+        if (!cubit.hasAnyPending) {
+          return ReplyUnitsNotice(
+            title: LangKeys.noPendingRepliesAvailable.tr(),
+            message: LangKeys.noPendingRepliesMessage.tr(),
           );
         }
 
-        final items = cubit.sentResponsesList;
-        final hasMore = cubit.sentResponsesHasMore;
-        final isLoadingMore = cubit.isLoadingMoreSentResponses;
-
-        return Padding(
-          padding: const EdgeInsets.only(top: 4),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              if (cubit.sentResponsesTotalCount > 0)
-                Padding(
-                  padding: const EdgeInsets.only(bottom: 8, left: 4),
-                  child: Text(
-                    LangKeys.sentRepliesCountSummary.tr(namedArgs: {
-                      'total': '${cubit.sentResponsesTotalCount}',
-                      'shown': '${items.length}',
-                    }),
-                    style: const TextStyle(fontSize: 12, color: Color(0xff666666)),
+        final rows = cubit.filteredPendingRows;
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            ReplyUnitsFilters(
+              source: cubit.pendingSource,
+              compound: cubit.pendingCompound,
+              onSourceChanged: (s) => cubit.setPendingFilters(source: s),
+              onCompoundChanged: (c) => cubit.setPendingFilters(compound: c),
+            ),
+            if (rows.isEmpty)
+              ReplyUnitsNotice(title: LangKeys.noRepliesForFilter.tr())
+            else ...[
+              ReplyUnitsTable(
+                rows: rows,
+                columns: cubit.pendingColumns,
+                cellVisible: cubit.canSeePendingCell,
+                leading: [
+                  ReplyExtraColumn(
+                    title: LangKeys.ownerName.tr(),
+                    cell: (_, row) => ReplyTextCell(
+                      _orDash(cubit.pendingSenderFor(row.unit).name),
+                      bold: true,
+                    ),
                   ),
-                ),
-              RepliesTable(
-                items: items,
-                hasMore: hasMore,
-                isLoadingMore: isLoadingMore,
-                onLoadMore: hasMore && !isLoadingMore ? _onLoadMore : null,
+                  ReplyExtraColumn(
+                    title: LangKeys.ownerPhone.tr(),
+                    cell: (_, row) => ReplyTextCell(
+                        _orDash(cubit.pendingSenderFor(row.unit).phone)),
+                  ),
+                ],
               ),
-              if (state is GetSentResponsesLoadMoreErrorState)
-                Padding(
-                  padding: const EdgeInsets.only(top: 8),
-                  child: Center(
-                    child: Text(state.error, style: const TextStyle(color: Colors.red, fontSize: 12)),
-                  ),
-                ),
-              if (hasMore && !isLoadingMore)
+              if (cubit.sentResponsesHasMore)
                 Padding(
                   padding: const EdgeInsets.only(top: 12),
                   child: Center(
-                    child: OutlinedButton(
-                      onPressed: _onLoadMore,
-                      child: Text(LangKeys.loadMore.tr()),
-                    ),
+                    child: cubit.isLoadingMoreSentResponses
+                        ? const CustomLoading()
+                        : OutlinedButton(
+                            onPressed: () => cubit.loadMoreSentResponses(
+                                requestId: _requestId!),
+                            child: Text(LangKeys.loadMore.tr()),
+                          ),
                   ),
                 ),
-              const SizedBox(height: 16),
             ],
-          ),
+            const SizedBox(height: 16),
+          ],
         );
       },
     );
   }
+
+  static String _orDash(String? v) =>
+      (v == null || v.trim().isEmpty) ? '-' : v;
 }

@@ -1,5 +1,6 @@
 import 'package:easy_deal/features/request_details/presentation/views/widgets/recommended_widget.dart';
 import 'package:easy_deal/features/request_details/presentation/views/widgets/replies_widget.dart';
+import 'package:easy_deal/features/request_details/presentation/views/widgets/request_history_widget.dart';
 import 'package:easy_deal/features/request_details/presentation/views/widgets/request_overview.dart';
 import 'package:easy_deal/features/request_details/presentation/views/widgets/sent_replies_widget.dart';
 
@@ -17,25 +18,30 @@ class RequestDetailsTabContent extends StatelessWidget {
         final cubit = RequestDetailsCubit.get(context);
         final data = cubit.requestDetailsModel?.data;
 
-        switch (cubit.selectedIndex) {
-          case 0:
+        // تاب مش ظاهر للمستخدم ده بيرجع لنظرة عامة
+        final tab = cubit.visibleTabs.contains(cubit.selectedTab)
+            ? cubit.selectedTab
+            : RequestDetailsTab.overview;
+
+        switch (tab) {
+          case RequestDetailsTab.overview:
             return RequestOverview(data: data);
 
-          case 1:
-            // تاب "الردود المرسلة" = الوحدات اللي اتبعتت كرد على الطلب
-            return const SentRepliesWidget(); // unit/list-sent-unit-requests
+          case RequestDetailsTab.recommendations:
+            // requests/recommend/units/{requestId}/{brokerId}
+            return const RecommendedWidget();
 
-          case 2:
-            // تاب "الردود" = جدول الردود على الطلب نفسه
-            return const RepliesWidget(); // request/replies
+          case RequestDetailsTab.history:
+            // requests/history/{requestId}
+            return const RequestHistoryWidget();
 
-          case 3:
-            // طلبات البيع مفيهاش توصيات فبنرجع لنظرة عامة
-            if (cubit.isSellRequest) return RequestOverview(data: data);
-            return const RecommendedWidget(); // requests/recommend/units - تاب توصيات
+          case RequestDetailsTab.replies:
+            // تاب "الردود المستلمة" — request/replies
+            return const RepliesWidget();
 
-          default:
-            return RequestOverview(data: data);
+          case RequestDetailsTab.pendingReplies:
+            // تاب "الردود المرسلة (المعلقة)" — unit/list-sent-unit-requests
+            return const SentRepliesWidget();
         }
       },
     );

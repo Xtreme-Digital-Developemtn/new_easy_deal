@@ -50,6 +50,9 @@ class Data {
   List<dynamic>? gallery;
   List<dynamic>? assignedBrokers;
 
+  /// دور مستلم الطلب لو موجود — بيستخدم في shouldHideMakeUnitButton
+  String? receiverRole;
+
   Data({this.id, this.title, this.specializationScope, this.type, this.unit, this.status, this.numberOfReplies, this.user, this.createdAt, this.updatedAt, this.detailedAddress, this.locations, this.attributes, this.brokers, this.mainImage, this.unitInMasterPlanImage, this.gallery, this.assignedBrokers});
 
   Data.fromJson(Map<String, dynamic> json) {
@@ -84,6 +87,7 @@ class Data {
         json["unitInMasterPlanImage"] ?? rawAttributes?["unitInMasterPlanImage"];
     gallery = JsonParse.toDynamicList(json["gallery"]);
     assignedBrokers = JsonParse.toDynamicList(json["assignedBrokers"]);
+    receiverRole = JsonParse.toStringOrNull(json["receiverRole"]);
   }
 
   Map<String, dynamic> toJson() {

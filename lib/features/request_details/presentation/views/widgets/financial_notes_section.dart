@@ -30,7 +30,8 @@ class FinancialNotesSection extends StatelessWidget {
 
   static const List<RecommendedField> _beforeSuggestion = [
     RecommendedField(
-        'paymentMethod', LangKeys.paymentWay, RecommendedFieldKind.enumLabel),
+        'paymentMethod', LangKeys.requiredPaymentPlan,
+        RecommendedFieldKind.enumLabel),
     RecommendedField(
         'installmentPrice', LangKeys.installmentPrice, RecommendedFieldKind.price),
     RecommendedField('cashPrice', 'Cash Price', RecommendedFieldKind.price),
@@ -53,7 +54,7 @@ class FinancialNotesSection extends StatelessWidget {
         'askingPrice', LangKeys.askingPrice, RecommendedFieldKind.price),
     RecommendedField(
         'requestedOver', LangKeys.requiredIncrease, RecommendedFieldKind.price),
-    RecommendedField('notes', LangKeys.notes),
+    RecommendedField('notes', LangKeys.otherNotes),
     RecommendedField('caption', LangKeys.description),
   ];
 

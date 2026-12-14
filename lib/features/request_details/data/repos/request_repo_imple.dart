@@ -7,6 +7,7 @@ import '../models/recommended_model.dart';
 import '../models/replies_model.dart';
 import '../models/request_details_model.dart';
 import '../models/sent_responses_model.dart';
+import '../models/request_history_model.dart';
 import '../models/update_status_model.dart';
 
 class RequestDetailsRepoImpl implements RequestDetailsRepo {
@@ -130,14 +131,19 @@ class RequestDetailsRepoImpl implements RequestDetailsRepo {
     int offset = 0,
     String sort = 'desc',
     String sortBy = 'id',
+    String? source,
+    String? compoundScope,
   })
   async {
     try {
-      final query = {
+      final query = <String, dynamic>{
         'limit': limit,
         'offset': offset,
         'sort': sort,
         'sortBy': sortBy,
+        // فلترة التوصيات بتتم في السيرفر (request.service.ts في الويب)
+        if (source != null) 'source': source,
+        if (compoundScope != null) 'compoundScope': compoundScope,
       };
       var response = await apiService!.getData(
         endPoint: '${EndPoints.recommendUnits}/$requestId/$brokerId',
@@ -162,6 +168,98 @@ class RequestDetailsRepoImpl implements RequestDetailsRepo {
       );
       MakeUnitModel result = MakeUnitModel.fromJson(response.data);
       return right(result);
+    } catch (e) {
+      return left(handleError(e));
+    }
+  }
+
+  @override
+  Future<Either<Failure, List<RequestHistoryItem>>> getRequestHistory({
+    required int requestId,
+  }) async {
+    try {
+      final response = await apiService!.getData(
+        endPoint: '${EndPoints.requests}/history/$requestId',
+      );
+      return right(RequestHistoryItem.listFromResponse(response.data));
+    } catch (e) {
+      return left(handleError(e));
+    }
+  }
+
+  /// رسالة السيرفر لو موجودة
+  static String? _message(dynamic data) =>
+      data is Map ? data['message']?.toString() : null;
+
+  @override
+  Future<Either<Failure, String?>> sendRequestReply({
+    required int requestId,
+    required int brokerId,
+    required int? senderId,
+    required List<int> unitIds,
+  }) async {
+    try {
+      final response = await apiService!.postData(
+        endPoint: EndPoints.requestReplies,
+        data: {
+          'brokerId': brokerId,
+          'requestId': requestId,
+          'unitIds': unitIds,
+          'senderId': senderId,
+        },
+      );
+      return right(_message(response.data));
+    } catch (e) {
+      return left(handleError(e));
+    }
+  }
+
+  @override
+  Future<Either<Failure, String?>> rateBroker({
+    required int userId,
+    required int ratedId,
+    required double rate,
+  }) async {
+    try {
+      final response = await apiService!.putData(
+        endPoint: 'users/$userId/rate',
+        data: {'ratedId': ratedId, 'rate': rate},
+      );
+      return right(_message(response.data));
+    } catch (e) {
+      return left(handleError(e));
+    }
+  }
+
+  @override
+  Future<Either<Failure, String?>> archiveRequestReply({
+    required int replyId,
+  }) async {
+    try {
+      final response = await apiService!.postData(
+        endPoint: '${EndPoints.requestReplies}/archive-request-reply/$replyId',
+        data: {},
+      );
+      return right(_message(response.data));
+    } catch (e) {
+      return left(handleError(e));
+    }
+  }
+
+  @override
+  Future<Either<Failure, int?>> makeRequestFromUnit({
+    required int unitId,
+    required int brokerId,
+  }) async {
+    try {
+      final response = await apiService!.postData(
+        endPoint: '${EndPoints.makeRequest}/$unitId/$brokerId',
+        data: {},
+      );
+      final body = response.data;
+      final data = body is Map ? body['data'] : null;
+      final id = (data is Map ? data['id'] : null) ?? (body is Map ? body['id'] : null);
+      return right(id is int ? id : int.tryParse(id?.toString() ?? ''));
     } catch (e) {
       return left(handleError(e));
     }

@@ -101,6 +101,9 @@ class ReplyData {
 }
 
 class Units {
+  /// الـjson الأصلي للوحدة — الجداول بتقرا منه أي حقل (hasDataInColumn)
+  Map<String, dynamic>? raw;
+
   int? id;
   dynamic modelCode;
 
@@ -233,6 +236,7 @@ class Units {
   });
 
   Units.fromJson(Map<String, dynamic> json) {
+    raw = json;
     id = json['id'];
     modelCode = json['modelCode'];
 

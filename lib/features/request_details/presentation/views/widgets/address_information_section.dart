@@ -8,7 +8,7 @@ import 'package:easy_deal/features/request_details/presentation/views/widgets/su
 import '../../../../../main_imports.dart';
 
 /// معلومات العنوان: اسم الكمبوند، العنوان التفصيلي (حساس)، رابط الموقع،
-/// مقترحات الأماكن، اسم القرية، مقترحات المساحات.
+/// مقترحات الأماكن، اسم القرية. (مقترحات المساحات في "تفاصيل العقار")
 ///
 /// القسم بيظهر لو حقل واحد على الأقل ظاهر. العنوان التفصيلي مش بيتحسب
 /// لو المستخدم مالوش صلاحية يشوفه ([canViewSensitiveAttributes]).
@@ -60,7 +60,6 @@ class AddressInformationSection extends StatelessWidget {
         title: LangKeys.villageName.tr(),
         value: DisplayValue.text(data?.attributes?.villageName),
       ),
-      _suggestionRow(data, 'areaSuggestions'),
     ];
   }
 

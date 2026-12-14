@@ -8,7 +8,6 @@ import '../../../../../lang/lang_keys.dart';
 class RequestActions extends StatelessWidget {
   const RequestActions({
     super.key,
-    this.onNewTap,
     this.onAssignBrokerTap,
     this.onCompleteTap,
     this.onStartProcessingTap,
@@ -17,17 +16,23 @@ class RequestActions extends StatelessWidget {
     this.isSavingToDirectUnits = false,
   });
 
-  final VoidCallback? onNewTap;
-  /// لو null الشيب ما يظهرش - زي طلبات البيع اللي مفيهاش تعيين لوسيط
+  // كل callback بيجي null لو شرط ظهور الزرار مش متحقق، والشيب ما يظهرش.
+  // الشروط نفسها في RequestDetailsCubit (مش هنا) عشان الويدجت يفضل للعرض بس.
+  // مفيش زرار "جديد": الويب مفيهوش، والحالة مش بترجع new من الشاشة دي.
+
+  /// إرسال لوسطاء — ظاهر دايماً
   final VoidCallback? onAssignBrokerTap;
+
+  /// طلب منتهي — صاحب الطلب والحالة new أو in_processing
   final VoidCallback? onCompleteTap;
+
+  /// بدء المعالجة — وسيط والحالة new
   final VoidCallback? onStartProcessingTap;
 
-  /// لو مفيش رقم للوسيط بيجي null والشيب ما يظهرش أصلاً
+  /// واتساب صاحب الطلب — وسيط ومش صاحب الطلب، وفيه رقم
   final VoidCallback? onWhatsAppTap;
 
-  /// حفظ في العقارات المباشرة - بيجي null لو الشرط مش متحقق
-  /// (نوع الطلب بيع أو إيجار + صاحب الطلب role = client)
+  /// حفظ في العقارات المباشرة — canMakeUnit في الكيوبت
   final VoidCallback? onSaveToDirectUnitsTap;
 
   /// بيظهر لودينج جوه الشيب أثناء الطلب
@@ -39,37 +44,31 @@ class RequestActions extends StatelessWidget {
       spacing: 8,
       runSpacing: 8,
       children: [
-        _ActionChip(
-          label: LangKeys.newStatus.tr(),
-          backgroundColor: const Color(0xFFE4F7E9),
-          textColor: const Color(0xFF159447),
-          onTap: onNewTap,
-        ),
-
-        /// بيجي null في طلبات البيع (مفيش تعيين لوسيط) فالشيب ما يظهرش أصلاً
         if (onAssignBrokerTap != null)
           _ActionChip(
-            label: 'ارسال لوسطاء',
+            label: LangKeys.sendToBrokers.tr(),
             backgroundColor: const Color(0xFFF0E1FF),
             textColor: const Color(0xFF8B3DCE),
             onTap: onAssignBrokerTap,
           ),
 
-        _ActionChip(
-          label: LangKeys.completed.tr(),
-          icon: Icons.check,
-          backgroundColor: const Color(0xFFD9F7E9),
-          textColor: const Color(0xFF159447),
-          onTap: onCompleteTap,
-        ),
+        if (onCompleteTap != null)
+          _ActionChip(
+            label: LangKeys.completed.tr(),
+            icon: Icons.check,
+            backgroundColor: const Color(0xFFD9F7E9),
+            textColor: const Color(0xFF159447),
+            onTap: onCompleteTap,
+          ),
 
-        _ActionChip(
-          label: LangKeys.startProcessing.tr(),
-          icon: Icons.play_arrow,
-          backgroundColor: const Color(0xFFDCEAFF),
-          textColor: const Color(0xFF3D7DD8),
-          onTap: onStartProcessingTap,
-        ),
+        if (onStartProcessingTap != null)
+          _ActionChip(
+            label: LangKeys.startProcessing.tr(),
+            icon: Icons.play_arrow,
+            backgroundColor: const Color(0xFFDCEAFF),
+            textColor: const Color(0xFF3D7DD8),
+            onTap: onStartProcessingTap,
+          ),
 
         if (onSaveToDirectUnitsTap != null)
           _ActionChip(

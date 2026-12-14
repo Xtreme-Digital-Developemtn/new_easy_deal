@@ -38,6 +38,9 @@ class SentResponsesModel {
 }
 
 class SentResponseItem {
+  /// الـjson الأصلي للوحدة — الجداول بتقرا منه أي حقل (hasDataInColumn)
+  Map<String, dynamic>? raw;
+
   int? id;
   dynamic modelCode;
   String? type;
@@ -167,6 +170,7 @@ class SentResponseItem {
   });
 
   SentResponseItem.fromJson(Map<String, dynamic> json) {
+    raw = json;
     id = json['id'] is int ? json['id'] as int : int.tryParse(json['id']?.toString() ?? '');
     modelCode = json['modelCode'];
     type = json['type'] as String?;

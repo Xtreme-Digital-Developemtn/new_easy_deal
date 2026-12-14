@@ -19,11 +19,8 @@ class RequestInformationSection extends StatelessWidget {
     return AppDate.medium(value, fallback: value);
   }
 
+  /// تاريخ الإنشاء بس (رقم الطلب ظاهر في الهيدر)
   static List<Widget?> _rows(Data? data) => [
-        optionalInfoRow(
-          title: LangKeys.requestId.tr(),
-          value: DisplayValue.text(data?.id),
-        ),
         optionalInfoRow(
           title: LangKeys.dateOfCreation.tr(),
           value: _formatDate(data?.createdAt),

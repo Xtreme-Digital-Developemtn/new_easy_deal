@@ -6,6 +6,7 @@ import 'package:easy_deal/features/request_details/data/models/make_unit_model.d
 import 'package:easy_deal/features/request_details/data/models/recommended_model.dart';
 import 'package:easy_deal/features/request_details/data/models/replies_model.dart';
 import 'package:easy_deal/features/request_details/data/models/request_details_model.dart';
+import 'package:easy_deal/features/request_details/data/models/request_history_model.dart';
 import 'package:easy_deal/features/request_details/data/models/sent_responses_model.dart';
 import 'package:easy_deal/features/request_details/data/models/update_status_model.dart';
 import 'package:easy_deal/features/request_details/data/repos/request_repo.dart';
@@ -95,6 +96,38 @@ class _FakeDetailsRepo implements RequestDetailsRepo {
     int offset = 0,
     String sort = 'desc',
     String sortBy = 'id',
+    String? source,
+    String? compoundScope,
+  }) async => left(ServerFailure('unused'));
+
+  @override
+  Future<Either<Failure, List<RequestHistoryItem>>> getRequestHistory({
+    required int requestId,
+  }) async => left(ServerFailure('unused'));
+
+  @override
+  Future<Either<Failure, String?>> sendRequestReply({
+    required int requestId,
+    required int brokerId,
+    required int? senderId,
+    required List<int> unitIds,
+  }) async => left(ServerFailure('unused'));
+
+  @override
+  Future<Either<Failure, String?>> rateBroker({
+    required int userId,
+    required int ratedId,
+    required double rate,
+  }) async => left(ServerFailure('unused'));
+
+  @override
+  Future<Either<Failure, String?>> archiveRequestReply({required int replyId}) async =>
+      left(ServerFailure('unused'));
+
+  @override
+  Future<Either<Failure, int?>> makeRequestFromUnit({
+    required int unitId,
+    required int brokerId,
   }) async => left(ServerFailure('unused'));
 }
 

@@ -11,7 +11,6 @@ import 'basic_information_section.dart';
 import 'financial_notes_section.dart';
 import 'location_details_section.dart';
 import 'media_gallery_section.dart';
-import 'suggestions_section.dart';
 
 class RequestOverview extends StatelessWidget {
   const RequestOverview({super.key, this.data});
@@ -59,8 +58,6 @@ class RequestOverview extends StatelessWidget {
         ),
       if (MediaGallerySection.hasData(resolved))
         MediaGallerySection(data: resolved),
-      if (SuggestionsSection.hasData(resolved?.attributes))
-        SuggestionsSection(attributes: resolved?.attributes),
       if (RequestInformationSection.hasData(resolved))
         RequestInformationSection(data: resolved),
     ];
