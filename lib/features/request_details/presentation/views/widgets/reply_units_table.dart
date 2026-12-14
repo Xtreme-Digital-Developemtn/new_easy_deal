@@ -41,7 +41,11 @@ class ReplyUnitsTable extends StatelessWidget {
     this.showDetailsColumn = true,
     this.translateAccessories = false,
     this.headerLabels = const {},
+    this.coloredValues = false,
   });
+
+  /// كل قيمة بتتعرض في مربع بخلفية ملونة، وكل عمود بلون (جدول التوصيات)
+  final bool coloredValues;
 
   /// عناوين أعمدة مخصوصة للجدول ده (مفتاح الحقل => مفتاح الترجمة)
   final Map<String, String> headerLabels;
@@ -204,6 +208,16 @@ class ReplyUnitsTable extends StatelessWidget {
     if (field.kind == RecommendedFieldKind.image) {
       final url = RecommendedFields.display(context, row.unit, field);
       if (url == null) return const ReplyTextCell('-');
+      if (coloredValues) {
+        return _ValueChip(
+          text: key == 'locationInMasterPlan'
+              ? LangKeys.viewLocation.tr()
+              : LangKeys.view.tr(),
+          colors: _colorsFor(key),
+          icon: Icons.image_outlined,
+          onTap: () => showUnitGalleryDialog(context, [url]),
+        );
+      }
       return Align(
         alignment: AlignmentDirectional.centerStart,
         child: TextButton.icon(
@@ -220,18 +234,106 @@ class ReplyUnitsTable extends StatelessWidget {
     }
 
     if (translateAccessories && key == 'otherAccessories') {
-      return ReplyTextCell(_accessoriesText(row.unit) ?? '-');
+      return _textCell(_accessoriesText(row.unit) ?? '-', key);
     }
 
     final value = RecommendedFields.display(context, row.unit, field);
     // أعمدة أسعار معينة (التوصيات): فاضي أو null أو 0 => "0 جنيه مصري"
     if (value == null && zeroDefaultPriceKeys.contains(key)) {
-      return ReplyTextCell(LangKeys.zeroEgyptianPounds.tr());
+      return _textCell(LangKeys.zeroEgyptianPounds.tr(), key);
     }
     final text = value ?? '-';
     if (key == 'status')
       return _StatusBadge(raw: row.unit['status'], text: text);
-    return ReplyTextCell(text);
+    return _textCell(text, key);
+  }
+
+  /// "-" بيفضل نص عادي، وغير كده مربع ملون لو [coloredValues]
+  Widget _textCell(String text, String key) =>
+      coloredValues && text != '-'
+          ? _ValueChip(text: text, colors: _colorsFor(key))
+          : ReplyTextCell(text);
+
+  /// لون العمود: بيلف على [_chipPalette] بترتيب الأعمدة، فالأعمدة اللي جنب
+  /// بعض ألوانها مختلفة.
+  _ChipColors _colorsFor(String key) {
+    final index = columns.indexOf(key);
+    return _chipPalette[(index < 0 ? 0 : index) % _chipPalette.length];
+  }
+}
+
+class _ChipColors {
+  const _ChipColors(this.background, this.foreground);
+  final Color background;
+  final Color foreground;
+}
+
+/// ألوان فاتحة للخلفية + لون غامق للكلام من نفس الدرجة
+const _chipPalette = [
+  _ChipColors(Color(0xffE8EAF6), Color(0xff202477)), // أزرق
+  _ChipColors(Color(0xffE3F2FD), Color(0xff0D47A1)), // سماوي
+  _ChipColors(Color(0xffE8F5E9), Color(0xff1B5E20)), // أخضر
+  _ChipColors(Color(0xffFFF3E0), Color(0xffE65100)), // برتقالي
+  _ChipColors(Color(0xffF3E5F5), Color(0xff6A1B9A)), // بنفسجي
+  _ChipColors(Color(0xffE0F2F1), Color(0xff00695C)), // تركواز
+  _ChipColors(Color(0xffFCE4EC), Color(0xffAD1457)), // وردي
+  _ChipColors(Color(0xffFFFDE7), Color(0xff8D6E00)), // أصفر
+];
+
+/// قيمة جوه مربع بخلفية ملونة، ولو فيه [onTap] بيبقى زرار (زي الصور)
+class _ValueChip extends StatelessWidget {
+  const _ValueChip({
+    required this.text,
+    required this.colors,
+    this.icon,
+    this.onTap,
+  });
+
+  final String text;
+  final _ChipColors colors;
+  final IconData? icon;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Align(
+      alignment: AlignmentDirectional.centerStart,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 8),
+        child: Material(
+          color: colors.background,
+          borderRadius: BorderRadius.circular(8),
+          child: InkWell(
+            borderRadius: BorderRadius.circular(8),
+            onTap: onTap,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  if (icon != null) ...[
+                    Icon(icon, size: 15, color: colors.foreground),
+                    const SizedBox(width: 4),
+                  ],
+                  Flexible(
+                    child: Text(
+                      text,
+                      maxLines: 3,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w600,
+                        color: colors.foreground,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
   }
 }
 

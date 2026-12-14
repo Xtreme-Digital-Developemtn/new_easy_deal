@@ -74,6 +74,7 @@ class _RecommendedWidgetState extends State<RecommendedWidget> {
                 showDetailsColumn: false,
                 translateAccessories: true,
                 headerLabels: ReplyTableColumns.recommendationHeaderLabels,
+                coloredValues: true,
                 selectedIds: cubit.selectedRecommendedUnitIds,
                 allSelected:
                     cubit.isAllSelected(ReplyTableKind.recommendations),
