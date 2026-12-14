@@ -285,7 +285,8 @@ void main() {
       await Future<void>.delayed(Duration.zero);
       expect(repo.calls['replies'], {'senderId': null, 'brokerId': 3});
       expect(repo.calls['pending'], {'senderId': _clientSenderId, 'brokerId': 3});
-      expect(repo.calls['recommended'], {'brokerId': 3, 'source': 'own', 'compoundScope': 'all'});
+      // التوصيات من غير فلاتر: كلها في جدول واحد
+      expect(repo.calls['recommended'], {'brokerId': 3, 'source': null, 'compoundScope': null});
     });
 
     test('المعلقة من غير assignedBrokerSenderId بتاخد user.id', () async {
@@ -414,21 +415,6 @@ void main() {
         ..toggleUnitSelection(ReplyTableKind.replies, 7, true);
       await c.sendReply(ReplyTableKind.replies);
       expect(c.isRepliedFromReplies, isFalse);
-    });
-
-    test('تغيير فلتر التوصيات بيفضّي الاختيار ويبعت source و compoundScope', () async {
-      await _login(userId: 10, role: 'broker', brokerId: 3);
-      final repo = _RecordingRepo();
-      final c = _cubit(assigned(), repo: repo)
-        ..toggleUnitSelection(ReplyTableKind.recommendations, 1, true);
-      c.setRecommendedFilters(source: UnitSourceFilter.developers);
-      await Future<void>.delayed(Duration.zero);
-      expect(c.selectedRecommendedUnitIds, isEmpty);
-      expect(repo.calls['recommended'], {
-        'brokerId': 3,
-        'source': 'developers',
-        'compoundScope': 'all',
-      });
     });
 
     test('فلتر الردود بيشيل الوحدات اللي مش مطابقة', () async {

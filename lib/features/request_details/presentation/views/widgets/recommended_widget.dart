@@ -5,7 +5,7 @@ import '../../../data/config/reply_table_columns.dart';
 import '../../view_model/request_details_cubit.dart';
 import '../../view_model/request_details_states.dart';
 import 'replies_widget.dart';
-import 'reply_units_filters.dart';
+import 'reply_units_filters.dart' show ReplyUnitsNotice;
 import 'reply_units_table.dart';
 
 /// تاب "توصيات الوحدات" (request-recommendations في الويب).
@@ -52,14 +52,6 @@ class _RecommendedWidgetState extends State<RecommendedWidget> {
                 success: true,
                 title: LangKeys.requestCompletedTitle.tr(),
                 message: LangKeys.requestCompletedMessage.tr(),
-              ),
-            if (cubit.showRecommendationFilters)
-              ReplyUnitsFilters(
-                source: cubit.recommendedSource,
-                compound: cubit.recommendedCompound,
-                onSourceChanged: (s) => cubit.setRecommendedFilters(source: s),
-                onCompoundChanged: (c) =>
-                    cubit.setRecommendedFilters(compound: c),
               ),
             if (loading)
               const Padding(

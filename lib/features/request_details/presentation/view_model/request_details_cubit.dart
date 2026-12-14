@@ -368,8 +368,6 @@ class RequestDetailsCubit extends Cubit<RequestDetailsStates> {
   CompoundFilter repliesCompound = CompoundFilter.all;
   UnitSourceFilter pendingSource = UnitSourceFilter.own;
   CompoundFilter pendingCompound = CompoundFilter.all;
-  UnitSourceFilter recommendedSource = UnitSourceFilter.own;
-  CompoundFilter recommendedCompound = CompoundFilter.all;
 
   final Set<int> selectedReplyUnitIds = {};
   final Set<int> selectedRecommendedUnitIds = {};
@@ -490,27 +488,6 @@ class RequestDetailsCubit extends Cubit<RequestDetailsStates> {
           userRole: _role))
         if (ReplyUnitsLogic.hasDataInColumn(units, key, zeroIsEmpty: true)) key,
     ];
-  }
-
-  /// الفلاتر بتظهر طالما الطلب مش finished
-  bool get showRecommendationFilters => !isFinished;
-
-  /// فلترة التوصيات في السيرفر: كل تغيير بيجيب أول صفحة من جديد
-  void setRecommendedFilters({
-    UnitSourceFilter? source,
-    CompoundFilter? compound,
-  }) {
-    final newSource = source ?? recommendedSource;
-    final newCompound = compound ?? recommendedCompound;
-    if (newSource == recommendedSource && newCompound == recommendedCompound) {
-      return;
-    }
-    recommendedSource = newSource;
-    recommendedCompound = newCompound;
-    selectedRecommendedUnitIds.clear();
-    emit(ReplyUnitsChangedState());
-    final requestId = requestDetailsModel?.data?.id;
-    if (requestId != null) getRecommendedUnits(requestId: requestId);
   }
 
   // ---------- الاختيار ----------
@@ -940,9 +917,7 @@ class RequestDetailsCubit extends Cubit<RequestDetailsStates> {
       brokerId: broker,
       limit: effectiveLimit,
       offset: recommendedOffset,
-      // فلترة المصدر والكمبوند في السيرفر
-      source: recommendedSource.apiValue,
-      compoundScope: recommendedCompound.apiValue,
+      // من غير فلاتر: كل التوصيات في جدول واحد زي الويب
     );
 
     result.fold(
