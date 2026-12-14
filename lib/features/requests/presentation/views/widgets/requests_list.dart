@@ -1,3 +1,4 @@
+import 'package:easy_deal/core/utils/toast/toast.dart';
 import 'package:easy_deal/features/requests/presentation/view_model/requests_cubit.dart';
 import 'package:easy_deal/features/requests/presentation/views/widgets/request_list_item_card.dart';
 import 'package:easy_deal/features/requests/presentation/views/widgets/request_list_item_skeleton.dart';
@@ -23,6 +24,17 @@ Color _statusColor(dynamic rawStatus) {
     default:
       return AppColors.grayDarkest;
   }
+}
+
+/// بيع/تأجير (نفس isSellType في تفاصيل الطلب): تابات الردود مش بتظهر.
+bool _isSellType(RequestItem request) {
+  final type = request.type?.toString().trim().toLowerCase();
+  return type == 'sell' || type == 'rent_out';
+}
+
+bool _isFinished(RequestItem request) {
+  final status = request.status?.toString().trim().toLowerCase();
+  return status == 'finished' || status == 'completed';
 }
 
 class RequestsList extends StatelessWidget {
@@ -125,30 +137,30 @@ class RequestsList extends StatelessWidget {
               // جوه التفاصيل تتحدّث على الكارت
               onReturn: onRefresh == null ? null : () => onRefresh!(),
 
-              /// نفس أكشنز تفاصيل الطلب، بس هنا من الـ popup بتاع الكارت.
-              onStatusChanged: (status) => cubit.updateRequestStatus(
-                request: request,
-                status: status,
-                actionKey:
-                    RequestListItemCard.statusActionKey(request.id, status),
-              ),
+              /// أكشنز الـ popup: عرض / إرسال لوسطاء / الردود المستلمة /
+              /// الردود المرسلة / واتساب.
               onAssignBrokerTap: cubit.canAssignBroker(request)
                   ? () async {
+                      // الطلب المكتمل ممنوع يتبعت لوسطاء: تحذير ومفيش انتقال
+                      // (نفس سلوك صفحة التفاصيل)
+                      if (_isFinished(request)) {
+                        Toast.showErrorToast(
+                          msg: LangKeys.cannotAssignFinishedRequest.tr(),
+                          context: context,
+                        );
+                        return;
+                      }
                       await context.pushNamed(
                         Routes.assignToBrokerView,
                         arguments: {'requestId': request.id},
                       );
+                      onRefresh?.call();
                     }
                   : null,
-              onMakeUnitTap: cubit.canMakeUnit(request)
-                  ? () => cubit.makeUnit(
-                        request: request,
-                        actionKey:
-                            RequestListItemCard.makeUnitActionKey(request.id),
-                      )
-                  : null,
-              onActionCompleted:
-                  onRefresh == null ? null : () => onRefresh!(),
+              // نفس شروط ظهور التابات في تفاصيل الطلب
+              showReceivedReplies: !_isSellType(request),
+              showSentReplies: cubit.isBroker && !_isSellType(request),
+              phone: request.user.phone?.toString(),
             );
                 },
               ),

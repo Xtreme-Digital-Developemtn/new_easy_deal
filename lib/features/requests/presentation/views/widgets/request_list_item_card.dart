@@ -1,3 +1,5 @@
+import 'package:easy_deal/core/utils/contact_launcher.dart';
+import 'package:easy_deal/features/request_details/presentation/view_model/request_details_cubit.dart';
 import 'package:easy_deal/features/requests/presentation/views/widgets/date_and_type.dart';
 import 'package:easy_deal/features/requests/presentation/views/widgets/range_and_id.dart';
 import 'package:easy_localization/easy_localization.dart';
@@ -7,14 +9,14 @@ import 'address.dart';
 import 'name_and_status.dart';
 
 enum _RequestMenuAction {
-  newStatus,
-  startProcessing,
-  completed,
-  assignBroker,
-  makeUnit,
+  view,
+  sendToBrokers,
+  receivedReplies,
+  sentReplies,
+  whatsApp,
 }
 
-class RequestListItemCard extends StatefulWidget {
+class RequestListItemCard extends StatelessWidget {
   const RequestListItemCard({
     super.key,
     required this.title,
@@ -28,10 +30,10 @@ class RequestListItemCard extends StatefulWidget {
     this.assignedToLabel,
     this.assignedBrokerSenderId,
     this.onReturn,
-    this.onStatusChanged,
     this.onAssignBrokerTap,
-    this.onMakeUnitTap,
-    this.onActionCompleted,
+    this.showReceivedReplies = true,
+    this.showSentReplies = true,
+    this.phone,
   });
   final String title;
   final Color statusColor;
@@ -50,68 +52,45 @@ class RequestListItemCard extends StatefulWidget {
   /// refresh عشان الليستة متفضلش تعيد تحميل نفسها من الأول كل مرة.
   final VoidCallback? onReturn;
 
-  /// أكشنز تفاصيل الطلب اللي بقت متاحة من هنا برضه عن طريق الـ popup.
-  final Future<void> Function(String status)? onStatusChanged;
+  /// إرسال لوسطاء — null يعني الأكشن مش متاح للطلب ده.
   final Future<void> Function()? onAssignBrokerTap;
-  final Future<void> Function()? onMakeUnitTap;
 
-  /// بيتنده بعد ما الأكشن يخلص والقائمة تقفل، عشان الليستة والعدادات
-  /// تتحدثوا من غير ما السياق بتاع القائمة المفتوحة يتدمر في نص الطلب.
-  final VoidCallback? onActionCompleted;
+  /// ظهور اختصارات تابات الردود (نفس شروط ظهور التابات في التفاصيل).
+  final bool showReceivedReplies;
+  final bool showSentReplies;
+
+  /// رقم تليفون صاحب الطلب للواتساب.
+  final String? phone;
   // final DateTime date;
 
-  /// مفاتيح الأكشن مشتركة بين الكارت والـ cubit، عشان مفيش تكرار أو
-  /// اختلاف بين مفتاح السبنر ومفتاح منع الضغط المتكرر.
-  static String statusActionKey(int requestId, String status) =>
-      '$requestId:status:$status';
-  static String assignActionKey(int requestId) => '$requestId:assignBroker';
-  static String makeUnitActionKey(int requestId) => '$requestId:makeUnit';
-
-  @override
-  State<RequestListItemCard> createState() => _RequestListItemCardState();
-}
-
-class _RequestListItemCardState extends State<RequestListItemCard> {
-  /// مفتاح الأكشن الجاري على **هذا الكارت فقط**، عشان السبنر يظهر على
-  /// الزرار اللي اتضغط عليه هو والباقي يفضل زي ما هو.
-  final ValueNotifier<String?> _busyKey = ValueNotifier<String?>(null);
-  bool _disposed = false;
-
-  @override
-  void dispose() {
-    _disposed = true;
-    _busyKey.dispose();
-    super.dispose();
+  /// بيفتح تفاصيل الطلب، ولو فيه [tab] بيفتح على التاب ده على طول.
+  Future<void> _openDetails(BuildContext context,
+      [RequestDetailsTab? tab]) async {
+    final changed = await context.pushNamed(
+      Routes.requestDetailsView,
+      arguments: {
+        "requestId": id,
+        "assignedBrokerSenderId": assignedBrokerSenderId,
+        if (tab != null) "initialTab": tab,
+      },
+    );
+    if (!context.mounted) return;
+    // شاشة التفاصيل بترجّع `true` بس لو ات عمل أكشن غيّر الطلب
+    if (changed == true) onReturn?.call();
   }
 
-  String _statusKey(String status) =>
-      RequestListItemCard.statusActionKey(widget.id, status);
-  String get _assignKey => RequestListItemCard.assignActionKey(widget.id);
-  String get _makeUnitKey => RequestListItemCard.makeUnitActionKey(widget.id);
-
-  Future<void> _runAction(
-    BuildContext menuContext,
-    String key,
-    Future<void> Function() action, {
-    bool keepMenuOpen = true,
-  }) async {
-    if (_busyKey.value != null) return;
-    // التعيين بيفتح شاشة جديدة، فبنقفل القائمة قبل الانتقال.
-    if (!keepMenuOpen && menuContext.mounted) {
-      Navigator.of(menuContext).pop();
-    }
-    _busyKey.value = key;
-    try {
-      await action();
-    } finally {
-      if (!_disposed) _busyKey.value = null;
-      // بنقفل القائمة بعد ما الأكشن يخلص، مش قبل كده، عشان المستخدم يشوف
-      // التحميل على الزرار اللي اختاره.
-      if (keepMenuOpen && menuContext.mounted) {
-        Navigator.of(menuContext).pop();
-      }
-      // بعد ما القائمة قفلت، دلوقتي آمن نعيد تحميل الليستة.
-      widget.onActionCompleted?.call();
+  void _onMenuSelected(BuildContext context, _RequestMenuAction action) {
+    switch (action) {
+      case _RequestMenuAction.view:
+        _openDetails(context);
+      case _RequestMenuAction.sendToBrokers:
+        onAssignBrokerTap?.call();
+      case _RequestMenuAction.receivedReplies:
+        _openDetails(context, RequestDetailsTab.replies);
+      case _RequestMenuAction.sentReplies:
+        _openDetails(context, RequestDetailsTab.pendingReplies);
+      case _RequestMenuAction.whatsApp:
+        ContactLauncher.whatsApp(context, phone);
     }
   }
 
@@ -120,15 +99,7 @@ class _RequestListItemCardState extends State<RequestListItemCard> {
     return Stack(
       children: [
         InkWell(
-          onTap: () async {
-            final changed = await context.pushNamed(Routes.requestDetailsView,arguments: {
-              "requestId" : widget.id,
-              "assignedBrokerSenderId": widget.assignedBrokerSenderId,
-            });
-            if (!context.mounted) return;
-            // شاشة التفاصيل بترجّع `true` بس لو ات عمل أكشن غيّر الطلب
-            if (changed == true) widget.onReturn?.call();
-          },
+          onTap: () => _openDetails(context),
           child: Container(
             width: double.infinity,
             padding: EdgeInsets.all(16.r),
@@ -154,24 +125,23 @@ class _RequestListItemCardState extends State<RequestListItemCard> {
                   // مساحة للـ popup على الشمال عشان م يغطيش العنوان
                   padding: EdgeInsets.only(left: 40.r),
                   child: NameAndStatus(
-                    title: widget.title,
-                    statusColor: widget.statusColor,
-                    status: widget.status,
+                    title: title,
+                    statusColor: statusColor,
+                    status: status,
                   ),
                 ),
                 Gap(12.h),
                 DateAndType(
                   // date: date,
-                  type: widget.type,),
+                  type: type,),
                 Gap(12.h),
-                Address(address: widget.address,),
+                Address(address: address,),
                 Gap(12.h),
-                RangeAndID(range: widget.range, id: widget.id),
-                if (widget.assignedToLabel != null &&
-                    widget.assignedToLabel!.isNotEmpty) ...[
+                RangeAndID(range: range, id: id),
+                if (assignedToLabel != null && assignedToLabel!.isNotEmpty) ...[
                   Gap(8.h),
                   Text(
-                    '${LangKeys.assignedToBroker.tr()}: ${widget.assignedToLabel}',
+                    '${LangKeys.assignedToBroker.tr()}: $assignedToLabel',
                     style: AppStyles.gray12Medium,
                   ),
                 ],
@@ -182,142 +152,83 @@ class _RequestListItemCardState extends State<RequestListItemCard> {
         Positioned(
           top: 12.r,
           left: 12.r,
-          child: _buildActionsMenu(),
+          child: _buildActionsMenu(context),
         ),
       ],
     );
   }
 
-  Widget _buildActionsMenu() {
+  Widget _buildActionsMenu(BuildContext context) {
+    final hasPhone = ContactLauncher.hasPhone(phone);
     return PopupMenuButton<_RequestMenuAction>(
       tooltip: LangKeys.actions.tr(),
       color: AppColors.white,
       surfaceTintColor: AppColors.white,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12.r)),
       icon: Icon(Icons.more_vert, color: AppColors.primaryDark, size: 20.sp),
+      onSelected: (action) => _onMenuSelected(context, action),
       itemBuilder: (menuContext) => [
-        if (widget.onStatusChanged != null) ...[
+        // 1. عرض: يفتح صفحة التفاصيل
+        _menuItem(
+          value: _RequestMenuAction.view,
+          icon: _icon(Icons.visibility_outlined),
+          label: LangKeys.viewDetails.tr(),
+        ),
+        // 2. إرسال لوسطاء
+        if (onAssignBrokerTap != null)
           _menuItem(
-            menuContext: menuContext,
-            value: _RequestMenuAction.newStatus,
-            actionKey: _statusKey('new'),
-            icon: Icons.fiber_new,
-            label: LangKeys.newStatus.tr(),
-            action: () => widget.onStatusChanged!('new'),
+            value: _RequestMenuAction.sendToBrokers,
+            icon: _icon(Icons.send_outlined),
+            label: LangKeys.sendToBrokers.tr(),
           ),
+        // 3. الردود المستلمة: التفاصيل على تاب الردود المستلمة
+        if (showReceivedReplies)
           _menuItem(
-            menuContext: menuContext,
-            value: _RequestMenuAction.startProcessing,
-            actionKey: _statusKey('in_processing'),
-            icon: Icons.play_arrow,
-            label: LangKeys.startProcessing.tr(),
-            action: () => widget.onStatusChanged!('in_processing'),
+            value: _RequestMenuAction.receivedReplies,
+            icon: _icon(Icons.move_to_inbox_outlined),
+            label: LangKeys.tabReceivedReplies.tr(),
           ),
+        // 4. الردود المرسلة: التفاصيل على تاب الردود المرسلة
+        if (showSentReplies)
           _menuItem(
-            menuContext: menuContext,
-            value: _RequestMenuAction.completed,
-            actionKey: _statusKey('finished'),
-            icon: Icons.check,
-            label: LangKeys.completed.tr(),
-            action: () => widget.onStatusChanged!('finished'),
+            value: _RequestMenuAction.sentReplies,
+            icon: _icon(Icons.outbox_outlined),
+            label: LangKeys.tabSentReplies.tr(),
           ),
-        ],
-        if (widget.onAssignBrokerTap != null)
+        // 5. واتساب على رقم تليفون صاحب الطلب
+        if (hasPhone)
           _menuItem(
-            menuContext: menuContext,
-            value: _RequestMenuAction.assignBroker,
-            actionKey: _assignKey,
-            icon: Icons.group_add_outlined,
-            label: LangKeys.assignToBroker.tr(),
-            action: () => widget.onAssignBrokerTap!(),
-            keepMenuOpen: false,
-          ),
-        if (widget.onMakeUnitTap != null)
-          _menuItem(
-            menuContext: menuContext,
-            value: _RequestMenuAction.makeUnit,
-            actionKey: _makeUnitKey,
-            icon: Icons.add_home_work_outlined,
-            label: LangKeys.saveToDirectUnits.tr(),
-            action: () => widget.onMakeUnitTap!(),
+            value: _RequestMenuAction.whatsApp,
+            icon: SvgPicture.asset(
+              SvgImages.whatsapp,
+              width: 18.sp,
+              height: 18.sp,
+            ),
+            label: LangKeys.whatsapp.tr(),
           ),
       ],
     );
   }
 
+  Widget _icon(IconData data) =>
+      Icon(data, size: 18.sp, color: AppColors.primaryDark);
+
   PopupMenuEntry<_RequestMenuAction> _menuItem({
-    required BuildContext menuContext,
     required _RequestMenuAction value,
-    required String actionKey,
-    required IconData icon,
+    required Widget icon,
     required String label,
-    required Future<void> Function() action,
-    bool keepMenuOpen = true,
   }) {
-    return _LoadingPopupMenuItem<_RequestMenuAction>(
+    return PopupMenuItem<_RequestMenuAction>(
       value: value,
-      onItemTap: () => _runAction(
-        menuContext,
-        actionKey,
-        action,
-        keepMenuOpen: keepMenuOpen,
-      ),
-      child: ValueListenableBuilder<String?>(
-        valueListenable: _busyKey,
-        builder: (context, busyKey, _) {
-          final isBusy = busyKey == actionKey;
-          return Row(
-            children: [
-              if (isBusy)
-                SizedBox(
-                  width: 16.r,
-                  height: 16.r,
-                  child: CircularProgressIndicator(
-                    strokeWidth: 2,
-                    valueColor:
-                        AlwaysStoppedAnimation<Color>(AppColors.primaryDark),
-                  ),
-                )
-              else
-                Icon(icon, size: 18.sp, color: AppColors.primaryDark),
-              Gap(8.w),
-              Expanded(
-                child: Text(
-                  label,
-                  style: AppStyles.primary14Medium,
-                ),
-              ),
-            ],
-          );
-        },
+      child: Row(
+        children: [
+          icon,
+          Gap(8.w),
+          Expanded(
+            child: Text(label, style: AppStyles.primary14Medium),
+          ),
+        ],
       ),
     );
-  }
-}
-
-/// PopupMenuItem عادي بيقفل القائمة أول ما يتداس، فالسبنر مبيظهرش.
-/// النسخة دي بتستبدل handleTap عشان القائمة تفضل مفتوحة لحد ما الأكشن
-/// يخلص، فيظهر التحميل على الزرار المضغوط بس.
-class _LoadingPopupMenuItem<T> extends PopupMenuItem<T> {
-  const _LoadingPopupMenuItem({
-    super.key,
-    super.value,
-    required this.onItemTap,
-    required super.child,
-  });
-
-  final VoidCallback onItemTap;
-
-  @override
-  PopupMenuItemState<T, PopupMenuItem<T>> createState() =>
-      _LoadingPopupMenuItemState<T>();
-}
-
-class _LoadingPopupMenuItemState<T>
-    extends PopupMenuItemState<T, PopupMenuItem<T>> {
-  @override
-  void handleTap() {
-    // متستدعيش Navigator.pop هنا، دي حاجة _runAction بيعملها بعد التحميل.
-    (widget as _LoadingPopupMenuItem<T>).onItemTap();
   }
 }

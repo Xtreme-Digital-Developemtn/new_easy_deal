@@ -1241,7 +1241,7 @@
     "historyEventUpdateStatus": "Update Status",
     "historyEventReply": "Reply",
     "sendToBrokers": "Send to Brokers",
-    "cannotAssignFinishedRequest": "Cannot reply to a finished request or broker has exceeded maximum allowed operations.",
+    "cannotAssignFinishedRequest": "Cannot reply to a completed request or broker has exceeded maximum allowed operations.",
     "replyFilterFromDevelopers": "Units from Developers",
     "replyFilterFromOwn": "Units from My Data & Properties",
     "compoundFilterAll": "All",

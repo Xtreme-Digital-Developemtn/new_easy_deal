@@ -338,16 +338,20 @@ class AppRouter {
         // senderId بتاع صف الإسناد (من الطلبات المستلمة/المسندة) عشان
         // صلاحية عرض البيانات الحساسة
         final senderId = arguments['assignedBrokerSenderId'];
+        // تاب يتفتح عليه مباشرة (من أكشنز كارت الطلب: الردود المستلمة/المرسلة)
+        final initialTab = arguments['initialTab'] as RequestDetailsTab?;
 
         return transition(
           screen: RequestDetailsView(
             requestId: requestId,
+            scrollToTabs: initialTab != null,
           ),
           cubit: RequestDetailsCubit(
             getIt.get<RequestDetailsRepoImpl>(),
           )
             ..assignedBrokerSenderId =
                 senderId == null ? null : int.tryParse(senderId.toString())
+            ..selectedTab = initialTab ?? RequestDetailsTab.overview
             ..requestDetails(requestId: requestId),
         );
       case Routes.brokerHomeView:

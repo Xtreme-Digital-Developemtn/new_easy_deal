@@ -13,8 +13,16 @@ import 'package:easy_deal/features/request_details/presentation/views/widgets/ra
 import 'package:easy_deal/main_imports.dart';
 
 class RequestDetailsView extends StatefulWidget {
-  const RequestDetailsView({super.key,required this.requestId});
+  const RequestDetailsView({
+    super.key,
+    required this.requestId,
+    this.scrollToTabs = false,
+  });
   final int requestId;
+
+  /// لو اتفتحت على تاب معيّن (الردود المستلمة/المرسلة) بننزل للتابات
+  /// أول ما البيانات تحمل.
+  final bool scrollToTabs;
 
   @override
   State<RequestDetailsView> createState() => _RequestDetailsViewState();
@@ -25,6 +33,23 @@ class _RequestDetailsViewState extends State<RequestDetailsView> {
   /// بنرجّعها للشاشة اللي ورا عشان تعمل refresh، والرجوع العادي بيرجّع `false`
   /// فالليستة مبتعيدش تحميل نفسها من غير داعي.
   bool _hasChanges = false;
+
+  final GlobalKey _tabsKey = GlobalKey();
+  bool _didScrollToTabs = false;
+
+  void _maybeScrollToTabs() {
+    if (!widget.scrollToTabs || _didScrollToTabs) return;
+    _didScrollToTabs = true;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final tabsContext = _tabsKey.currentContext;
+      if (tabsContext == null) return;
+      Scrollable.ensureVisible(
+        tabsContext,
+        duration: const Duration(milliseconds: 400),
+        curve: Curves.easeInOut,
+      );
+    });
+  }
 
   @override
   void initState() {
@@ -64,7 +89,9 @@ class _RequestDetailsViewState extends State<RequestDetailsView> {
       ),
       body: BlocConsumer<RequestDetailsCubit, RequestDetailsStates>(
         listener: (context, state) {
-          if (state is UpdateRequestStatusSuccessState) {
+          if (state is GetRequestDetailsSuccessState) {
+            _maybeScrollToTabs();
+          } else if (state is UpdateRequestStatusSuccessState) {
             _hasChanges = true;
             Toast.showSuccessToast(
               msg: state.model.message ?? LangKeys.statusUpdatedSuccessfully.tr(),
@@ -194,7 +221,10 @@ class _RequestDetailsViewState extends State<RequestDetailsView> {
                       Gap(16.h),
                       const RequestInfoGrid(),
                       Gap(16.h),
-                      const RequestDetailsTabs(),
+                      KeyedSubtree(
+                        key: _tabsKey,
+                        child: const RequestDetailsTabs(),
+                      ),
                       Gap(16.h),
                       const RequestDetailsTabContent(),
                     ],
