@@ -1000,6 +1000,7 @@ abstract class LangKeys {
   static const String requiredPaymentPlan = 'requiredPaymentPlan';
   static const String otherNotes = 'otherNotes';
   static const String otherSubAreaName = 'otherSubAreaName';
+  static const String telephoneNumber = 'telephoneNumber';
   static const String noRepliesForFilter = 'noRepliesForFilter';
   static const String requestCompletedTitle = 'requestCompletedTitle';
   static const String requestCompletedMessage = 'requestCompletedMessage';

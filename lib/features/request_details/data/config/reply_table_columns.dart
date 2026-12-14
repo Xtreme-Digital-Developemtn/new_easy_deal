@@ -15,6 +15,10 @@ class ReplyTableColumns {
     for (final g in RecommendedFields.groups)
       for (final f in g.fields) f.key: f,
     for (final f in RecommendedFields.contacts) f.key: f,
+    // عناوين جدول التوصيات زي الويب: "اسم العميل" و"رقم التليفون"
+    'ownerName': const RecommendedField('ownerName', LangKeys.clientName),
+    'ownerPhone': const RecommendedField(
+        'ownerPhone', LangKeys.telephoneNumber, RecommendedFieldKind.phone),
     'phaseNo': const RecommendedField('phaseNo', LangKeys.phaseName),
     'diagram': const RecommendedField(
         'diagram', LangKeys.unitDiagram, RecommendedFieldKind.image),
