@@ -1157,7 +1157,7 @@
     "pricePerMeterCash": "سعر المتر نقدا",
     "pricePerMeterInstallment": "سعر المتر بالتقسيط",
     "paymentWay": "طريقة السداد",
-    "managementTeam": "فريق الإدارة",
+    "managementTeam": "إدارة التشغيل",
     "insuranceValue": "قيمة التأمين",
     "otherExpensesValue": "قيمة المصاريف الأخرى",
     "constructionDuration": "مدة البناء",
