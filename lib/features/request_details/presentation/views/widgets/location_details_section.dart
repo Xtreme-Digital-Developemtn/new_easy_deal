@@ -48,6 +48,12 @@ class LocationDetailsSection extends StatelessWidget {
           title: LangKeys.subArea.tr(),
           value: _subAreaName(context, data),
         ),
+        // لو المنطقة الفرعية "أخرى": اسمها المخصص تحتها
+        optionalInfoRow(
+          title: LangKeys.otherSubAreaName.tr(),
+          value: DisplayValue.text(SubAreaDisplay.otherNamesFromLocations(
+              context, data?.locations)),
+        ),
         // العنوان التفصيلي اتشال من العرض
       ];
 

@@ -1258,6 +1258,7 @@
     "noPendingRepliesMessage": "No pending replies have been received for this request yet.",
     "requiredPaymentPlan": "Required Payment Plan",
     "otherNotes": "Other Notes",
+    "otherSubAreaName": "Other Sub Area Name",
     "noRepliesForFilter": "No replies from this source.",
     "requestCompletedTitle": "Request Completed",
     "requestCompletedMessage": "Your request has been successfully processed and all required procedures have been completed",

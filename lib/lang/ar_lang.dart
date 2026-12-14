@@ -1258,6 +1258,7 @@
     "noPendingRepliesMessage": "لم يتم إرسال أي ردود على هذا الطلب بعد.",
     "requiredPaymentPlan": "نظام السداد المطلوب",
     "otherNotes": "ملاحظات أخرى",
+    "otherSubAreaName": "اسم المنطقة الفرعية الأخرى",
     "noRepliesForFilter": "لا توجد ردود من هذا المصدر.",
     "requestCompletedTitle": "تم إكمال الطلب",
     "requestCompletedMessage": "تم معالجة طلبك بنجاح وإكمال جميع الإجراءات المطلوبة",
