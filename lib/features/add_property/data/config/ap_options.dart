@@ -467,7 +467,7 @@ class ApOptions {
   static const _residentialAccessories = <ApOptionItem>[
     ApOptionItem(value: 'garage', ar: 'جراج', en: 'Garage'),
     ApOptionItem(value: 'storage', ar: 'مخزن', en: 'Storage'),
-    ApOptionItem(value: 'elevator', ar: 'مصعد', en: 'Elevator'),
+    ApOptionItem(value: 'elevator', ar: 'اسانسير', en: 'Elevator'),
     ApOptionItem(value: 'land_share', ar: 'حصة أرض', en: 'Land Share'),
     ApOptionItem(value: 'security_maintenance', ar: 'أمن وصيانة', en: 'Security Maintenance'),
   ];
@@ -475,40 +475,40 @@ class ApOptions {
   static const _residentialRentAccessories = <ApOptionItem>[
     ApOptionItem(value: 'garage', ar: 'جراج', en: 'Garage'),
     ApOptionItem(value: 'storage', ar: 'مخزن', en: 'Storage'),
-    ApOptionItem(value: 'elevator', ar: 'مصعد', en: 'Elevator'),
+    ApOptionItem(value: 'elevator', ar: 'اسانسير', en: 'Elevator'),
     ApOptionItem(value: 'security_maintenance', ar: 'أمن وصيانة', en: 'Security Maintenance'),
   ];
 
   static const _villaAccessories = <ApOptionItem>[
     ApOptionItem(value: 'garage', ar: 'جراج', en: 'Garage'),
-    ApOptionItem(value: 'elevator', ar: 'مصعد', en: 'Elevator'),
+    ApOptionItem(value: 'elevator', ar: 'اسانسير', en: 'Elevator'),
     ApOptionItem(value: 'security_maintenance', ar: 'أمن وصيانة', en: 'Security Maintenance'),
   ];
 
   static const _factoriesAccessories = <ApOptionItem>[
     ApOptionItem(value: 'garage', ar: 'جراج', en: 'Garage'),
-    ApOptionItem(value: 'elevator', ar: 'مصعد', en: 'Elevator'),
+    ApOptionItem(value: 'elevator', ar: 'اسانسير', en: 'Elevator'),
     ApOptionItem(value: 'security_maintenance', ar: 'أمن وصيانة', en: 'Security Maintenance'),
   ];
 
   static const _medicalAccessories = <ApOptionItem>[
     ApOptionItem(value: 'garage', ar: 'جراج', en: 'Garage'),
     ApOptionItem(value: 'storage', ar: 'مخزن', en: 'Storage'),
-    ApOptionItem(value: 'elevator', ar: 'مصعد', en: 'Elevator'),
+    ApOptionItem(value: 'elevator', ar: 'اسانسير', en: 'Elevator'),
     ApOptionItem(value: 'security_maintenance', ar: 'أمن وصيانة', en: 'Security Maintenance'),
   ];
 
   static const _commercialAccessories = <ApOptionItem>[
     ApOptionItem(value: 'garage', ar: 'جراج', en: 'Garage'),
     ApOptionItem(value: 'storage', ar: 'مخزن', en: 'Storage'),
-    ApOptionItem(value: 'elevator', ar: 'مصعد', en: 'Elevator'),
+    ApOptionItem(value: 'elevator', ar: 'اسانسير', en: 'Elevator'),
     ApOptionItem(value: 'security_maintenance', ar: 'أمن وصيانة', en: 'Security Maintenance'),
   ];
 
   static const _commercialAdministrativeAccessories = <ApOptionItem>[
     ApOptionItem(value: 'garage', ar: 'جراج', en: 'Garage'),
     ApOptionItem(value: 'storage', ar: 'مخزن', en: 'Storage'),
-    ApOptionItem(value: 'elevator', ar: 'مصعد', en: 'Elevator'),
+    ApOptionItem(value: 'elevator', ar: 'اسانسير', en: 'Elevator'),
     ApOptionItem(value: 'security_maintenance', ar: 'أمن وصيانة', en: 'Security Maintenance'),
   ];
 
@@ -517,7 +517,7 @@ class ApOptions {
     ApOptionItem(value: 'clubhouse', ar: 'كلوب هاوس', en: 'Clubhouse'),
     ApOptionItem(value: 'club', ar: 'نادي', en: 'Club'),
     ApOptionItem(value: 'storage', ar: 'مخزن', en: 'Storage'),
-    ApOptionItem(value: 'elevator', ar: 'مصعد', en: 'Elevator'),
+    ApOptionItem(value: 'elevator', ar: 'اسانسير', en: 'Elevator'),
     ApOptionItem(value: 'swimming_pool', ar: 'حمام سباحة', en: 'Swimming Pool'),
   ];
 
