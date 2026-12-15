@@ -1,19 +1,32 @@
-import 'package:easy_deal/core/helpers/app_date.dart';
-import 'package:easy_deal/features/add_property/data/config/ap_options.dart';
-import 'package:easy_deal/core/helpers/number_localization.dart';
-import 'package:easy_deal/features/request_details/data/config/display_value.dart';
 import 'package:easy_localization/easy_localization.dart';
 
+import '../../../../core/helpers/app_date.dart';
+import '../../../../core/helpers/number_localization.dart';
 import '../../../../main_imports.dart';
+import '../../../add_property/data/config/ap_options.dart';
+import 'display_value.dart';
+import 'localized_name.dart';
 
 /// نوع القيمة، بيحدد شكل العرض (وحدة المساحة، الجنيه، تاريخ، ليستة...)
 /// `image`: رابط صورة (المخطط / الموقع في الماستر بلان) بيتعرض كزرار "عرض"
-enum RecommendedFieldKind { text, enumLabel, area, price, date, list, phone, image }
+enum RecommendedFieldKind {
+  text,
+  enumLabel,
+  area,
+  price,
+  date,
+  list,
+  phone,
+  image,
+}
 
 /// حقل واحد من حقول الوحدة الموصى بها: مفتاح الـAPI + مفتاح الترجمة + نوعه
 class RecommendedField {
-  const RecommendedField(this.key, this.labelKey,
-      [this.kind = RecommendedFieldKind.text]);
+  const RecommendedField(
+    this.key,
+    this.labelKey, [
+    this.kind = RecommendedFieldKind.text,
+  ]);
 
   final String key;
 
@@ -48,19 +61,34 @@ class RecommendedFields {
   /// أهم 10 حقول بتفرق فعلًا للوسيط وهو بيطابق وحدة على طلب
   static const List<RecommendedField> highlights = [
     RecommendedField(
-        'unitOperation', LangKeys.operationType, RecommendedFieldKind.enumLabel),
+      'unitOperation',
+      LangKeys.operationType,
+      RecommendedFieldKind.enumLabel,
+    ),
     RecommendedField('type', LangKeys.unitType, RecommendedFieldKind.enumLabel),
     RecommendedField('unitArea', LangKeys.size, RecommendedFieldKind.area),
     RecommendedField('numberOfRooms', LangKeys.numberOfRooms),
     RecommendedField('numberOfBathrooms', LangKeys.bathrooms),
     RecommendedField(
-        'finishingType', LangKeys.finishing, RecommendedFieldKind.enumLabel),
+      'finishingType',
+      LangKeys.finishing,
+      RecommendedFieldKind.enumLabel,
+    ),
     RecommendedField(
-        'deliveryStatus', LangKeys.deliveryStatus, RecommendedFieldKind.enumLabel),
+      'deliveryStatus',
+      LangKeys.deliveryStatus,
+      RecommendedFieldKind.enumLabel,
+    ),
     RecommendedField(
-        'totalPriceInCash', LangKeys.totalPriceCash, RecommendedFieldKind.price),
+      'totalPriceInCash',
+      LangKeys.totalPriceCash,
+      RecommendedFieldKind.price,
+    ),
     RecommendedField(
-        'pricePerMeterInCash', LangKeys.pricePerMeterCash, RecommendedFieldKind.price),
+      'pricePerMeterInCash',
+      LangKeys.pricePerMeterCash,
+      RecommendedFieldKind.price,
+    ),
     RecommendedField('city', LangKeys.city),
   ];
 
@@ -69,10 +97,16 @@ class RecommendedFields {
       RecommendedField('area', LangKeys.area),
       RecommendedField('subArea', LangKeys.subArea),
       RecommendedField(
-          'otherSubAreas', LangKeys.otherSubAreas, RecommendedFieldKind.list),
+        'otherSubAreas',
+        LangKeys.otherSubAreas,
+        RecommendedFieldKind.list,
+      ),
       RecommendedField('detailedAddress', LangKeys.detailedAddress),
       RecommendedField(
-          'compoundType', LangKeys.compoundKind, RecommendedFieldKind.enumLabel),
+        'compoundType',
+        LangKeys.compoundKind,
+        RecommendedFieldKind.enumLabel,
+      ),
       RecommendedField('compoundName', LangKeys.compoundName),
       RecommendedField('villageName', LangKeys.villageName),
       RecommendedField('mallName', LangKeys.mallName),
@@ -82,92 +116,229 @@ class RecommendedFields {
     ]),
     RecommendedFieldGroup(LangKeys.unitData, [
       RecommendedField(
-          'subUnitType', LangKeys.subType, RecommendedFieldKind.enumLabel),
+        'subUnitType',
+        LangKeys.subType,
+        RecommendedFieldKind.enumLabel,
+      ),
       RecommendedField('buildingNumber', LangKeys.buildingNumber),
       RecommendedField('unitNumber', LangKeys.unitNumber),
       RecommendedField('floor', LangKeys.floor, RecommendedFieldKind.enumLabel),
       RecommendedField('floorNumber', LangKeys.floorNumber),
       RecommendedField('numberOfFloors', LangKeys.floors),
       RecommendedField(
-          'unitAreaMin', LangKeys.minimumArea, RecommendedFieldKind.area),
+        'unitAreaMin',
+        LangKeys.minimumArea,
+        RecommendedFieldKind.area,
+      ),
       RecommendedField(
-          'unitAreaMax', LangKeys.maximumArea, RecommendedFieldKind.area),
-      RecommendedField('groundArea', LangKeys.landingArea, RecommendedFieldKind.area),
-      RecommendedField('buildingArea', LangKeys.buildingArea, RecommendedFieldKind.area),
-      RecommendedField('gardenArea', LangKeys.gardenArea, RecommendedFieldKind.area),
-      RecommendedField('terraceArea', LangKeys.terraceArea, RecommendedFieldKind.area),
-      RecommendedField('view', LangKeys.theView, RecommendedFieldKind.enumLabel),
+        'unitAreaMax',
+        LangKeys.maximumArea,
+        RecommendedFieldKind.area,
+      ),
       RecommendedField(
-          'unitFacing', LangKeys.unitFacing, RecommendedFieldKind.enumLabel),
+        'groundArea',
+        LangKeys.landingArea,
+        RecommendedFieldKind.area,
+      ),
       RecommendedField(
-          'unitDesign', LangKeys.unitDesign, RecommendedFieldKind.enumLabel),
+        'buildingArea',
+        LangKeys.buildingArea,
+        RecommendedFieldKind.area,
+      ),
       RecommendedField(
-          'unitDescription', LangKeys.unitDescription, RecommendedFieldKind.enumLabel),
-      RecommendedField('unitLayoutStatus', LangKeys.unitDivisionStatus,
-          RecommendedFieldKind.enumLabel),
-      RecommendedField('buildingLayoutStatus', LangKeys.buildingDivisionStatus,
-          RecommendedFieldKind.enumLabel),
-      RecommendedField('groundLayoutStatus', LangKeys.landDivisionStatus,
-          RecommendedFieldKind.enumLabel),
+        'gardenArea',
+        LangKeys.gardenArea,
+        RecommendedFieldKind.area,
+      ),
+      RecommendedField(
+        'terraceArea',
+        LangKeys.terraceArea,
+        RecommendedFieldKind.area,
+      ),
+      RecommendedField(
+        'view',
+        LangKeys.theView,
+        RecommendedFieldKind.enumLabel,
+      ),
+      RecommendedField(
+        'unitFacing',
+        LangKeys.unitFacing,
+        RecommendedFieldKind.enumLabel,
+      ),
+      RecommendedField(
+        'unitDesign',
+        LangKeys.unitDesign,
+        RecommendedFieldKind.enumLabel,
+      ),
+      RecommendedField(
+        'unitDescription',
+        LangKeys.unitDescription,
+        RecommendedFieldKind.enumLabel,
+      ),
+      RecommendedField(
+        'unitLayoutStatus',
+        LangKeys.unitDivisionStatus,
+        RecommendedFieldKind.enumLabel,
+      ),
+      RecommendedField(
+        'buildingLayoutStatus',
+        LangKeys.buildingDivisionStatus,
+        RecommendedFieldKind.enumLabel,
+      ),
+      RecommendedField(
+        'groundLayoutStatus',
+        LangKeys.landDivisionStatus,
+        RecommendedFieldKind.enumLabel,
+      ),
     ]),
     RecommendedFieldGroup(LangKeys.conditionAndFinishing, [
-      RecommendedField('status', LangKeys.status, RecommendedFieldKind.enumLabel),
       RecommendedField(
-          'deliveryDate', LangKeys.deliveryDate, RecommendedFieldKind.date),
+        'status',
+        LangKeys.status,
+        RecommendedFieldKind.enumLabel,
+      ),
       RecommendedField(
-          'furnishingStatus', LangKeys.furnishingStatus, RecommendedFieldKind.enumLabel),
+        'deliveryDate',
+        LangKeys.deliveryDate,
+        RecommendedFieldKind.date,
+      ),
       RecommendedField(
-          'fitOutCondition', LangKeys.fitOutCondition, RecommendedFieldKind.enumLabel),
+        'furnishingStatus',
+        LangKeys.furnishingStatus,
+        RecommendedFieldKind.enumLabel,
+      ),
       RecommendedField(
-          'legalStatus', LangKeys.legalStatus, RecommendedFieldKind.enumLabel),
+        'fitOutCondition',
+        LangKeys.fitOutCondition,
+        RecommendedFieldKind.enumLabel,
+      ),
       RecommendedField(
-          'financialStatus', LangKeys.financialStatus, RecommendedFieldKind.enumLabel),
+        'legalStatus',
+        LangKeys.legalStatus,
+        RecommendedFieldKind.enumLabel,
+      ),
       RecommendedField(
-          'buildingLicense', LangKeys.buildingLicense, RecommendedFieldKind.enumLabel),
+        'financialStatus',
+        LangKeys.financialStatus,
+        RecommendedFieldKind.enumLabel,
+      ),
       RecommendedField(
-          'buildingDeadline', LangKeys.constructionDuration, RecommendedFieldKind.enumLabel),
-      RecommendedField('activity', LangKeys.activity, RecommendedFieldKind.enumLabel),
+        'buildingLicense',
+        LangKeys.buildingLicense,
+        RecommendedFieldKind.enumLabel,
+      ),
       RecommendedField(
-          'shopActivity', LangKeys.shopActivity, RecommendedFieldKind.enumLabel),
+        'buildingDeadline',
+        LangKeys.constructionDuration,
+        RecommendedFieldKind.enumLabel,
+      ),
       RecommendedField(
-          'parkingStatus', LangKeys.garage, RecommendedFieldKind.enumLabel),
-      RecommendedField('clubStatus', LangKeys.club, RecommendedFieldKind.enumLabel),
+        'activity',
+        LangKeys.activity,
+        RecommendedFieldKind.enumLabel,
+      ),
+      RecommendedField(
+        'shopActivity',
+        LangKeys.shopActivity,
+        RecommendedFieldKind.enumLabel,
+      ),
+      RecommendedField(
+        'parkingStatus',
+        LangKeys.garage,
+        RecommendedFieldKind.enumLabel,
+      ),
+      RecommendedField(
+        'clubStatus',
+        LangKeys.club,
+        RecommendedFieldKind.enumLabel,
+      ),
     ]),
     RecommendedFieldGroup(LangKeys.pricesAndPayment, [
-      RecommendedField('totalPriceInInstallment', LangKeys.totalPriceInstallment,
-          RecommendedFieldKind.price),
-      RecommendedField('pricePerMeterInInstallment', LangKeys.pricePerMeterInstallment,
-          RecommendedFieldKind.price),
-      RecommendedField('unitPrice', LangKeys.unitPrice, RecommendedFieldKind.price),
       RecommendedField(
-          'unitPriceSuggestions', LangKeys.brokerPriceSuggestion, RecommendedFieldKind.price),
-      RecommendedField('askingPrice', LangKeys.askingPrice, RecommendedFieldKind.price),
+        'totalPriceInInstallment',
+        LangKeys.totalPriceInstallment,
+        RecommendedFieldKind.price,
+      ),
       RecommendedField(
-          'requestedOver', LangKeys.requiredIncrease, RecommendedFieldKind.price),
-      RecommendedField('dailyRent', LangKeys.dailyRent, RecommendedFieldKind.price),
+        'pricePerMeterInInstallment',
+        LangKeys.pricePerMeterInstallment,
+        RecommendedFieldKind.price,
+      ),
       RecommendedField(
-          'monthlyRent', LangKeys.monthlyRent, RecommendedFieldKind.price),
+        'unitPrice',
+        LangKeys.unitPrice,
+        RecommendedFieldKind.price,
+      ),
       RecommendedField(
-          'paymentSystem', LangKeys.paymentSystem, RecommendedFieldKind.enumLabel),
+        'unitPriceSuggestions',
+        LangKeys.brokerPriceSuggestion,
+        RecommendedFieldKind.price,
+      ),
       RecommendedField(
-          'paymentMethod', LangKeys.paymentWay, RecommendedFieldKind.enumLabel),
+        'askingPrice',
+        LangKeys.askingPrice,
+        RecommendedFieldKind.price,
+      ),
       RecommendedField(
-          'rentRecurrence', LangKeys.rentFrequency, RecommendedFieldKind.enumLabel),
+        'requestedOver',
+        LangKeys.requiredIncrease,
+        RecommendedFieldKind.price,
+      ),
       RecommendedField(
-          'requiredInsurance', LangKeys.requiredInsurance, RecommendedFieldKind.enumLabel),
+        'dailyRent',
+        LangKeys.dailyRent,
+        RecommendedFieldKind.price,
+      ),
       RecommendedField(
-          'insuranceValue', LangKeys.insuranceValue, RecommendedFieldKind.price),
+        'monthlyRent',
+        LangKeys.monthlyRent,
+        RecommendedFieldKind.price,
+      ),
       RecommendedField(
-          'otherExpenses', LangKeys.otherExpenses, RecommendedFieldKind.list),
-      RecommendedField('otherExpensesValue', LangKeys.otherExpensesValue,
-          RecommendedFieldKind.price),
+        'paymentSystem',
+        LangKeys.paymentSystem,
+        RecommendedFieldKind.enumLabel,
+      ),
+      RecommendedField(
+        'paymentMethod',
+        LangKeys.paymentWay,
+        RecommendedFieldKind.enumLabel,
+      ),
+      RecommendedField(
+        'rentRecurrence',
+        LangKeys.rentFrequency,
+        RecommendedFieldKind.enumLabel,
+      ),
+      RecommendedField(
+        'requiredInsurance',
+        LangKeys.requiredInsurance,
+        RecommendedFieldKind.enumLabel,
+      ),
+      RecommendedField(
+        'insuranceValue',
+        LangKeys.insuranceValue,
+        RecommendedFieldKind.price,
+      ),
+      RecommendedField(
+        'otherExpenses',
+        LangKeys.otherExpenses,
+        RecommendedFieldKind.list,
+      ),
+      RecommendedField(
+        'otherExpensesValue',
+        LangKeys.otherExpensesValue,
+        RecommendedFieldKind.price,
+      ),
     ]),
     RecommendedFieldGroup(LangKeys.managementAndNotes, [
       RecommendedField('managementTeam', LangKeys.managementTeam),
       RecommendedField('projectManagement', LangKeys.projectAdministration),
       RecommendedField('projectConstructor', LangKeys.contractor),
       RecommendedField(
-          'otherAccessories', LangKeys.otherAccessories, RecommendedFieldKind.list),
+        'otherAccessories',
+        LangKeys.otherAccessories,
+        RecommendedFieldKind.list,
+      ),
       RecommendedField('caption', LangKeys.description),
       RecommendedField('notes', LangKeys.notes),
     ]),
@@ -176,7 +347,11 @@ class RecommendedFields {
   /// حقول التواصل لوحدها عشان أرقام التليفون بتبقى قابلة للاتصال والواتساب
   static const List<RecommendedField> contacts = [
     RecommendedField('ownerName', LangKeys.ownerName),
-    RecommendedField('ownerPhone', LangKeys.ownerPhone, RecommendedFieldKind.phone),
+    RecommendedField(
+      'ownerPhone',
+      LangKeys.ownerPhone,
+      RecommendedFieldKind.phone,
+    ),
   ];
 
   /// بيدوّر على المفتاح في الـjson الأصلي، وجوه `additionalDetails`،
@@ -209,10 +384,7 @@ class RecommendedFields {
       case RecommendedFieldKind.area:
         return DisplayValue.withSuffix(raw, LangKeys.squareMeter.tr());
       case RecommendedFieldKind.price:
-        final price = DisplayValue.text(raw);
-        return price == null
-            ? null
-            : LangKeys.priceWithCurrency.tr(namedArgs: {'price': NumberLocalization.formatDynamic(raw, context.isArabic ? 'ar' : 'en')});
+        return _price(context, raw);
       case RecommendedFieldKind.enumLabel:
         return DisplayValue.mapped(
           raw,
@@ -237,15 +409,31 @@ class RecommendedFields {
       return value.expand((item) => _names(context, item)).toSet().toList();
     }
     if (value is Map) {
-      final ar = DisplayValue.text(value['name_ar'] ?? value['nameAr']);
-      final en = DisplayValue.text(value['name_en'] ?? value['nameEn']);
-      final plain = DisplayValue.text(value['name'] ?? value['title']);
-      final resolved =
-          context.isArabic ? (ar ?? plain ?? en) : (en ?? plain ?? ar);
+      final resolved = LocalizedName.pick(
+        context,
+        ar: DisplayValue.text(value['name_ar'] ?? value['nameAr']),
+        en: DisplayValue.text(value['name_en'] ?? value['nameEn']),
+        plain: DisplayValue.text(value['name'] ?? value['title']),
+      );
       return resolved == null ? const [] : [resolved];
     }
     final text = DisplayValue.text(value);
     return text == null ? const [] : [text];
+  }
+
+  /// نصوص اختيارات متعددة (الملحقات، المصروفات) بعد استبعاد الفاضي منها
+  static List<String> optionLabels(BuildContext context, dynamic value) =>
+      DisplayValue.list(value)
+          .map((option) => ApOptions.label(option, context.isArabic))
+          .where(DisplayValue.isValid)
+          .toList();
+
+  static String? _price(BuildContext context, dynamic raw) {
+    if (!DisplayValue.isValid(raw)) return null;
+    final locale = context.isArabic ? 'ar' : 'en';
+    return LangKeys.priceWithCurrency.tr(
+      namedArgs: {'price': NumberLocalization.formatDynamic(raw, locale)},
+    );
   }
 
   /// كان التنسيق مبني بالإيد فالأرقام كانت بتطلع لاتينية (2026/01/12) حتى

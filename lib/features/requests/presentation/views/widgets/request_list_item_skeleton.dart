@@ -1,4 +1,4 @@
-import 'package:easy_deal/main_imports.dart';
+import '../../../../../main_imports.dart';
 
 class RequestListItemSkeleton extends StatelessWidget {
   const RequestListItemSkeleton({super.key});
@@ -14,58 +14,42 @@ class RequestListItemSkeleton extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // عنوان الهيكل العظمي
-          Container(
-            width: double.infinity,
-            height: 20.h,
-            color: Colors.grey.shade300,
-            margin: EdgeInsets.only(bottom: 8.h),
-          ),
-
+          // العنوان
+          _SkeletonBar(width: double.infinity, bottom: 8.h),
+          // الحالة والتاريخ
           Row(
             children: [
-              // حالة الهيكل العظمي
-              Container(
-                width: 80.w,
-                height: 20.h,
-                color: Colors.grey.shade300,
-              ),
-              Spacer(),
-              // تاريخ الهيكل العظمي
-              Container(
-                width: 60.w,
-                height: 20.h,
-                color: Colors.grey.shade300,
-              ),
+              _SkeletonBar(width: 80.w),
+              const Spacer(),
+              _SkeletonBar(width: 60.w),
             ],
           ),
-
           Gap(12.h),
-
-          // نوع الهيكل العظمي
-          Container(
-            width: 120.w,
-            height: 20.h,
-            color: Colors.grey.shade300,
-            margin: EdgeInsets.only(bottom: 8.h),
-          ),
-
-          // عنوان الهيكل العظمي
-          Container(
-            width: double.infinity,
-            height: 20.h,
-            color: Colors.grey.shade300,
-            margin: EdgeInsets.only(bottom: 8.h),
-          ),
-
-          // نطاق الهيكل العظمي
-          Container(
-            width: 150.w,
-            height: 20.h,
-            color: Colors.grey.shade300,
-          ),
+          // النوع
+          _SkeletonBar(width: 120.w, bottom: 8.h),
+          // العنوان التفصيلي
+          _SkeletonBar(width: double.infinity, bottom: 8.h),
+          // النطاق
+          _SkeletonBar(width: 150.w),
         ],
       ),
+    );
+  }
+}
+
+class _SkeletonBar extends StatelessWidget {
+  const _SkeletonBar({required this.width, this.bottom = 0});
+
+  final double width;
+  final double bottom;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: width,
+      height: 20.h,
+      color: Colors.grey.shade300,
+      margin: EdgeInsets.only(bottom: bottom),
     );
   }
 }

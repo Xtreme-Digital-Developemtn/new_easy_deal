@@ -120,10 +120,7 @@ class _ActionChip extends StatelessWidget {
       onTap: onTap,
       borderRadius: BorderRadius.circular(20),
       child: Container(
-        padding: const EdgeInsets.symmetric(
-          horizontal: 13,
-          vertical: 7,
-        ),
+        padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 7),
         decoration: BoxDecoration(
           color: backgroundColor,
           borderRadius: BorderRadius.circular(20),
@@ -150,11 +147,7 @@ class _ActionChip extends StatelessWidget {
               ),
               const SizedBox(width: 5),
             ] else if (icon != null) ...[
-              Icon(
-                icon,
-                size: 14,
-                color: textColor,
-              ),
+              Icon(icon, size: 14, color: textColor),
               const SizedBox(width: 5),
             ],
             Text(

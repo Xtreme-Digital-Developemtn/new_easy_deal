@@ -41,9 +41,10 @@ class _RateBrokerDialogState extends State<RateBrokerDialog> {
 
   Future<void> _submit() async {
     setState(() => _sending = true);
-    await context
-        .read<RequestDetailsCubit>()
-        .rateBroker(brokerId: widget.brokerId, ratings: _ratings);
+    await context.read<RequestDetailsCubit>().rateBroker(
+      brokerId: widget.brokerId,
+      ratings: _ratings,
+    );
     if (mounted) Navigator.of(context).pop();
   }
 
@@ -57,8 +58,10 @@ class _RateBrokerDialogState extends State<RateBrokerDialog> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           for (var i = 0; i < _categories.length; i++) ...[
-            Text(_categories[i].tr(),
-                style: const TextStyle(fontWeight: FontWeight.w600)),
+            Text(
+              _categories[i].tr(),
+              style: const TextStyle(fontWeight: FontWeight.w600),
+            ),
             Row(
               children: [
                 for (var star = 1; star <= 5; star++)

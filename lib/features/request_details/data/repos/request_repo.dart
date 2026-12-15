@@ -36,6 +36,7 @@ abstract class RequestDetailsRepo {
     String sort = 'desc',
     String sortBy = 'id',
   });
+
   /// حفظ الطلب في العقارات المباشرة
   /// POST requests/make-unit/{requestId}/{brokerId}
   Future<Either<Failure, MakeUnitModel>> makeUnit({

@@ -1,4 +1,3 @@
-
 class RequestDetailsModel {
   String? status;
   String? message;
@@ -9,14 +8,16 @@ class RequestDetailsModel {
   RequestDetailsModel.fromJson(Map<String, dynamic> json) {
     status = JsonParse.toStringOrNull(json["status"]);
     message = JsonParse.toStringOrNull(json["message"]);
-    data = JsonParse.toMap(json["data"]) == null ? null : Data.fromJson(JsonParse.toMap(json["data"])!);
+    data = JsonParse.toMap(json["data"]) == null
+        ? null
+        : Data.fromJson(JsonParse.toMap(json["data"])!);
   }
 
   Map<String, dynamic> toJson() {
     final Map<String, dynamic> _data = <String, dynamic>{};
     _data["status"] = status;
     _data["message"] = message;
-    if(data != null) {
+    if (data != null) {
       _data["data"] = data?.toJson();
     }
     return _data;
@@ -29,6 +30,7 @@ class Data {
   String? specializationScope;
   String? type;
   String? unit;
+
   /// نوع الوحدة الفرعي ونوع الكمبوند (inside_compound / outside_compound).
   /// بنقراهم من مستوى الطلب، ولو مش موجودين هناك من attributes.
   String? subUnitType;
@@ -43,6 +45,7 @@ class Data {
   Attributes? attributes;
   List<dynamic>? brokers;
   String? mainImage;
+
   /// الصورة الرئيسية زي ما جات من الـAPI: ممكن تبقى رابط نصي أو object
   /// فيه url و type (صورة أو فيديو)، فبنحتفظ بالخام عشان معرض الوسائط.
   dynamic mainImageRaw;
@@ -53,7 +56,26 @@ class Data {
   /// دور مستلم الطلب لو موجود — بيستخدم في shouldHideMakeUnitButton
   String? receiverRole;
 
-  Data({this.id, this.title, this.specializationScope, this.type, this.unit, this.status, this.numberOfReplies, this.user, this.createdAt, this.updatedAt, this.detailedAddress, this.locations, this.attributes, this.brokers, this.mainImage, this.unitInMasterPlanImage, this.gallery, this.assignedBrokers});
+  Data({
+    this.id,
+    this.title,
+    this.specializationScope,
+    this.type,
+    this.unit,
+    this.status,
+    this.numberOfReplies,
+    this.user,
+    this.createdAt,
+    this.updatedAt,
+    this.detailedAddress,
+    this.locations,
+    this.attributes,
+    this.brokers,
+    this.mainImage,
+    this.unitInMasterPlanImage,
+    this.gallery,
+    this.assignedBrokers,
+  });
 
   Data.fromJson(Map<String, dynamic> json) {
     id = JsonParse.toIntOrNull(json["id"]);
@@ -63,28 +85,35 @@ class Data {
     unit = JsonParse.toStringOrNull(json["unit"]);
     status = JsonParse.toStringOrNull(json["status"]);
     numberOfReplies = JsonParse.toIntOrNull(json["numberOfReplies"]);
-    user = JsonParse.toMap(json["user"]) == null ? null : User.fromJson(JsonParse.toMap(json["user"])!);
+    user = JsonParse.toMap(json["user"]) == null
+        ? null
+        : User.fromJson(JsonParse.toMap(json["user"])!);
     createdAt = JsonParse.toStringOrNull(json["createdAt"]);
     updatedAt = JsonParse.toStringOrNull(json["updatedAt"]);
     detailedAddress = JsonParse.toStringOrNull(json["detailedAddress"]);
     locations = json["locations"] == null
         ? null
         : JsonParse.toDynamicList(json["locations"])
-            .map(JsonParse.toMap)
-            .where((e) => e != null)
-            .map((e) => Locations.fromJson(e!))
-            .toList();
+              .map(JsonParse.toMap)
+              .where((e) => e != null)
+              .map((e) => Locations.fromJson(e!))
+              .toList();
     final rawAttributes = JsonParse.toMap(json["attributes"]);
-    attributes = rawAttributes == null ? null : Attributes.fromJson(rawAttributes);
+    attributes = rawAttributes == null
+        ? null
+        : Attributes.fromJson(rawAttributes);
     subUnitType = JsonParse.toStringOrNull(
-        json["subUnitType"] ?? rawAttributes?["subUnitType"]);
+      json["subUnitType"] ?? rawAttributes?["subUnitType"],
+    );
     compoundType = JsonParse.toStringOrNull(
-        json["compoundType"] ?? rawAttributes?["compoundType"]);
+      json["compoundType"] ?? rawAttributes?["compoundType"],
+    );
     brokers = JsonParse.toDynamicList(json["brokers"]);
     mainImage = JsonParse.toStringOrNull(json["mainImage"]);
     mainImageRaw = json["mainImage"] ?? rawAttributes?["mainImage"];
     unitInMasterPlanImage =
-        json["unitInMasterPlanImage"] ?? rawAttributes?["unitInMasterPlanImage"];
+        json["unitInMasterPlanImage"] ??
+        rawAttributes?["unitInMasterPlanImage"];
     gallery = JsonParse.toDynamicList(json["gallery"]);
     assignedBrokers = JsonParse.toDynamicList(json["assignedBrokers"]);
     receiverRole = JsonParse.toStringOrNull(json["receiverRole"]);
@@ -99,27 +128,27 @@ class Data {
     _data["unit"] = unit;
     _data["status"] = status;
     _data["numberOfReplies"] = numberOfReplies;
-    if(user != null) {
+    if (user != null) {
       _data["user"] = user?.toJson();
     }
     _data["createdAt"] = createdAt;
     _data["updatedAt"] = updatedAt;
     _data["detailedAddress"] = detailedAddress;
-    if(locations != null) {
+    if (locations != null) {
       _data["locations"] = locations?.map((e) => e.toJson()).toList();
     }
-    if(attributes != null) {
+    if (attributes != null) {
       _data["attributes"] = attributes?.toJson();
     }
-    if(brokers != null) {
+    if (brokers != null) {
       _data["brokers"] = brokers;
     }
     _data["mainImage"] = mainImage;
     _data["unitInMasterPlanImage"] = unitInMasterPlanImage;
-    if(gallery != null) {
+    if (gallery != null) {
       _data["gallery"] = gallery;
     }
-    if(assignedBrokers != null) {
+    if (assignedBrokers != null) {
       _data["assignedBrokers"] = assignedBrokers;
     }
     return _data;
@@ -135,6 +164,7 @@ class Attributes {
   String? buildingNumber;
   String? floor;
   int? unitArea;
+
   /// الطلبات بترجّع مدى للمساحة (`unitAreaMin`/`unitAreaMax`) مش مساحة واحدة
   /// زي الوحدات، فالحقلين دول هما المصدر الحقيقي للحد الأدنى والأقصى.
   num? unitAreaMin;
@@ -145,6 +175,7 @@ class Attributes {
   String? unitFacing;
   String? legalStatus;
   int? cashPrice;
+
   /// حالة التسليم جايه من attributes.deliveryStatus وليها قيمتين بس:
   /// `immediate_delivery` و `under_construction`
   String? deliveryStatus;
@@ -154,11 +185,13 @@ class Attributes {
   String? notes;
   int? unitPrice;
   int? unitPriceSuggestions;
+
   /// نفس الحكاية في السعر: الطلب بيرجّع متوسط سعر من/إلى
   num? averageUnitPriceMin;
   num? averageUnitPriceMax;
   String? rentRecurrence;
   String? requiredInsurance;
+
   /// نظام السداد في الطلبات اسمه `paymentMethod`
   String? paymentMethod;
   List<String>? otherExpenses;
@@ -173,7 +206,37 @@ class Attributes {
   /// أكتر من 40 حقل فبيقراهم من هنا بالمفتاح بدل ما نعمل field لكل واحد.
   Map<String, dynamic> raw = {};
 
-  Attributes({this.compoundName, this.detailedAddress, this.addressLink, this.unitNumber, this.buildingNumber, this.floor, this.unitArea, this.unitAreaMin, this.unitAreaMax, this.rooms, this.bathrooms, this.unitView, this.unitFacing, this.legalStatus, this.cashPrice, this.deliveryStatus, this.finishingStatus, this.furnishingStatus, this.otherAccessories, this.notes, this.unitPrice, this.unitPriceSuggestions, this.averageUnitPriceMin, this.averageUnitPriceMax, this.rentRecurrence, this.requiredInsurance, this.paymentMethod, this.otherExpenses, this.mainImage});
+  Attributes({
+    this.compoundName,
+    this.detailedAddress,
+    this.addressLink,
+    this.unitNumber,
+    this.buildingNumber,
+    this.floor,
+    this.unitArea,
+    this.unitAreaMin,
+    this.unitAreaMax,
+    this.rooms,
+    this.bathrooms,
+    this.unitView,
+    this.unitFacing,
+    this.legalStatus,
+    this.cashPrice,
+    this.deliveryStatus,
+    this.finishingStatus,
+    this.furnishingStatus,
+    this.otherAccessories,
+    this.notes,
+    this.unitPrice,
+    this.unitPriceSuggestions,
+    this.averageUnitPriceMin,
+    this.averageUnitPriceMax,
+    this.rentRecurrence,
+    this.requiredInsurance,
+    this.paymentMethod,
+    this.otherExpenses,
+    this.mainImage,
+  });
 
   Attributes.fromJson(Map<String, dynamic> json) {
     compoundName = JsonParse.toStringOrNull(json["compoundName"]);
@@ -185,8 +248,12 @@ class Attributes {
     floor = JsonParse.toStringOrNull(json["floor"]);
     unitArea = JsonParse.toIntOrNull(json["unitArea"]);
     // المساحة الواحدة بتستخدم كـfallback لو الـAPI رجّع شكل وحدة مش طلب
-    unitAreaMin = JsonParse.toNumOrNull(json["unitAreaMin"] ?? json["unitArea"]);
-    unitAreaMax = JsonParse.toNumOrNull(json["unitAreaMax"] ?? json["unitArea"]);
+    unitAreaMin = JsonParse.toNumOrNull(
+      json["unitAreaMin"] ?? json["unitArea"],
+    );
+    unitAreaMax = JsonParse.toNumOrNull(
+      json["unitAreaMax"] ?? json["unitArea"],
+    );
     rooms = JsonParse.toIntOrNull(json["rooms"]);
     // الـAPI بيكتبها bathRooms في الطلبات و bathrooms في الوحدات
     bathrooms = JsonParse.toIntOrNull(json["bathrooms"] ?? json["bathRooms"]);
@@ -201,8 +268,9 @@ class Attributes {
     notes = JsonParse.toStringOrNull(json["notes"]);
     unitPrice = JsonParse.toIntOrNull(json["unitPrice"]);
     unitPriceSuggestions = JsonParse.toIntOrNull(json["unitPriceSuggestions"]);
-    averageUnitPriceMin =
-        JsonParse.toNumOrNull(json["averageUnitPriceMin"] ?? json["unitPrice"]);
+    averageUnitPriceMin = JsonParse.toNumOrNull(
+      json["averageUnitPriceMin"] ?? json["unitPrice"],
+    );
     // unitPriceSuggestions حقل نعم/لا مش سعر، فمينفعش يبقى fallback هنا
     // (كان بيعرض "1 جنيه" في أعلى متوسط سعر).
     averageUnitPriceMax = JsonParse.toNumOrNull(json["averageUnitPriceMax"]);
@@ -238,7 +306,7 @@ class Attributes {
     _data["deliveryStatus"] = deliveryStatus;
     _data["finishingStatus"] = finishingStatus;
     _data["furnishingStatus"] = furnishingStatus;
-    if(otherAccessories != null) {
+    if (otherAccessories != null) {
       _data["otherAccessories"] = otherAccessories;
     }
     _data["notes"] = notes;
@@ -249,7 +317,7 @@ class Attributes {
     _data["rentRecurrence"] = rentRecurrence;
     _data["requiredInsurance"] = requiredInsurance;
     _data["paymentMethod"] = paymentMethod;
-    if(otherExpenses != null) {
+    if (otherExpenses != null) {
       _data["otherExpenses"] = otherExpenses;
     }
     _data["mainImage"] = mainImage;
@@ -272,10 +340,10 @@ class Locations {
 
   Map<String, dynamic> toJson() {
     final Map<String, dynamic> _data = <String, dynamic>{};
-    if(city != null) {
+    if (city != null) {
       _data["city"] = city?.toJson();
     }
-    if(areas != null) {
+    if (areas != null) {
       _data["areas"] = areas;
     }
     return _data;
@@ -331,6 +399,7 @@ class User {
     return _data;
   }
 }
+
 /// الـAPI بيرجّع الأرقام ساعات كـString ("3") وساعات كـnum (3)، وساعات
 /// الليستات بتجيلها عناصر مش strings. الـhelpers دي بتمنع
 /// `type 'String' is not a subtype of type 'int?'` وقت الـparsing.

@@ -8,7 +8,7 @@ class RangeAndID extends StatelessWidget {
   final dynamic id;
   @override
   Widget build(BuildContext context) {
-    return     Container(
+    return Container(
       padding: EdgeInsets.all(12.r),
       decoration: BoxDecoration(
         color: AppColors.primaryDark.withValues(alpha: 0.05),
@@ -16,11 +16,7 @@ class RangeAndID extends StatelessWidget {
       ),
       child: Row(
         children: [
-          Icon(
-            Icons.aspect_ratio,
-            color: AppColors.primaryDark,
-            size: 18,
-          ),
+          Icon(Icons.aspect_ratio, color: AppColors.primaryDark, size: 18),
           SizedBox(width: 8.w),
           Expanded(
             flex: 5,
@@ -28,7 +24,7 @@ class RangeAndID extends StatelessWidget {
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               range,
-              style:AppStyles.primary16SemiBold,
+              style: AppStyles.primary16SemiBold,
             ),
           ),
           Spacer(),

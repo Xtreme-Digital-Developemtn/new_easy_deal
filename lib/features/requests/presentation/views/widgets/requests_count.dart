@@ -1,6 +1,7 @@
-import 'package:easy_deal/features/requests/presentation/views/widgets/requests_filter.dart';
-import 'package:easy_deal/main_imports.dart';
 import 'package:easy_localization/easy_localization.dart';
+
+import '../../../../../main_imports.dart';
+import 'requests_filter.dart';
 
 class RequestsCount extends StatelessWidget {
   const RequestsCount({
@@ -14,15 +15,24 @@ class RequestsCount extends StatelessWidget {
   final void Function(RequestsFilterResult?) onFilterApplied;
   final RequestsFilterResult? currentFilters;
 
+  bool get _hasFilters => currentFilters?.hasFilters == true;
+
+  Future<void> _openFilters(BuildContext context) async {
+    final result = await showRequestsFilterSheet(context, currentFilters);
+    // null يعني الشيت اتقفل بالسحب أو بالضغط برّه، فالفلاتر المطبّقة تفضل زي
+    // ما هي. غير كده يعني المستخدم ضغط «تطبيق» أو «إعادة تعيين» فعلًا.
+    if (result == null) return;
+    onFilterApplied(result.hasFilters ? result : null);
+  }
+
   @override
   Widget build(BuildContext context) {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
         Row(
-          mainAxisAlignment: MainAxisAlignment.start,
           children: [
-            Text(LangKeys.requests.tr(),style: AppStyles.primary16SemiBold,),
+            Text(LangKeys.requests.tr(), style: AppStyles.primary16SemiBold),
             Gap(12.w),
             Text(
               '$count ${LangKeys.request.tr()}',
@@ -31,28 +41,16 @@ class RequestsCount extends StatelessWidget {
           ],
         ),
         IconButton(
-          onPressed: () async {
-            final result = await showRequestsFilterSheet(
-              context,
-              currentFilters,
-            );
-            // null يعني الشيت اتقفل بالسحب أو بالضغط برّه، فالفلاتر
-            // المطبّقة تفضل زي ما هي. غير كده يعني المستخدم ضغط
-            // «تطبيق» أو «إعادة تعيين» فعلًا.
-            if (result == null) return;
-            onFilterApplied(result.hasFilters ? result : null);
-          },
+          onPressed: () => _openFilters(context),
           icon: Stack(
             clipBehavior: Clip.none,
             children: [
               Icon(
                 Icons.filter_list,
-                color: currentFilters?.hasFilters == true
-                    ? AppColors.primaryDark
-                    : Colors.grey,
+                color: _hasFilters ? AppColors.primaryDark : Colors.grey,
                 size: 24.sp,
               ),
-              if (currentFilters?.hasFilters == true)
+              if (_hasFilters)
                 Positioned(
                   top: -2,
                   right: -2,

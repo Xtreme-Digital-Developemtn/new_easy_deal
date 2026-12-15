@@ -1,9 +1,9 @@
-import 'package:easy_deal/features/request_details/data/models/make_unit_model.dart';
-import 'package:easy_deal/features/request_details/data/models/recommended_model.dart';
-import 'package:easy_deal/features/request_details/data/models/replies_model.dart';
-import 'package:easy_deal/features/request_details/data/models/request_details_model.dart';
-import 'package:easy_deal/features/request_details/data/models/sent_responses_model.dart';
-import 'package:easy_deal/features/request_details/data/models/update_status_model.dart';
+import '../../data/models/make_unit_model.dart';
+import '../../data/models/recommended_model.dart';
+import '../../data/models/replies_model.dart';
+import '../../data/models/request_details_model.dart';
+import '../../data/models/sent_responses_model.dart';
+import '../../data/models/update_status_model.dart';
 
 abstract class RequestDetailsStates {}
 
@@ -61,8 +61,6 @@ class GetSentResponsesErrorState extends RequestDetailsStates {
   GetSentResponsesErrorState(this.error);
 }
 
-class GetSentResponsesLoadMoreLoadingState extends RequestDetailsStates {}
-
 class GetSentResponsesLoadMoreSuccessState extends RequestDetailsStates {
   final SentResponsesModel model;
   GetSentResponsesLoadMoreSuccessState(this.model);
@@ -86,8 +84,6 @@ class GetRepliesErrorState extends RequestDetailsStates {
   GetRepliesErrorState(this.error);
 }
 
-class GetRepliesLoadMoreLoadingState extends RequestDetailsStates {}
-
 class GetRepliesLoadMoreSuccessState extends RequestDetailsStates {
   final RepliesModel model;
   GetRepliesLoadMoreSuccessState(this.model);
@@ -110,8 +106,6 @@ class GetRecommendedErrorState extends RequestDetailsStates {
   final String error;
   GetRecommendedErrorState(this.error);
 }
-
-class GetRecommendedLoadMoreLoadingState extends RequestDetailsStates {}
 
 class GetRecommendedLoadMoreSuccessState extends RequestDetailsStates {
   final RecommendedModel model;

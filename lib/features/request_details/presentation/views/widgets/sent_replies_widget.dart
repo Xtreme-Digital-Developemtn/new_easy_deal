@@ -1,12 +1,12 @@
 import 'package:easy_localization/easy_localization.dart';
 
 import '../../../../../main_imports.dart';
-import '../../../data/config/reply_table_columns.dart';
+import '../../../data/config/localized_name.dart';
 import '../../view_model/request_details_cubit.dart';
 import '../../view_model/request_details_states.dart';
-import 'replies_widget.dart';
-import 'reply_units_filters.dart' show ReplyUnitsNotice;
+import 'reply_table_cells.dart';
 import 'reply_units_table.dart';
+import 'tab_status_views.dart';
 
 /// تاب "الردود المعلقة" (request-pending-replies في الويب):
 /// `GET unit/list-sent-unit-requests`. أول عمودين اسم وتليفون المرسل بقواعد
@@ -20,18 +20,18 @@ class SentRepliesWidget extends StatefulWidget {
 
 class _SentRepliesWidgetState extends State<SentRepliesWidget> {
   RequestDetailsCubit get _cubit => context.read<RequestDetailsCubit>();
-  int? get _requestId => _cubit.requestDetailsModel?.data?.id;
 
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (_cubit.sentResponsesList.isEmpty) _fetch();
+      if (!_cubit.hasAnyPending) _fetch();
     });
   }
 
   void _fetch() {
-    if (_requestId != null) _cubit.getSentResponses(requestId: _requestId!);
+    final requestId = _cubit.requestDetailsModel?.data?.id;
+    if (requestId != null) _cubit.getSentResponses(requestId: requestId);
   }
 
   @override
@@ -40,64 +40,22 @@ class _SentRepliesWidgetState extends State<SentRepliesWidget> {
       builder: (context, state) {
         final cubit = _cubit;
 
-        if (state is GetSentResponsesLoadingState && !cubit.hasAnyPending) {
-          return const Padding(
-            padding: EdgeInsets.only(top: 24),
-            child: Center(child: CustomLoading()),
-          );
-        }
-        if (state is GetSentResponsesErrorState && !cubit.hasAnyPending) {
-          return ReplyErrorRetry(message: state.error, onRetry: _fetch);
-        }
         if (!cubit.hasAnyPending) {
-          return ReplyUnitsNotice(
+          if (state is GetSentResponsesLoadingState) return const TabLoading();
+          if (state is GetSentResponsesErrorState) {
+            return TabErrorRetry(message: state.error, onRetry: _fetch);
+          }
+          return TabNotice(
             title: LangKeys.noPendingRepliesAvailable.tr(),
             message: LangKeys.noPendingRepliesMessage.tr(),
           );
         }
 
-        // من غير فلاتر ولا "تحميل المزيد": كل الردود المعلقة في جدول واحد
-        // بنفس شكل جدول التوصيات
         return Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            ReplyUnitsTable(
-              rows: cubit.pendingRows,
-              columns: cubit.pendingColumns,
-              cellVisible: cubit.canSeePendingCell,
-              showDetailsColumn: false,
-              translateAccessories: true,
-              headerLabels: ReplyTableColumns.recommendationHeaderLabels,
-              coloredValues: true,
-              // الملاحظات بتتفتح كاملة في ديالوج
-              expandableTextKeys: const {'notes'},
-              leading: [
-                ReplyExtraColumn(
-                  title: LangKeys.clientName.tr(),
-                  width: 140,
-                  cell: (_, row) => ReplyChipCell(
-                    _orDash(cubit.pendingSenderFor(row.unit).name),
-                    colorIndex: 0,
-                  ),
-                ),
-                ReplyExtraColumn(
-                  title: LangKeys.telephoneNumber.tr(),
-                  width: 140,
-                  // رقم العميل الراجع من الـ API (ownerPhone)، ولو مش متاح
-                  // بيتعرض رقم الوسيط
-                  cell: (_, row) => ReplyChipCell(
-                    _orDash(_phoneFor(row.unit)),
-                    colorIndex: 1,
-                  ),
-                ),
-              ],
-            ),
-            // باقي الصفحات بتتجاب لوحدها، فبنعرض Loading لحد ما تخلص
-            if (cubit.isLoadingMoreSentResponses)
-              const Padding(
-                padding: EdgeInsets.only(top: 12),
-                child: Center(child: CustomLoading()),
-              ),
+            _buildTable(cubit),
+            if (cubit.isLoadingMoreSentResponses) const TabLoading.nextPage(),
             const SizedBox(height: 16),
           ],
         );
@@ -105,22 +63,38 @@ class _SentRepliesWidgetState extends State<SentRepliesWidget> {
     );
   }
 
-  /// أول رقم متاح: رقم العميل، وبعده رقم الوسيط (broker.phone ثم
-  /// broker_user_phone)
-  static String? _phoneFor(Map<String, dynamic> unit) {
-    final broker = unit['broker'];
-    final candidates = [
-      unit['ownerPhone'],
-      if (broker is Map) broker['phone'],
-      unit['broker_user_phone'],
-    ];
-    for (final c in candidates) {
-      final text = c?.toString().trim() ?? '';
-      if (text.isNotEmpty && text != 'null') return text;
-    }
-    return null;
+  Widget _buildTable(RequestDetailsCubit cubit) {
+    return ReplyUnitsTable(
+      rows: cubit.pendingRows,
+      columns: cubit.pendingColumns,
+      cellVisible: cubit.canSeePendingCell,
+      // الملاحظات بتتفتح كاملة في ديالوج
+      expandableTextKeys: const {'notes'},
+      leading: [
+        ReplyExtraColumn(
+          title: LangKeys.clientName.tr(),
+          width: 140,
+          cell: (_, row) => ReplyChipCell(
+            orDash(cubit.pendingSenderFor(row.unit).name),
+            columnIndex: 0,
+          ),
+        ),
+        ReplyExtraColumn(
+          title: LangKeys.telephoneNumber.tr(),
+          width: 140,
+          cell: (_, row) =>
+              ReplyChipCell(orDash(_phoneFor(row.unit)), columnIndex: 1),
+        ),
+      ],
+    );
   }
 
-  static String _orDash(String? v) =>
-      (v == null || v.trim().isEmpty) ? '-' : v;
+  /// أول رقم متاح: رقم العميل الراجع من الـ API (ownerPhone)، وبعده رقم
+  /// الوسيط (broker.phone ثم broker_user_phone)
+  static String? _phoneFor(Map<String, dynamic> unit) {
+    final broker = unit['broker'];
+    return LocalizedName.text(unit['ownerPhone']) ??
+        LocalizedName.text(broker is Map ? broker['phone'] : null) ??
+        LocalizedName.text(unit['broker_user_phone']);
+  }
 }

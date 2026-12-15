@@ -1,4 +1,4 @@
-import 'package:easy_deal/core/shared_cubits/lang_cubit/lang_cubit.dart';
+import '../../../../core/shared_cubits/lang_cubit/lang_cubit.dart';
 
 /// تحقق موحد من صلاحية القيم قبل عرضها في تفاصيل الطلب.
 ///
@@ -14,7 +14,16 @@ class DisplayValue {
   const DisplayValue._();
 
   /// النصوص اللي بتوصل من الـAPI أو من الـlabel resolvers وبتعني "مفيش قيمة".
-  static const Set<String> _blankTexts = {'', '-', '--', 'null', 'NULL', 'nan', 'NaN', 'undefined'};
+  static const Set<String> _blankTexts = {
+    '',
+    '-',
+    '--',
+    'null',
+    'NULL',
+    'nan',
+    'NaN',
+    'undefined',
+  };
 
   /// `true` لو القيمة تستحق العرض.
   static bool isValid(dynamic value, {bool zeroIsValid = false}) =>
@@ -61,14 +70,6 @@ class DisplayValue {
     for (final value in values) {
       final resolved = text(value, zeroIsValid: zeroIsValid);
       if (resolved != null) return resolved;
-    }
-    return null;
-  }
-
-  /// بيرجّع أول عنصر خام صالح (مفيد قبل تمريره لـlabel resolver).
-  static dynamic firstValidRaw(List<dynamic> values, {bool zeroIsValid = false}) {
-    for (final value in values) {
-      if (isValid(value, zeroIsValid: zeroIsValid)) return value;
     }
     return null;
   }

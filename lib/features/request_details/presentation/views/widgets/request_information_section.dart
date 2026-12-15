@@ -1,11 +1,12 @@
-import 'package:easy_deal/core/helpers/app_date.dart';
 import 'package:easy_localization/easy_localization.dart';
-import 'package:easy_deal/features/request_details/data/config/display_value.dart';
-import 'package:easy_deal/features/request_details/data/models/request_details_model.dart';
-import 'package:easy_deal/features/request_details/presentation/views/widgets/request_section.dart';
 
+import '../../../../../core/helpers/app_date.dart';
 import '../../../../../main_imports.dart';
+import '../../../data/config/display_value.dart';
+import '../../../data/models/request_details_model.dart';
+import 'request_section.dart';
 
+/// معلومات الطلب: تاريخ الإنشاء بس (رقم الطلب ظاهر في الهيدر)
 class RequestInformationSection extends StatelessWidget {
   const RequestInformationSection({super.key, this.data});
 
@@ -13,27 +14,25 @@ class RequestInformationSection extends StatelessWidget {
 
   /// كانت أسماء الشهور إنجليزية ثابتة، فتاريخ إنشاء الطلب كان بيفضل
   /// إنجليزي في الواجهة العربية.
-  static String? _formatDate(String? raw) {
-    final value = DisplayValue.text(raw);
-    if (value == null) return null;
-    return AppDate.medium(value, fallback: value);
+  static String? _createdAt(Data? data) {
+    final value = DisplayValue.text(data?.createdAt);
+    return value == null ? null : AppDate.medium(value, fallback: value);
   }
 
-  /// تاريخ الإنشاء بس (رقم الطلب ظاهر في الهيدر)
-  static List<Widget?> _rows(Data? data) => [
-        optionalInfoRow(
-          title: LangKeys.dateOfCreation.tr(),
-          value: _formatDate(data?.createdAt),
-        ),
-      ];
-
-  static bool hasData(Data? data) => hasVisibleRows(_rows(data));
+  static bool hasData(Data? data) => _createdAt(data) != null;
 
   @override
   Widget build(BuildContext context) {
     return RequestSection(
       title: LangKeys.requestInformation.tr(),
-      child: InfoCard(children: _rows(data)),
+      child: InfoCard(
+        children: [
+          optionalInfoRow(
+            title: LangKeys.dateOfCreation.tr(),
+            value: _createdAt(data),
+          ),
+        ],
+      ),
     );
   }
 }

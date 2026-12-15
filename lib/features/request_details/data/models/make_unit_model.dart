@@ -347,14 +347,15 @@ class MakeUnitSubArea {
     this.updatedAt,
   });
 
-  factory MakeUnitSubArea.fromJson(Map<String, dynamic> json) => MakeUnitSubArea(
-    id: _toInt(json['id']),
-    nameEn: _toString(json['name_en']),
-    nameAr: _toString(json['name_ar']),
-    areaId: _toInt(json['area_id']),
-    createdAt: _toString(json['created_at']),
-    updatedAt: _toString(json['updated_at']),
-  );
+  factory MakeUnitSubArea.fromJson(Map<String, dynamic> json) =>
+      MakeUnitSubArea(
+        id: _toInt(json['id']),
+        nameEn: _toString(json['name_en']),
+        nameAr: _toString(json['name_ar']),
+        areaId: _toInt(json['area_id']),
+        createdAt: _toString(json['created_at']),
+        updatedAt: _toString(json['updated_at']),
+      );
 
   Map<String, dynamic> toJson() => {
     'id': id,
@@ -371,11 +372,7 @@ class MakeUnitOtherSubAreas {
   String? name;
   int? subAreaId;
 
-  MakeUnitOtherSubAreas({
-    this.id,
-    this.name,
-    this.subAreaId,
-  });
+  MakeUnitOtherSubAreas({this.id, this.name, this.subAreaId});
 
   factory MakeUnitOtherSubAreas.fromJson(Map<String, dynamic> json) =>
       MakeUnitOtherSubAreas(
@@ -421,11 +418,7 @@ class MakeUnitBroker {
   String? name;
   String? phone;
 
-  MakeUnitBroker({
-    this.id,
-    this.name,
-    this.phone,
-  });
+  MakeUnitBroker({this.id, this.name, this.phone});
 
   factory MakeUnitBroker.fromJson(Map<String, dynamic> json) => MakeUnitBroker(
     id: _toInt(json['id']),
@@ -433,11 +426,7 @@ class MakeUnitBroker {
     phone: _toString(json['phone']),
   );
 
-  Map<String, dynamic> toJson() => {
-    'id': id,
-    'name': name,
-    'phone': phone,
-  };
+  Map<String, dynamic> toJson() => {'id': id, 'name': name, 'phone': phone};
 }
 
 // Helper methods
@@ -453,10 +442,7 @@ int? _toInt(dynamic value) {
   return int.tryParse(value.toString());
 }
 
-T? _parseObject<T>(
-    dynamic value,
-    T Function(Map<String, dynamic>) fromJson,
-    ) {
+T? _parseObject<T>(dynamic value, T Function(Map<String, dynamic>) fromJson) {
   if (value is Map<String, dynamic>) {
     return fromJson(value);
   }
@@ -464,15 +450,12 @@ T? _parseObject<T>(
 }
 
 List<T>? _parseList<T>(
-    dynamic value,
-    T Function(Map<String, dynamic>) fromJson,
-    ) {
+  dynamic value,
+  T Function(Map<String, dynamic>) fromJson,
+) {
   if (value is! List) return null;
 
-  return value
-      .whereType<Map<String, dynamic>>()
-      .map(fromJson)
-      .toList();
+  return value.whereType<Map<String, dynamic>>().map(fromJson).toList();
 }
 
 List<dynamic>? _toDynamicList(dynamic value) {

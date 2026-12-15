@@ -1,12 +1,14 @@
-import 'package:easy_deal/core/shared_widgets/general_bottom_sheet.dart';
 import 'package:easy_localization/easy_localization.dart';
-import 'package:easy_deal/core/utils/contact_launcher.dart';
-import 'package:easy_deal/features/request_details/data/config/display_value.dart';
-import 'package:easy_deal/features/request_details/data/config/recommended_fields.dart';
-import 'package:easy_deal/features/request_details/data/models/recommended_model.dart';
-import 'package:easy_deal/features/request_details/presentation/views/widgets/request_section.dart';
 
+import '../../../../../core/shared_widgets/general_bottom_sheet.dart';
+import '../../../../../core/utils/contact_launcher.dart';
 import '../../../../../main_imports.dart';
+import '../../../data/config/display_value.dart';
+import '../../../data/config/recommended_fields.dart';
+import '../../../data/models/recommended_model.dart';
+import '../../config/request_details_style.dart';
+import 'request_section.dart';
+import 'request_tag.dart';
 
 /// شيت تفاصيل الوحدة الموصى بها: بيتفتح من زرار "رؤية" في جدول التوصيات
 /// وبيعرض باقي الحقول اللي مش ظاهرة في الجدول، كلها بالعربي، وأي حقل فاضي
@@ -21,13 +23,11 @@ class RecommendedUnitSheet extends StatelessWidget {
       context: context,
       isScrollControlled: true,
       child: RecommendedUnitSheet(item: item),
-    ).then((_) {});
+    );
   }
 
   @override
   Widget build(BuildContext context) {
-    final json = item.raw;
-
     return SafeArea(
       top: false,
       child: ConstrainedBox(
@@ -37,15 +37,15 @@ class RecommendedUnitSheet extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            _handle(),
-            _header(context, json),
-            const Divider(height: 1, color: Color(0xffEEEEEE)),
+            _buildHandle(),
+            _buildHeader(context),
+            const Divider(height: 1, color: RequestDetailsColors.divider),
             Flexible(
               child: SingleChildScrollView(
                 padding: EdgeInsets.fromLTRB(16.w, 16.h, 16.w, 24.h),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
-                  children: _sections(context, json),
+                  children: _buildSections(context),
                 ),
               ),
             ),
@@ -55,14 +55,14 @@ class RecommendedUnitSheet extends StatelessWidget {
     );
   }
 
-  Widget _handle() {
+  Widget _buildHandle() {
     return Padding(
       padding: EdgeInsets.symmetric(vertical: 10.h),
       child: Container(
         width: 44.w,
         height: 4.h,
         decoration: BoxDecoration(
-          color: const Color(0xffD8E1FF),
+          color: RequestDetailsColors.border,
           borderRadius: BorderRadius.circular(4),
         ),
       ),
@@ -70,10 +70,10 @@ class RecommendedUnitSheet extends StatelessWidget {
   }
 
   /// كود الوحدة + تاجات النوع والعملية والحالة
-  Widget _header(BuildContext context, Map<String, dynamic>? json) {
-    final tags = <String>[
+  Widget _buildHeader(BuildContext context) {
+    final tags = [
       for (final key in const ['type', 'unitOperation', 'status'])
-        ...?_tagOf(context, json, key),
+        ?_valueOf(context, key),
     ];
 
     return Padding(
@@ -85,18 +85,20 @@ class RecommendedUnitSheet extends StatelessWidget {
             children: [
               Expanded(
                 child: Text(
-                  LangKeys.unitTitle.tr(namedArgs: {'code': item.displayUnitCode}),
+                  LangKeys.unitTitle.tr(
+                    namedArgs: {'code': item.displayUnitCode},
+                  ),
                   style: TextStyle(
                     fontSize: 18.sp,
                     fontWeight: FontWeight.w700,
-                    color: const Color(0xff202477),
+                    color: RequestDetailsColors.navy,
                   ),
                 ),
               ),
               IconButton(
                 onPressed: () => Navigator.of(context).pop(),
                 icon: const Icon(Icons.close, size: 22),
-                color: const Color(0xff888888),
+                color: RequestDetailsColors.label,
                 tooltip: LangKeys.closeAction.tr(),
               ),
             ],
@@ -105,140 +107,87 @@ class RecommendedUnitSheet extends StatelessWidget {
             Wrap(
               spacing: 6,
               runSpacing: 6,
-              children: tags.map((tag) => _Tag(title: tag)).toList(),
+              children: [for (final tag in tags) RequestTag(tag)],
             ),
         ],
       ),
     );
   }
 
-  List<String>? _tagOf(
-    BuildContext context,
-    Map<String, dynamic>? json,
-    String key,
-  ) {
-    final field = _findField(key);
-    if (field == null) return null;
-    final value = RecommendedFields.display(context, json, field);
-    return value == null ? null : [value];
+  String? _valueOf(BuildContext context, String key) {
+    final field = [
+      ...RecommendedFields.highlights,
+      for (final group in RecommendedFields.groups) ...group.fields,
+    ].where((field) => field.key == key).firstOrNull;
+    return field == null
+        ? null
+        : RecommendedFields.display(context, item.raw, field);
   }
 
-  RecommendedField? _findField(String key) {
-    for (final field in RecommendedFields.highlights) {
-      if (field.key == key) return field;
-    }
-    for (final group in RecommendedFields.groups) {
-      for (final field in group.fields) {
-        if (field.key == key) return field;
-      }
-    }
-    return null;
-  }
-
-  List<Widget> _sections(BuildContext context, Map<String, dynamic>? json) {
-    final sections = <Widget>[
-      ..._group(context, json, LangKeys.keyDetails.tr(), RecommendedFields.highlights),
+  List<Widget> _buildSections(BuildContext context) {
+    final raw = item.raw;
+    final sections = [
+      ..._section(
+        LangKeys.keyDetails.tr(),
+        fieldRows(context, raw, RecommendedFields.highlights),
+      ),
       for (final group in RecommendedFields.groups)
-        ..._group(context, json, group.title, group.fields),
-      ..._contacts(context, json),
+        ..._section(group.title, fieldRows(context, raw, group.fields)),
+      ..._section(LangKeys.contactInfo.tr(), _contactRows(context)),
     ];
+    if (sections.isNotEmpty) return sections;
 
-    if (sections.isEmpty) {
-      return [
-        Padding(
-          padding: EdgeInsets.symmetric(vertical: 24.h),
-          child: Center(
-            child: Text(
-              LangKeys.noExtraUnitDetails.tr(),
-              style: const TextStyle(fontSize: 13, color: Color(0xff888888)),
-            ),
+    return [
+      Padding(
+        padding: EdgeInsets.symmetric(vertical: 24.h),
+        child: Center(
+          child: Text(
+            LangKeys.noExtraUnitDetails.tr(),
+            style: RequestDetailsStyles.rowLabel,
           ),
         ),
-      ];
-    }
-    return sections;
+      ),
+    ];
   }
 
   /// القسم اللي كل حقوله فاضية بيختفي هو وعنوانه والمسافة اللي بعده
-  List<Widget> _group(
-    BuildContext context,
-    Map<String, dynamic>? json,
-    String title,
-    List<RecommendedField> fields,
-  ) {
-    final rows = <Widget?>[
-      for (final field in fields)
-        optionalInfoRow(
-          title: field.label,
-          value: RecommendedFields.display(context, json, field),
-        ),
-    ];
-
-    if (!hasVisibleRows(rows)) return const [];
-
-    return [
-      RequestSection(title: title, child: InfoCard(children: rows)),
+  List<Widget> _section(String title, List<Widget?> rows) => [
+    if (hasVisibleRows(rows)) ...[
+      RequestSection(
+        title: title,
+        child: InfoCard(children: rows),
+      ),
       SizedBox(height: 20.h),
-    ];
-  }
+    ],
+  ];
 
   /// بيانات التواصل: الاسم صف عادي، والرقم بزراري اتصال وواتساب
-  List<Widget> _contacts(BuildContext context, Map<String, dynamic>? json) {
-    final children = <Widget>[];
-
-    for (final field in RecommendedFields.contacts) {
-      final value = RecommendedFields.display(context, json, field);
-      if (value == null) continue;
-      if (field.kind == RecommendedFieldKind.phone) {
-        children.add(_PhoneRow(title: field.label, phone: value));
-      } else {
-        children.add(InfoRow(title: field.label, value: value));
-      }
-    }
-
+  List<Widget?> _contactRows(BuildContext context) {
     final brokerPhone = DisplayValue.firstValid([
       item.broker?.phone,
       item.brokerUserPhone,
     ]);
-    final brokerName = DisplayValue.text(item.displayBrokerName);
-    if (brokerName != null) {
-      children.add(InfoRow(title: LangKeys.colBroker.tr(), value: brokerName));
-    }
-    if (brokerPhone != null) {
-      children.add(_PhoneRow(title: LangKeys.brokerPhone.tr(), phone: brokerPhone));
-    }
-
-    if (children.isEmpty) return const [];
 
     return [
-      RequestSection(title: LangKeys.contactInfo.tr(), child: InfoCard(children: children)),
-      SizedBox(height: 20.h),
+      for (final field in RecommendedFields.contacts)
+        _contactRow(
+          field.label,
+          RecommendedFields.display(context, item.raw, field),
+          isPhone: field.kind == RecommendedFieldKind.phone,
+        ),
+      _contactRow(
+        LangKeys.colBroker.tr(),
+        DisplayValue.text(item.displayBrokerName),
+      ),
+      _contactRow(LangKeys.brokerPhone.tr(), brokerPhone, isPhone: true),
     ];
   }
-}
 
-class _Tag extends StatelessWidget {
-  const _Tag({required this.title});
-
-  final String title;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-      decoration: BoxDecoration(
-        color: const Color(0xFFDCEAFF),
-        borderRadius: BorderRadius.circular(5),
-      ),
-      child: Text(
-        title,
-        style: const TextStyle(
-          color: Color(0xFF1234A6),
-          fontSize: 11,
-          fontWeight: FontWeight.w600,
-        ),
-      ),
-    );
+  Widget? _contactRow(String title, String? value, {bool isPhone = false}) {
+    if (value == null) return null;
+    return isPhone
+        ? _PhoneRow(title: title, phone: value)
+        : InfoRow(title: title, value: value);
   }
 }
 
@@ -251,29 +200,16 @@ class _PhoneRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-      decoration: const BoxDecoration(
-        border: Border(bottom: BorderSide(color: Color(0xffD8E1FF))),
-      ),
+    return InfoRowFrame(
+      verticalPadding: 10,
       child: Row(
         children: [
-          Expanded(
-            child: Text(
-              title,
-              style: const TextStyle(fontSize: 13, color: Color(0xff888888)),
-            ),
-          ),
+          Expanded(child: Text(title, style: RequestDetailsStyles.rowLabel)),
           Flexible(
             child: Text(
               phone,
               textAlign: TextAlign.end,
-              style: const TextStyle(
-                fontSize: 13,
-                fontWeight: FontWeight.w600,
-                color: Color(0xff202477),
-              ),
+              style: RequestDetailsStyles.rowValue,
             ),
           ),
           SizedBox(width: 8.w),
@@ -328,11 +264,7 @@ class _CircleAction extends StatelessWidget {
         child: InkWell(
           onTap: onTap,
           customBorder: const CircleBorder(),
-          child: SizedBox(
-            width: 30,
-            height: 30,
-            child: Center(child: icon),
-          ),
+          child: SizedBox.square(dimension: 30, child: Center(child: icon)),
         ),
       ),
     );

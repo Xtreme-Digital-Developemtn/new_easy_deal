@@ -4,13 +4,13 @@ import '../../../../../main_imports.dart';
 import '../../../data/config/reply_table_columns.dart';
 import '../../view_model/request_details_cubit.dart';
 import '../../view_model/request_details_states.dart';
-import 'replies_widget.dart';
-import 'reply_units_filters.dart' show ReplyUnitsNotice;
+import 'reply_row_actions.dart';
 import 'reply_units_table.dart';
+import 'tab_status_views.dart';
 
 /// تاب "توصيات الوحدات" (request-recommendations في الويب).
-/// API: `GET requests/recommend/units/{requestId}/{brokerId}` + source و
-/// compoundScope. الوسيط بيختار وحدات ويرد بيها على الطلب.
+/// API: `GET requests/recommend/units/{requestId}/{brokerId}`. الوسيط بيختار
+/// وحدات ويرد بيها على الطلب.
 class RecommendedWidget extends StatefulWidget {
   const RecommendedWidget({super.key});
 
@@ -20,7 +20,6 @@ class RecommendedWidget extends StatefulWidget {
 
 class _RecommendedWidgetState extends State<RecommendedWidget> {
   RequestDetailsCubit get _cubit => context.read<RequestDetailsCubit>();
-  int? get _requestId => _cubit.requestDetailsModel?.data?.id;
 
   @override
   void initState() {
@@ -31,7 +30,8 @@ class _RecommendedWidgetState extends State<RecommendedWidget> {
   }
 
   void _fetch() {
-    if (_requestId != null) _cubit.getRecommendedUnits(requestId: _requestId!);
+    final requestId = _cubit.requestDetailsModel?.data?.id;
+    if (requestId != null) _cubit.getRecommendedUnits(requestId: requestId);
   }
 
   @override
@@ -39,67 +39,64 @@ class _RecommendedWidgetState extends State<RecommendedWidget> {
     return BlocBuilder<RequestDetailsCubit, RequestDetailsStates>(
       builder: (context, state) {
         final cubit = _cubit;
-        final rows = cubit.recommendedRows;
-        final loading = state is GetRecommendedLoadingState && rows.isEmpty;
-
         return Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // الطلب منتهي: رسالة "تم إكمال الطلب" ومن غير فلاتر، والجدول
-            // يفضل ظاهر لو فيه وحدات
+            // الطلب منتهي: رسالة "تم إكمال الطلب"، والجدول يفضل ظاهر لو فيه
+            // وحدات
             if (cubit.isFinished)
-              ReplyUnitsNotice(
+              TabNotice(
                 success: true,
                 title: LangKeys.requestCompletedTitle.tr(),
                 message: LangKeys.requestCompletedMessage.tr(),
               ),
-            if (loading)
-              const Padding(
-                padding: EdgeInsets.only(top: 24),
-                child: Center(child: CustomLoading()),
-              )
-            else if (state is GetRecommendedErrorState && rows.isEmpty)
-              ReplyErrorRetry(message: state.error, onRetry: _fetch)
-            else if (rows.isEmpty && !cubit.isFinished)
-              ReplyUnitsNotice(
-                title: LangKeys.noMatchingUnits.tr(),
-                message: LangKeys.noRecommendationsMessage.tr(),
-              )
-            else if (rows.isNotEmpty) ...[
-              // من غير سطر الإجمالي: كل التوصيات بتتجاب وتتعرض مرة واحدة
-              ReplyUnitsTable(
-                rows: rows,
-                columns: cubit.recommendedColumns,
-                zeroDefaultPriceKeys: ReplyTableColumns.zeroDefaultPriceKeys,
-                showDetailsColumn: false,
-                translateAccessories: true,
-                headerLabels: ReplyTableColumns.recommendationHeaderLabels,
-                coloredValues: true,
-                selectedIds: cubit.selectedRecommendedUnitIds,
-                allSelected:
-                    cubit.isAllSelected(ReplyTableKind.recommendations),
-                onToggle: (id, v) => cubit.toggleUnitSelection(
-                    ReplyTableKind.recommendations, id, v),
-                onToggleAll: (v) =>
-                    cubit.toggleAllUnits(ReplyTableKind.recommendations, v),
-              ),
-              // باقي الصفحات بتتجاب لوحدها، فبنعرض Loading لحد ما تخلص
-              if (cubit.isLoadingMoreRecommended)
-                const Padding(
-                  padding: EdgeInsets.only(top: 12),
-                  child: Center(child: CustomLoading()),
-                ),
-              ReplyActionButton(
-                disabled: cubit.isRepliedFromRecommendations,
-                loading: cubit.isSendingReply,
-                onPressed: () =>
-                    cubit.sendReply(ReplyTableKind.recommendations),
-              ),
-            ],
+            ..._buildContent(cubit, state),
             const SizedBox(height: 16),
           ],
         );
       },
     );
+  }
+
+  List<Widget> _buildContent(
+    RequestDetailsCubit cubit,
+    RequestDetailsStates state,
+  ) {
+    final rows = cubit.recommendedRows;
+
+    if (rows.isEmpty) {
+      return [
+        if (state is GetRecommendedLoadingState)
+          const TabLoading()
+        else if (state is GetRecommendedErrorState)
+          TabErrorRetry(message: state.error, onRetry: _fetch)
+        else if (!cubit.isFinished)
+          TabNotice(
+            title: LangKeys.noMatchingUnits.tr(),
+            message: LangKeys.noRecommendationsMessage.tr(),
+          ),
+      ];
+    }
+
+    const table = ReplyTableKind.recommendations;
+    return [
+      // من غير سطر الإجمالي: كل التوصيات بتتجاب وتتعرض مرة واحدة
+      ReplyUnitsTable(
+        rows: rows,
+        columns: cubit.recommendedColumns,
+        zeroDefaultPriceKeys: ReplyTableColumns.zeroDefaultPriceKeys,
+        selectedIds: cubit.selectedRecommendedUnitIds,
+        allSelected: cubit.isAllSelected(table),
+        onToggle: (id, selected) =>
+            cubit.toggleUnitSelection(table, id, selected),
+        onToggleAll: (selected) => cubit.toggleAllUnits(table, selected),
+      ),
+      if (cubit.isLoadingMoreRecommended) const TabLoading.nextPage(),
+      ReplyActionButton(
+        disabled: cubit.isRepliedFromRecommendations,
+        loading: cubit.isSendingReply,
+        onPressed: () => cubit.sendReply(table),
+      ),
+    ];
   }
 }

@@ -5,7 +5,7 @@ class Address extends StatelessWidget {
   final String address;
   @override
   Widget build(BuildContext context) {
-    return  Row(
+    return Row(
       crossAxisAlignment: CrossAxisAlignment.center,
       children: [
         SvgPicture.asset(SvgImages.location2),

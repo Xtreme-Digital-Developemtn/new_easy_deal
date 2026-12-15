@@ -1,32 +1,32 @@
-import 'package:easy_deal/features/add_property/data/config/ap_options.dart';
-import 'package:easy_deal/features/request_details/data/config/display_value.dart';
-import 'package:easy_deal/features/request_details/data/config/recommended_fields.dart';
-import 'package:easy_deal/features/request_details/data/models/request_details_model.dart';
-import 'package:easy_deal/features/request_details/presentation/views/widgets/request_section.dart';
-import 'package:easy_deal/features/request_details/presentation/views/widgets/suggestions_section.dart';
 import 'package:easy_localization/easy_localization.dart';
 
 import '../../../../../main_imports.dart';
+import '../../../../add_property/data/config/ap_options.dart';
+import '../../../data/config/display_value.dart';
+import '../../../data/config/recommended_fields.dart';
+import '../../../data/models/request_details_model.dart';
+import 'request_section.dart';
+import 'suggestion_row.dart';
 
 typedef _Kind = RecommendedFieldKind;
 
 /// صف واحد في قسم "تفاصيل العقار": حقل عادي أو حقل نعم/لا (Suggestions).
 class _Spec {
   const _Spec(this.keys, this.labelKey, [this.kind = _Kind.text])
-      : sensitive = false,
-        suggestionKey = null;
+    : sensitive = false,
+      suggestionKey = null;
 
   /// حقل حساس: بيظهر بس لصاحب الطلب أو للوسيط المعيّن
   const _Spec.sensitive(this.keys, this.labelKey, [this.kind = _Kind.text])
-      : sensitive = true,
-        suggestionKey = null;
+    : sensitive = true,
+      suggestionKey = null;
 
   /// حقل نعم/لا: بيظهر لو المفتاح موجود حتى لو قيمته false/0
   const _Spec.suggestion(String this.suggestionKey)
-      : keys = const [],
-        labelKey = '',
-        kind = _Kind.text,
-        sensitive = false;
+    : keys = const [],
+      labelKey = '',
+      kind = _Kind.text,
+      sensitive = false;
 
   /// أول مفتاح فيه قيمة هو اللي بيتعرض (الـAPI ساعات بيغيّر الاسم)
   final List<String> keys;
@@ -80,8 +80,11 @@ class PropertyDetailsSection extends StatelessWidget {
     _Spec(['unitFacing'], LangKeys.unitLocationFromTheFront, _Kind.enumLabel),
     _Spec(['unitView'], LangKeys.view, _Kind.enumLabel),
     _Spec(['unitLayoutStatus'], LangKeys.unitDivisionStatus, _Kind.enumLabel),
-    _Spec(['buildingLayoutStatus'], LangKeys.buildingDivisionStatus,
-        _Kind.enumLabel),
+    _Spec(
+      ['buildingLayoutStatus'],
+      LangKeys.buildingDivisionStatus,
+      _Kind.enumLabel,
+    ),
     _Spec(['groundStatus'], 'Ground Status', _Kind.enumLabel),
     _Spec(['groundLayoutStatus'], LangKeys.landDivisionStatus, _Kind.enumLabel),
     _Spec(['unitDesign'], LangKeys.unitDesign, _Kind.enumLabel),
@@ -91,22 +94,42 @@ class PropertyDetailsSection extends StatelessWidget {
     _Spec(['rentRecurrence'], LangKeys.rentFrequency, _Kind.enumLabel),
     _Spec(['rentDateMin'], 'Rent Date Min', _Kind.date),
     _Spec(['rentDateMax'], 'Rent Date Max', _Kind.date),
-    _Spec(['averageUnitPriceMin'], LangKeys.minimumAverageUnitPrice, _Kind.price),
-    _Spec(['averageUnitPriceMax'], LangKeys.maximumAverageUnitPrice, _Kind.price),
+    _Spec(
+      ['averageUnitPriceMin'],
+      LangKeys.minimumAverageUnitPrice,
+      _Kind.price,
+    ),
+    _Spec(
+      ['averageUnitPriceMax'],
+      LangKeys.maximumAverageUnitPrice,
+      _Kind.price,
+    ),
     // unitPriceSuggestions بيتعرض في "المالية والملاحظات" جنب سعر الوحدة
     _Spec(['unitPriceDaily'], 'Daily Unit Price', _Kind.price),
     _Spec.suggestion('unitPriceDailySuggestions'),
     _Spec(['unitPriceMonthly'], 'Monthly Unit Price', _Kind.price),
     _Spec.suggestion('unitPriceMonthlySuggestions'),
-    _Spec(['averageUnitPriceMonthlyMin'], 'Minimum Average Monthly Rent Price',
-        _Kind.price),
-    _Spec(['averageUnitPriceMonthlyMax'], 'Maximum Average Monthly Rent Price',
-        _Kind.price),
+    _Spec(
+      ['averageUnitPriceMonthlyMin'],
+      'Minimum Average Monthly Rent Price',
+      _Kind.price,
+    ),
+    _Spec(
+      ['averageUnitPriceMonthlyMax'],
+      'Maximum Average Monthly Rent Price',
+      _Kind.price,
+    ),
     _Spec.suggestion('averageUnitPriceMonthlySuggestions'),
-    _Spec(['averageUnitPriceDailyMin'], 'Minimum Average Daily Rent Price',
-        _Kind.price),
-    _Spec(['averageUnitPriceDailyMax'], 'Maximum Average Daily Rent Price',
-        _Kind.price),
+    _Spec(
+      ['averageUnitPriceDailyMin'],
+      'Minimum Average Daily Rent Price',
+      _Kind.price,
+    ),
+    _Spec(
+      ['averageUnitPriceDailyMax'],
+      'Maximum Average Daily Rent Price',
+      _Kind.price,
+    ),
     _Spec.suggestion('averageUnitPriceDailySuggestions'),
   ];
 
@@ -148,16 +171,10 @@ class PropertyDetailsSection extends StatelessWidget {
     bool canViewSensitiveAttributes,
   ) {
     final raw = attributes?.raw ?? const <String, dynamic>{};
-    final suggestions = attributes?.suggestions ?? const <String, dynamic>{};
     return [
       for (final spec in _specs)
         if (spec.isSuggestion)
-          suggestions.containsKey(spec.suggestionKey)
-              ? SuggestionRow(
-                  title: SuggestionsSection.label(spec.suggestionKey!),
-                  isYes: SuggestionsSection.isYes(suggestions[spec.suggestionKey]),
-                )
-              : null
+          SuggestionRow.optional(attributes?.suggestions, spec.suggestionKey!)
         else if (!spec.sensitive || canViewSensitiveAttributes)
           optionalInfoRow(
             title: spec.labelKey.tr(),
@@ -172,8 +189,7 @@ class PropertyDetailsSection extends StatelessWidget {
     BuildContext context,
     Attributes? attributes, {
     required bool canViewSensitiveAttributes,
-  }) =>
-      hasVisibleRows(_rows(context, attributes, canViewSensitiveAttributes));
+  }) => hasVisibleRows(_rows(context, attributes, canViewSensitiveAttributes));
 
   @override
   Widget build(BuildContext context) {

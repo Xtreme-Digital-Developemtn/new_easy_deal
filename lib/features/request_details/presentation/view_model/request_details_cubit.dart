@@ -1,281 +1,80 @@
 import 'package:easy_localization/easy_localization.dart';
-import '../../data/models/replies_model.dart';
-import '../../data/models/request_details_model.dart';
-import '../../data/models/sent_responses_model.dart';
-import '../../data/models/make_unit_model.dart';
-import '../../data/models/recommended_model.dart';
-import '../../data/models/update_status_model.dart';
-import '../../data/models/request_history_model.dart';
+
 import '../../../../core/utils/app_consts/session_cache.dart';
-import '../../../../core/errors/error_messages.dart';
-import '../../data/config/package_limit.dart';
-import '../../data/config/reply_table_columns.dart';
-import '../../data/config/reply_units_logic.dart';
-
 import '../../../../main_imports.dart';
-import '../../data/repos/request_repo.dart';
+import '../../data/models/request_history_model.dart';
+import 'reply_actions.dart';
+import 'reply_tables.dart';
+import 'request_details_base.dart';
 import 'request_details_states.dart';
+import 'request_details_types.dart';
+import 'request_permissions.dart';
+import 'request_status_actions.dart';
+import 'request_unit_lists.dart';
 
-class RequestDetailsCubit extends Cubit<RequestDetailsStates> {
-  RequestDetailsCubit(this.requestDetailsRepo)
-    : super(RequestDetailsInitState());
+export 'request_details_types.dart';
 
-  RequestDetailsRepo? requestDetailsRepo;
-  static RequestDetailsCubit get(context) => BlocProvider.of(context);
+/// كيوبت شاشة تفاصيل الطلب: تحميل الطلب، التابات، السجل، والحفظ في العقارات
+/// المباشرة. باقي المنطق متقسّم على الـmixins.
+class RequestDetailsCubit extends RequestDetailsBase
+    with
+        RequestPermissions,
+        RequestUnitLists,
+        ReplyTables,
+        RequestStatusActions,
+        ReplyActions {
+  RequestDetailsCubit(super.requestDetailsRepo);
 
-  RequestDetailsModel? requestDetailsModel;
-  UpdateStatusModel? updateStatusModel;
-  bool isUpdatingRequestStatus = false;
-  int? _parseId(dynamic v) {
-    if (v == null) return null;
-    if (v is int) return v;
-    if (v is String) return int.tryParse(v);
-    return int.tryParse(v.toString());
-  }
+  static RequestDetailsCubit get(BuildContext context) =>
+      BlocProvider.of(context);
 
+  static double averageRating(List<int> ratings) =>
+      RequestStatusActions.averageRating(ratings);
+
+  // ================= تحميل الطلب =================
   Future<void> requestDetails({required int requestId}) async {
     if (state is GetRequestDetailsLoadingState) return;
     emit(GetRequestDetailsLoadingState());
-    var result = await requestDetailsRepo!.requestDetails(requestId: requestId);
-    return result.fold(
-      (failure) {
-        emit(GetRequestDetailsErrorState(failure.errMessage));
-      },
-      (data) async {
+    final result = await requestDetailsRepo.requestDetails(
+      requestId: requestId,
+    );
+    result.fold(
+      (failure) => emit(GetRequestDetailsErrorState(failure.errMessage)),
+      (data) {
         requestDetailsModel = data;
         // لو التاب المختار مبقاش ظاهر (اتغير نوع الطلب/الدور) نرجع لنظرة عامة
-        if (!visibleTabs.contains(selectedTab)) {
-          selectedTab = RequestDetailsTab.overview;
-        }
+        selectedTab = displayedTab;
         emit(GetRequestDetailsSuccessState(data));
-        // بنجيب بيانات التابات الظاهرة بس — نفس شروط ظهورها في الويب
         loadVisibleTabsData(requestId: requestId);
       },
     );
   }
 
-  Future<void> updateRequestStatus({
-    required int requestId,
-    required String status,
-    required String userId,
-    required String unitId,
-  }) async {
-    if (isUpdatingRequestStatus) return;
-    isUpdatingRequestStatus = true;
-    emit(UpdateRequestStatusLoadingState());
-
-    var result = await requestDetailsRepo!.updateRequestStatus(
-      requestId: requestId,
-      status: status,
-      userId: userId,
-      unitId: unitId,
-    );
-
-    result.fold(
-      (failure) {
-        isUpdatingRequestStatus = false;
-        emit(UpdateRequestStatusErrorState(failure.errMessage));
-      },
-      (data) {
-        updateStatusModel = data;
-        requestDetailsModel?.data?.status = data.data?.status ?? status;
-        isUpdatingRequestStatus = false;
-        emit(UpdateRequestStatusSuccessState(data));
-      },
-    );
-  }
-
-  // ================= Make Unit (حفظ في العقارات المباشرة) =================
-  MakeUnitModel? makeUnitModel;
+  // ================= حفظ في العقارات المباشرة =================
   bool isMakingUnit = false;
 
-  // ================= متغيرات الصلاحيات (render-request.component) =================
-  // الـ role والـ type والـ status بتتقارن بعد lowercase زي ما الدليل بيقول.
-
-  String? get _requestType =>
-      requestDetailsModel?.data?.type?.trim().toLowerCase();
-  String? get _requestStatus =>
-      requestDetailsModel?.data?.status?.trim().toLowerCase();
-  String? get _ownerRole =>
-      requestDetailsModel?.data?.user?.role?.trim().toLowerCase();
-
-  /// المستخدم الحالي هو صاحب الطلب (`user.id == request.user.id`)
-  bool get isOwner {
-    final ownerId = requestDetailsModel?.data?.user?.id;
-    final currentUserId = SessionCache.userId;
-    return ownerId != null && currentUserId != null && ownerId == currentUserId;
-  }
-
-  /// `canReply = !isOwner`
-  bool get canReply => !isOwner;
-
-  /// طلبات البيع والتأجير (sell / rent_out) مفيهاش ردود ولا توصيات
-  bool get isSellType => _requestType == 'sell' || _requestType == 'rent_out';
-
-  bool get isBroker => SessionCache.role == 'broker';
-  bool get isClient => SessionCache.role == 'client';
-  bool get isFinished => _requestStatus == 'finished';
-
-  /// زرار "طلب منتهي": صاحب الطلب والحالة new أو in_processing
-  bool get canFinishRequest =>
-      isOwner && (_requestStatus == 'new' || _requestStatus == 'in_processing');
-
-  /// زرار "بدء المعالجة": وسيط والحالة new
-  bool get canStartProcessing => isBroker && _requestStatus == 'new';
-
-  /// زرار واتساب صاحب الطلب: وسيط ومش صاحب الطلب
-  bool get canWhatsAppOwner => isBroker && canReply;
-
-  /// نفس shouldHideMakeUnitButton() في الويب:
-  /// 1. صاحب الطلب: الزرار يظهر.
-  /// 2. فيه إسناد role بتاعه broker و senderId بتاعه مش المستخدم الحالي: يختفي.
-  /// 3. request.receiverRole == broker: يختفي.
-  /// 4. غير كده: يظهر.
-  /// يعني الوسيط يحفظ الطلب كوحدة بس لو العميل بعته له مباشرة.
-  bool get shouldHideMakeUnitButton {
-    if (isOwner) return false;
-    final data = requestDetailsModel?.data;
-    final currentUserId = SessionCache.userId;
-    final hasOtherBrokerSender = (data?.assignedBrokers ?? const [])
-        .whereType<Map>()
-        .any((b) =>
-            b['role']?.toString().trim().toLowerCase() == 'broker' &&
-            _parseId(b['senderId']) != currentUserId);
-    final receiverIsBroker =
-        data?.receiverRole?.trim().toLowerCase() == 'broker';
-    return hasOtherBrokerSender || receiverIsBroker;
-  }
-
-  /// "إرسال لوسطاء" ظاهر دايماً، لكن الطلب المنتهي ممنوع يتبعت
-  bool get canNavigateToAssign => !isFinished;
-
-  /// كارت "عدد الردود": `numberOfReplies`، ولو مفيش قيمة والمستخدم client
-  /// إجمالي عدد الردود من قائمة الردود، وفي غير كده 0.
-  int get repliesCountForCard {
-    final fromRequest = _parseId(requestDetailsModel?.data?.numberOfReplies);
-    if (fromRequest != null && fromRequest != 0) return fromRequest;
-    return isClient ? repliesTotalCount : 0;
-  }
-
-  /// `senderId` بتاع صف الإسناد اللي الوسيط فتح منه الطلب (من جدول الطلبات
-  /// المستلمة أو المسندة). `null` لو الطلب اتفتح من مكان تاني.
-  int? assignedBrokerSenderId;
-
-  /// البيانات الحساسة الخمسة (اسم وتليفون المالك، رقم العقار، رقم الوحدة،
-  /// العنوان التفصيلي) بتظهر لشخصين بس — نفس canViewSensitiveAttributes في
-  /// request-overview.component.ts على الويب، وبنفس الترتيب:
-  /// 1. مفيش طلب أو مفيش مستخدم مسجل دخول: تختفي.
-  /// 2. المستخدم هو صاحب الطلب: تظهر.
-  /// 3. صاحب الطلب client والصف اللي اتفتح منه الطلب هو الطلب اللي العميل
-  ///    نفسه بعته للوسيط (assignedBrokerSenderId == request.user.id): تظهر.
-  /// 4. أي حالة تانية: تختفي.
-  bool get canViewSensitiveAttributes {
-    final requestUser = requestDetailsModel?.data?.user;
-    final currentUserId = _parseId(CacheHelper.getData(key: StorageKeys.userId));
-    if (requestUser == null || currentUserId == null) return false;
-
-    final ownerId = requestUser.id;
-    if (ownerId != null && ownerId == currentUserId) return true;
-
-    final ownerRole = requestUser.role?.trim().toLowerCase();
-    if (ownerRole == 'client' &&
-        ownerId != null &&
-        assignedBrokerSenderId == ownerId) {
-      return true;
-    }
-    return false;
-  }
-
-  /// "حفظ في العقارات المباشرة": وسيط + نوع الطلب sell/rent_out + صاحب الطلب
-  /// client + shouldHideMakeUnitButton() = false
-  bool get canMakeUnit =>
-      isBroker &&
-      isSellType &&
-      _ownerRole == 'client' &&
-      !shouldHideMakeUnitButton;
-
-  Future<void> makeUnit({required int requestId, int? brokerId}) async {
+  Future<void> makeUnit({required int requestId}) async {
     if (isMakingUnit) return;
-    final int? effectiveBrokerId =
-        brokerId ?? _parseId(CacheHelper.getData(key: StorageKeys.brokerId));
-    if (effectiveBrokerId == null) {
+    final brokerId = SessionCache.brokerId;
+    if (brokerId == null) {
       emit(MakeUnitErrorState(LangKeys.brokerDataNotFound.tr()));
       return;
     }
 
     isMakingUnit = true;
     emit(MakeUnitLoadingState());
-
-    final result = await requestDetailsRepo!.makeUnit(
+    final result = await requestDetailsRepo.makeUnit(
       requestId: requestId,
-      brokerId: effectiveBrokerId,
+      brokerId: brokerId,
     );
-
-    result.fold(
-      (failure) {
-        isMakingUnit = false;
-        emit(MakeUnitErrorState(failure.errMessage));
-      },
-      (data) {
-        makeUnitModel = data;
-        isMakingUnit = false;
-        emit(MakeUnitSuccessState(data));
-        // ريفرش للطلب بعد الحفظ عشان البيانات والتابات تتحدث
-        requestDetails(requestId: requestId);
-      },
-    );
-  }
-
-  /// بيانات المرسل في كارت الاسم والتليفون (نفس getSender() في الويب):
-  /// 1. لو فيه assignedBrokerSenderId: عنصر assignedBrokers اللي senderId
-  ///    بتاعه يساوي القيمة دي.
-  /// 2. لو المستخدم هو صاحب الطلب: اسمه وتليفونه هو.
-  /// 3. غير كده: عنصر assignedBrokers اللي brokerId بتاعه يساوي brokerId
-  ///    المستخدم الحالي.
-  /// `null` لو مفيش عنصر مطابق (الاسم والتليفون بيظهروا "غير متوفر").
-  RequestSender? get sender {
-    final data = requestDetailsModel?.data;
-    if (data == null) return null;
-    final brokers = (data.assignedBrokers ?? const []).whereType<Map>();
-
-    RequestSender? fromAssignment(Map? entry) => entry == null
-        ? null
-        : RequestSender(
-            name: entry['name']?.toString(),
-            phone: entry['phone']?.toString(),
-            role: entry['role']?.toString(),
-            senderId: _parseId(entry['senderId']),
-          );
-
-    if (assignedBrokerSenderId != null) {
-      return fromAssignment(brokers
-          .where((b) => _parseId(b['senderId']) == assignedBrokerSenderId)
-          .firstOrNull);
-    }
-
-    final currentUserId = _parseId(CacheHelper.getData(key: StorageKeys.userId));
-    if (currentUserId != null && data.user?.id == currentUserId) {
-      return RequestSender(
-        name: data.user?.name,
-        phone: data.user?.phone,
-        role: data.user?.role,
-      );
-    }
-
-    final currentBrokerId =
-        _parseId(CacheHelper.getData(key: StorageKeys.brokerId));
-    if (currentBrokerId == null) return null;
-    return fromAssignment(brokers
-        .where((b) => _parseId(b['brokerId']) == currentBrokerId)
-        .firstOrNull);
-  }
-
-  /// لابل كارت الاسم بيتغير على حسب role المرسل
-  String get requestUserNameLabel {
-    final role = sender?.role?.trim().toLowerCase();
-    if (role == 'client') return LangKeys.clientName.tr();
-    if (role == 'broker') return LangKeys.brokerName.tr();
-    return LangKeys.genericName.tr();
+    isMakingUnit = false;
+    result.fold((failure) => emit(MakeUnitErrorState(failure.errMessage)), (
+      data,
+    ) {
+      emit(MakeUnitSuccessState(data));
+      // ريفرش للطلب بعد الحفظ عشان البيانات والتابات تتحدث
+      requestDetails(requestId: requestId);
+    });
   }
 
   // ================= التابات =================
@@ -291,14 +90,21 @@ class RequestDetailsCubit extends Cubit<RequestDetailsStates> {
   bool get showPendingRepliesTab => isBroker && !isSellType;
 
   List<RequestDetailsTab> get visibleTabs => [
-        RequestDetailsTab.overview,
-        if (showRecommendationsTab) RequestDetailsTab.recommendations,
-        if (showRepliesTab) RequestDetailsTab.replies,
-        if (showPendingRepliesTab) RequestDetailsTab.pendingReplies,
-      ];
+    RequestDetailsTab.overview,
+    if (showRecommendationsTab) RequestDetailsTab.recommendations,
+    if (showRepliesTab) RequestDetailsTab.replies,
+    if (showPendingRepliesTab) RequestDetailsTab.pendingReplies,
+  ];
+
+  /// التاب اللي محتواه بيتعرض فعلاً: المختار لو ظاهر للمستخدم ده، وإلا نظرة
+  /// عامة
+  RequestDetailsTab get displayedTab => visibleTabs.contains(selectedTab)
+      ? selectedTab
+      : RequestDetailsTab.overview;
 
   void changeTab(RequestDetailsTab tab) {
-    selectedTab = visibleTabs.contains(tab) ? tab : RequestDetailsTab.overview;
+    selectedTab = tab;
+    selectedTab = displayedTab;
     emit(RequestDetailsChangeTabState());
     final requestId = requestDetailsModel?.data?.id;
     if (selectedTab == RequestDetailsTab.history &&
@@ -309,7 +115,8 @@ class RequestDetailsCubit extends Cubit<RequestDetailsStates> {
     }
   }
 
-  /// بيجيب بيانات التابات الظاهرة بس، عشان ما نبعتش طلبات لتابات مخفية
+  /// بيجيب بيانات التابات الظاهرة بس (نفس شروط ظهورها في الويب)، عشان ما
+  /// نبعتش طلبات لتابات مخفية
   void loadVisibleTabsData({required int requestId}) {
     if (showRepliesTab) getReplies(requestId: requestId);
     if (showPendingRepliesTab) getSentResponses(requestId: requestId);
@@ -336,8 +143,9 @@ class RequestDetailsCubit extends Cubit<RequestDetailsStates> {
     if (isLoadingHistory) return;
     isLoadingHistory = true;
     emit(GetRequestHistoryLoadingState());
-    final result =
-        await requestDetailsRepo!.getRequestHistory(requestId: requestId);
+    final result = await requestDetailsRepo.getRequestHistory(
+      requestId: requestId,
+    );
     isLoadingHistory = false;
     result.fold(
       (failure) => emit(GetRequestHistoryErrorState(failure.errMessage)),
@@ -352,640 +160,15 @@ class RequestDetailsCubit extends Cubit<RequestDetailsStates> {
   /// ما يعرفش الطلب اتبعت لمين تاني. باقي الأحداث ظاهرة للكل.
   List<RequestHistoryItem> get visibleHistory {
     final items = requestHistory ?? const <RequestHistoryItem>[];
-    final hideAssign = isBroker && !isOwner;
-    if (!hideAssign) return items;
+    if (!isBroker || isOwner) return items;
     return items.where((e) => e.status != 'Assign').toList();
   }
 
   /// شريط "عدد الردود" فوق السجل: للوسيط بس، والعدد مجموع numberOfReplies
   /// في كل أحداث السجل.
-  int get historyRepliesCount => (requestHistory ?? const <RequestHistoryItem>[])
-      .fold(0, (sum, e) => sum + (e.numberOfReplies ?? 0));
-
-  // ================= جداول الردود / المعلقة / التوصيات =================
-  // من غير فلاتر: كل الوحدات في جدول واحد زي التوصيات.
-
-  final Set<int> selectedReplyUnitIds = {};
-  final Set<int> selectedRecommendedUnitIds = {};
-
-  /// بعد نجاح الرد الزرار بيتقفل (isReplied في الويب) — لكل تاب لوحده
-  bool isRepliedFromReplies = false;
-  bool isRepliedFromRecommendations = false;
-  bool isSendingReply = false;
-
-  /// "تم التعامل" بيختفي بعد ما العميل يضغطه في الجلسة دي
-  bool dealClicked = false;
-
-  String get _role => SessionCache.role;
-
-  // ---------- الردود ----------
-  bool get hasAnyReplies => repliesList.isNotEmpty;
-
-  /// صفوف "الردود": كل وحدات كل الردود
-  List<ReplyUnitRow> get replyRows => [
-        for (final reply in repliesList)
-          for (final unit in reply.units ?? const <Units>[])
-            if (unit.raw != null)
-              ReplyUnitRow(unit: unit.raw!, unitId: unit.id, reply: reply),
-      ];
-
-  /// أعمدة "الردود": من كل الوحدات اللي اتحملت (زي الويب) ومع شروط الدور
-  List<String> get replyColumns {
-    final units = [
-      for (final r in repliesList)
-        for (final u in r.units ?? const <Units>[])
-          if (u.raw != null) u.raw!,
-    ];
-    return [
-      for (final key in ReplyTableColumns.keysFor(ReplyTableKind.replies,
-          userRole: _role))
-        if (ReplyUnitsLogic.hasDataInColumn(units, key)) key,
-    ];
-  }
-
-  /// زرار "رد" تحت جدول الردود: المستخدم مش صاحب الطلب
-  bool get showReplyButtonInReplies => !isOwner;
-
-  /// عمود "تم التعامل": client ولسه ما ضغطش في الجلسة دي
-  bool get showDealColumn => isClient && !dealClicked;
-
-  /// عمود "الخيارات": المستخدم مش client
-  bool get showOperationsColumn => !isClient;
-
-  // ---------- الردود المعلقة ----------
-  bool get hasAnyPending => sentResponsesList.isNotEmpty;
-
-  List<ReplyUnitRow> get pendingRows => [
-        for (final item in sentResponsesList)
-          if (item.raw != null) ReplyUnitRow(unit: item.raw!, unitId: item.id),
-      ];
-
-  /// أعمدة المعلقة بتتحسب من كل الوحدات
-  List<String> get pendingColumns {
-    final units = pendingRows.map((r) => r.unit);
-    return [
-      for (final key in ReplyTableColumns.keysFor(ReplyTableKind.pendingReplies,
-          userRole: _role))
-        if (ReplyUnitsLogic.hasDataInColumn(units, key)) key,
-    ];
-  }
-
-  PendingSender pendingSenderFor(Map<String, dynamic> unit) =>
-      ReplyUnitsLogic.pendingSender(
-        unit,
-        userId: SessionCache.userId,
-        requestId: requestDetailsModel?.data?.id,
-        currentUserName: CacheHelper.getData(key: StorageKeys.userName)?.toString(),
-        currentUserPhone: CacheHelper.getData(key: StorageKeys.userPhone)?.toString(),
+  int get historyRepliesCount =>
+      (requestHistory ?? const <RequestHistoryItem>[]).fold(
+        0,
+        (sum, e) => sum + (e.numberOfReplies ?? 0),
       );
-
-  /// الخانات الخاصة في المعلقة (العنوان ورقم العقار والمشروع...) بتظهر "-"
-  /// إلا لو الوحدة بتاعة الوسيط أو وحدة مطور هو اللي بعتها
-  bool canSeePendingCell(Map<String, dynamic> unit, String key) =>
-      ReplyUnitsLogic.canSeePendingCell(
-        unit,
-        key,
-        userId: SessionCache.userId,
-        requestId: requestDetailsModel?.data?.id,
-      );
-
-  // ---------- التوصيات ----------
-  List<ReplyUnitRow> get recommendedRows => [
-        for (final item in recommendedList)
-          if (item.raw != null) ReplyUnitRow(unit: item.raw!, unitId: item.id),
-      ];
-
-  /// أعمدة التوصيات: الصفر بيتحسب فاضي هنا زي الويب
-  List<String> get recommendedColumns {
-    final units = recommendedRows.map((r) => r.unit);
-    return [
-      for (final key in ReplyTableColumns.keysFor(
-          ReplyTableKind.recommendations,
-          userRole: _role))
-        // أعمدة الأسعار التلاتة بتظهر دايماً حتى لو كلها فاضية ("0 جنيه مصري")
-        if (ReplyTableColumns.zeroDefaultPriceKeys.contains(key) ||
-            ReplyUnitsLogic.hasDataInColumn(units, key, zeroIsEmpty: true))
-          key,
-    ];
-  }
-
-  // ---------- الاختيار ----------
-  void toggleUnitSelection(ReplyTableKind table, int unitId, bool selected) {
-    final set = table == ReplyTableKind.recommendations
-        ? selectedRecommendedUnitIds
-        : selectedReplyUnitIds;
-    selected ? set.add(unitId) : set.remove(unitId);
-    emit(ReplyUnitsChangedState());
-  }
-
-  /// "اختيار الكل" بيختار كل وحدات الجدول
-  void toggleAllUnits(ReplyTableKind table, bool selected) {
-    final isRecommended = table == ReplyTableKind.recommendations;
-    final set =
-        isRecommended ? selectedRecommendedUnitIds : selectedReplyUnitIds;
-    final rows = isRecommended ? recommendedRows : replyRows;
-    set.clear();
-    if (selected) set.addAll(rows.map((r) => r.unitId).whereType<int>());
-    emit(ReplyUnitsChangedState());
-  }
-
-  bool isAllSelected(ReplyTableKind table) {
-    final isRecommended = table == ReplyTableKind.recommendations;
-    final rows = isRecommended ? recommendedRows : replyRows;
-    final set =
-        isRecommended ? selectedRecommendedUnitIds : selectedReplyUnitIds;
-    return rows.isNotEmpty && set.length == rows.length;
-  }
-
-  // ---------- إرسال الرد ----------
-  String _packageLimitMessage(String serviceKey) => LangKeys.packageLimitExhausted
-      .tr(namedArgs: {'service': serviceKey.tr()});
-
-  /// بيبعت الوحدات المختارة كرد (`POST request/replies`). الـ senderId من
-  /// getSender().senderId — يعني اللي بعت الطلب للوسيط ده.
-  Future<void> sendReply(ReplyTableKind table) async {
-    final isRecommended = table == ReplyTableKind.recommendations;
-    if (isSendingReply) return;
-    if (isRecommended ? isRepliedFromRecommendations : isRepliedFromReplies) {
-      return;
-    }
-    final requestId = requestDetailsModel?.data?.id;
-    final brokerId = SessionCache.brokerId;
-    final unitIds = (isRecommended
-            ? selectedRecommendedUnitIds
-            : selectedReplyUnitIds)
-        .toList();
-    if (requestId == null || brokerId == null) {
-      emit(RequestDetailsActionErrorState(LangKeys.brokerDataNotFound.tr()));
-      return;
-    }
-    if (unitIds.isEmpty) {
-      emit(RequestDetailsActionErrorState(LangKeys.selectUnitsToReply.tr()));
-      return;
-    }
-
-    isSendingReply = true;
-    emit(SendReplyLoadingState());
-    final result = await requestDetailsRepo!.sendRequestReply(
-      requestId: requestId,
-      brokerId: brokerId,
-      senderId: sender?.senderId,
-      unitIds: unitIds,
-    );
-    isSendingReply = false;
-    result.fold(
-      (failure) {
-        emit(RequestDetailsActionErrorState(
-          PackageLimit.isExhausted(failure.errMessage)
-              ? _packageLimitMessage(LangKeys.serviceReplies)
-              : localizeErrorMessage(failure.errMessage),
-        ));
-      },
-      (_) {
-        if (isRecommended) {
-          isRepliedFromRecommendations = true;
-        } else {
-          isRepliedFromReplies = true;
-        }
-        emit(RequestDetailsActionSuccessState(
-            LangKeys.replySentSuccessfully.tr()));
-      },
-    );
-  }
-
-  // ---------- "تم التعامل" + التقييم ----------
-  /// العميل بيضغط "تم التعامل" على رد: الطلب بيتحول لـ finished وبتتفتح
-  /// نافذة تقييم الوسيط اللي بعت الرد.
-  Future<void> finishDeal({required int? replyBrokerId}) async {
-    final data = requestDetailsModel?.data;
-    final userId = SessionCache.userId;
-    if (data?.id == null || userId == null || isUpdatingRequestStatus) return;
-    isUpdatingRequestStatus = true;
-    final result = await requestDetailsRepo!.updateRequestStatus(
-      requestId: data!.id!,
-      status: 'finished',
-      userId: '$userId',
-      unitId: '${data.id}',
-    );
-    isUpdatingRequestStatus = false;
-    result.fold(
-      (failure) => emit(RequestDetailsActionErrorState(
-          localizeErrorMessage(failure.errMessage))),
-      (model) {
-        dealClicked = true;
-        data.status = model.data?.status ?? 'finished';
-        emit(UpdateRequestStatusSuccessState(model));
-        if (replyBrokerId != null) emit(ShowRateBrokerState(replyBrokerId));
-      },
-    );
-  }
-
-  /// التقييم = متوسط الأربع بنود مقرّب لرقمين عشريين (rating.component)
-  static double averageRating(List<int> ratings) {
-    if (ratings.isEmpty) return 0;
-    final avg = ratings.reduce((a, b) => a + b) / ratings.length;
-    return (avg * 100).round() / 100;
-  }
-
-  Future<void> rateBroker({
-    required int brokerId,
-    required List<int> ratings,
-  }) async {
-    final userId = SessionCache.userId;
-    if (userId == null) return;
-    final result = await requestDetailsRepo!.rateBroker(
-      userId: userId,
-      ratedId: brokerId,
-      rate: averageRating(ratings),
-    );
-    result.fold(
-      (_) => emit(RequestDetailsActionErrorState(LangKeys.ratingFailed.tr())),
-      (_) => emit(
-          RequestDetailsActionSuccessState(LangKeys.ratingSubmitted.tr())),
-    );
-  }
-
-  // ---------- الخيارات (للمستخدم اللي مش client) ----------
-  Future<void> archiveReply(int replyId) async {
-    final result =
-        await requestDetailsRepo!.archiveRequestReply(replyId: replyId);
-    result.fold(
-      (_) => emit(
-          RequestDetailsActionErrorState(LangKeys.errorArchivingReply.tr())),
-      (_) {
-        emit(RequestDetailsActionSuccessState(
-            LangKeys.replyArchivedSuccessfully.tr()));
-        final requestId = requestDetailsModel?.data?.id;
-        if (requestId != null) getReplies(requestId: requestId);
-      },
-    );
-  }
-
-  /// "إنشاء طلب" من وحدة: بيعمل طلب جديد ويفتح شاشة إسناده
-  Future<void> makeRequestFromUnit(int unitId) async {
-    final brokerId = SessionCache.brokerId;
-    if (brokerId == null) {
-      emit(RequestDetailsActionErrorState(LangKeys.brokerDataNotFound.tr()));
-      return;
-    }
-    final result = await requestDetailsRepo!
-        .makeRequestFromUnit(unitId: unitId, brokerId: brokerId);
-    result.fold(
-      (_) => emit(
-          RequestDetailsActionErrorState(LangKeys.errorMakingRequest.tr())),
-      (newRequestId) {
-        if (newRequestId == null) {
-          emit(RequestDetailsActionErrorState(
-              LangKeys.errorMakingRequest.tr()));
-        } else {
-          emit(OpenAssignForNewRequestState(newRequestId));
-        }
-      },
-    );
-  }
-
-  // ================= Sent Responses (الردود المعلقة) - تحميل الكل =================
-  SentResponsesModel? sentResponsesModel;
-  List<SentResponseItem> sentResponsesList = [];
-  int sentResponsesLimit = 10;
-  int sentResponsesOffset = 0;
-  int sentResponsesTotalCount = 0;
-  bool sentResponsesHasMore = true;
-  bool isLoadingMoreSentResponses = false;
-
-  /// رقم آخر تحميل للمعلقة: التحميل الأحدث بيلغي القديم (زي التوصيات)
-  int _sentResponsesLoadId = 0;
-
-  /// بيجيب **كل** الردود المعلقة صفحة ورا صفحة لحد ما يوصل لـ `count`، وكل
-  /// صفحة بتظهر أول ما توصل (زي التوصيات).
-  ///
-  /// [isLoadMore] متساب عشان التوافق: كل الصفحات بتتجاب لوحدها.
-  Future<void> getSentResponses({
-    required int requestId,
-    int? senderId,
-    int? brokerId,
-    bool isLoadMore = false,
-    int? limit,
-  }) async {
-    if (isLoadMore) return;
-    final int pageSize = limit ?? sentResponsesLimit;
-    // الردود المعلقة بتتجاب بـ requestId و brokerId و senderId، والـ senderId
-    // هو assignedBrokerSenderId لو موجود، وإلا user.id (request-pending-replies)
-    final int? sender =
-        senderId ?? assignedBrokerSenderId ?? SessionCache.userId;
-    final int? broker = brokerId ?? SessionCache.brokerId;
-    // الويب ما بيبعتش الطلب لو أي واحد من التلاتة ناقص
-    if (sender == null || broker == null) return;
-
-    final loadId = ++_sentResponsesLoadId;
-    sentResponsesOffset = 0;
-    sentResponsesHasMore = true;
-    sentResponsesList = [];
-    sentResponsesTotalCount = 0;
-    isLoadingMoreSentResponses = false;
-    emit(GetSentResponsesLoadingState());
-
-    final items = <SentResponseItem>[];
-    final seenIds = <int>{};
-    var offset = 0;
-    var isFirstPage = true;
-
-    while (true) {
-      final result = await requestDetailsRepo!.getSentResponses(
-        requestId: requestId,
-        senderId: sender,
-        brokerId: broker,
-        limit: pageSize,
-        offset: offset,
-      );
-      if (loadId != _sentResponsesLoadId || isClosed) return;
-
-      final keepGoing = result.fold(
-        (failure) {
-          isLoadingMoreSentResponses = false;
-          sentResponsesHasMore = false;
-          emit(isFirstPage
-              ? GetSentResponsesErrorState(failure.errMessage)
-              // اللي اتجاب قبل كده بيفضل ظاهر
-              : GetSentResponsesLoadMoreErrorState(failure.errMessage));
-          return false;
-        },
-        (data) {
-          sentResponsesModel = data;
-          final newItems = data.data ?? const <SentResponseItem>[];
-          offset += newItems.length;
-          for (final item in newItems) {
-            if (item.id == null || seenIds.add(item.id!)) items.add(item);
-          }
-          final total = data.count ?? data.totalCount ?? 0;
-          sentResponsesList = List.of(items);
-          sentResponsesOffset = offset;
-          sentResponsesTotalCount = total > 0 ? total : items.length;
-          sentResponsesHasMore = newItems.isNotEmpty &&
-              (total > 0 ? offset < total : newItems.length >= pageSize);
-          isLoadingMoreSentResponses = sentResponsesHasMore;
-          emit(isFirstPage
-              ? GetSentResponsesSuccessState(data)
-              : GetSentResponsesLoadMoreSuccessState(data));
-          return sentResponsesHasMore;
-        },
-      );
-      if (!keepGoing) return;
-      isFirstPage = false;
-    }
-  }
-
-  Future<void> loadMoreSentResponses({
-    required int requestId,
-    int? senderId,
-    int? brokerId,
-  }) =>
-      getSentResponses(
-          requestId: requestId, senderId: senderId, brokerId: brokerId);
-
-  Future<void> refreshSentResponses({
-    required int requestId,
-    int? senderId,
-    int? brokerId,
-  }) =>
-      getSentResponses(
-          requestId: requestId, senderId: senderId, brokerId: brokerId);
-
-  // ================= Replies (request/replies) - تحميل الكل =================
-  RepliesModel? repliesModel;
-  List<ReplyData> repliesList = [];
-  List<Units> repliesUnitsFlat = [];
-  int repliesLimit = 10;
-  int repliesOffset = 0;
-  int repliesTotalCount = 0;
-  bool repliesHasMore = true;
-  bool isLoadingMoreReplies = false;
-
-  /// رقم آخر تحميل للردود: التحميل الأحدث بيلغي القديم (زي التوصيات)
-  int _repliesLoadId = 0;
-
-  /// بيجيب **كل** الردود صفحة ورا صفحة لحد ما يوصل لـ `count`، وكل صفحة
-  /// بتظهر أول ما توصل (زي التوصيات).
-  ///
-  /// [isLoadMore] متساب عشان التوافق: كل الصفحات بتتجاب لوحدها.
-  Future<void> getReplies({
-    required int requestId,
-    int? brokerId,
-    int? senderId,
-    bool isLoadMore = false,
-    int? limit,
-  }) async {
-    if (isLoadMore) return;
-    final int pageSize = limit ?? repliesLimit;
-    // request-replies: الوسيط بيشوف ردوده هو بس (فلتر brokerId = user.brokerId)،
-    // والعميل أو صاحب الطلب بيشوف كل الردود من غير فلتر.
-    final int? broker = isBroker ? (brokerId ?? SessionCache.brokerId) : null;
-    final int? sender = senderId;
-
-    final loadId = ++_repliesLoadId;
-    repliesOffset = 0;
-    repliesHasMore = true;
-    repliesList = [];
-    repliesUnitsFlat = [];
-    repliesTotalCount = 0;
-    isLoadingMoreReplies = false;
-    emit(GetRepliesLoadingState());
-
-    final items = <ReplyData>[];
-    final seenIds = <int>{};
-    var offset = 0;
-    var isFirstPage = true;
-
-    while (true) {
-      final result = await requestDetailsRepo!.getReplies(
-        requestId: requestId,
-        brokerId: broker,
-        senderId: sender,
-        limit: pageSize,
-        offset: offset,
-      );
-      if (loadId != _repliesLoadId || isClosed) return;
-
-      final keepGoing = result.fold(
-        (failure) {
-          isLoadingMoreReplies = false;
-          repliesHasMore = false;
-          emit(isFirstPage
-              ? GetRepliesErrorState(failure.errMessage)
-              // اللي اتجاب قبل كده بيفضل ظاهر
-              : GetRepliesLoadMoreErrorState(failure.errMessage));
-          return false;
-        },
-        (data) {
-          repliesModel = data;
-          final newItems = data.data ?? const <ReplyData>[];
-          offset += newItems.length;
-          for (final item in newItems) {
-            if (item.id == null || seenIds.add(item.id!)) items.add(item);
-          }
-          final total = data.count ?? 0;
-          repliesList = List.of(items);
-          repliesUnitsFlat =
-              repliesList.expand((e) => e.units ?? <Units>[]).toList();
-          repliesOffset = offset;
-          repliesTotalCount = total > 0 ? total : items.length;
-          repliesHasMore = newItems.isNotEmpty &&
-              (total > 0 ? offset < total : newItems.length >= pageSize);
-          isLoadingMoreReplies = repliesHasMore;
-          emit(isFirstPage
-              ? GetRepliesSuccessState(data)
-              : GetRepliesLoadMoreSuccessState(data));
-          return repliesHasMore;
-        },
-      );
-      if (!keepGoing) return;
-      isFirstPage = false;
-    }
-  }
-
-  Future<void> loadMoreReplies({required int requestId, int? brokerId}) =>
-      getReplies(requestId: requestId, brokerId: brokerId);
-
-  Future<void> refreshReplies({required int requestId, int? brokerId}) =>
-      getReplies(requestId: requestId, brokerId: brokerId);
-
-  // ================= Recommended (requests/recommend/units) Pagination - نفس الطريقة =================
-  RecommendedModel? recommendedModel;
-  List<RecommendedData> recommendedList = [];
-  int recommendedLimit = 10;
-  int recommendedOffset = 0;
-  int recommendedTotalCount = 0;
-  bool recommendedHasMore = true;
-  bool isLoadingMoreRecommended = false;
-
-  /// رقم آخر تحميل للتوصيات. فتح الصفحة وفتح التاب بينادوا التحميل ورا بعض،
-  /// فالتحميل الأحدث بيلغي القديم بدل ما الاتنين يكتبوا في نفس الليستة (كانوا
-  /// بيكرروا وحدات أو يقفوا في النص فالجدول يطلع ناقص).
-  int _recommendedLoadId = 0;
-
-  /// بيجيب **كل** التوصيات: صفحة ورا صفحة (limit 10 زي الويب) لحد ما يوصل
-  /// لـ `count`، وكل صفحة بتظهر أول ما توصل. الويب بيعرض نفس الوحدات بس
-  /// مقسّمة على صفحات.
-  ///
-  /// [isLoadMore] متساب عشان التوافق: كل الصفحات بتتجاب لوحدها فمالوش لازمة.
-  Future<void> getRecommendedUnits({
-    required int requestId,
-    int? brokerId,
-    bool isLoadMore = false,
-    int? limit,
-  }) async {
-    if (isLoadMore) return;
-    final int pageSize = limit ?? recommendedLimit;
-    // brokerId بتاع الوسيط الحالي في الـ path. من غيره مفيش توصيات نجيبها
-    // (قبل كده كان بيبعت 1 كـ fallback فيجيب توصيات وسيط تاني).
-    final int? broker = brokerId ?? SessionCache.brokerId;
-    if (broker == null) return;
-
-    final loadId = ++_recommendedLoadId;
-    recommendedOffset = 0;
-    recommendedHasMore = true;
-    recommendedList = [];
-    recommendedTotalCount = 0;
-    isLoadingMoreRecommended = false;
-    emit(GetRecommendedLoadingState());
-
-    final items = <RecommendedData>[];
-    final seenIds = <int>{};
-    var offset = 0;
-    var isFirstPage = true;
-
-    while (true) {
-      final result = await requestDetailsRepo!.getRecommendedUnits(
-        requestId: requestId,
-        brokerId: broker,
-        limit: pageSize,
-        offset: offset,
-        // من غير فلاتر: كل التوصيات في جدول واحد زي الويب
-      );
-      // تحميل أحدث بدأ (أو الصفحة اتقفلت): سيب النتيجة دي
-      if (loadId != _recommendedLoadId || isClosed) return;
-
-      final keepGoing = result.fold(
-        (failure) {
-          isLoadingMoreRecommended = false;
-          recommendedHasMore = false;
-          // توصيات المطورين بتترفض لما عمليات الباقة تخلص: نفضّي القائمة ونقول ليه
-          if (PackageLimit.isExhausted(failure.errMessage)) {
-            recommendedList = [];
-            recommendedTotalCount = 0;
-            emit(GetRecommendedErrorState(_packageLimitMessage(
-                LangKeys.serviceDeveloperRecommendations)));
-          } else if (isFirstPage) {
-            emit(GetRecommendedErrorState(failure.errMessage));
-          } else {
-            // اللي اتجاب قبل كده بيفضل ظاهر
-            emit(GetRecommendedLoadMoreErrorState(failure.errMessage));
-          }
-          return false;
-        },
-        (data) {
-          recommendedModel = data;
-          final newItems = data.data ?? const <RecommendedData>[];
-          offset += newItems.length;
-          for (final item in newItems) {
-            // نفس الوحدة مش بتتكرر لو السيرفر رجّعها في صفحتين
-            if (item.id == null || seenIds.add(item.id!)) items.add(item);
-          }
-          final total = data.count ?? 0;
-          recommendedList = List.of(items);
-          recommendedOffset = offset;
-          recommendedTotalCount = total > 0 ? total : items.length;
-          recommendedHasMore = newItems.isNotEmpty &&
-              (total > 0 ? offset < total : newItems.length >= pageSize);
-          isLoadingMoreRecommended = recommendedHasMore;
-          emit(isFirstPage
-              ? GetRecommendedSuccessState(data)
-              : GetRecommendedLoadMoreSuccessState(data));
-          return recommendedHasMore;
-        },
-      );
-      if (!keepGoing) return;
-      isFirstPage = false;
-    }
-  }
-
-  Future<void> loadMoreRecommended({
-    required int requestId,
-    int? brokerId,
-  }) =>
-      getRecommendedUnits(requestId: requestId, brokerId: brokerId);
-
-  Future<void> refreshRecommended({
-    required int requestId,
-    int? brokerId,
-  }) =>
-      getRecommendedUnits(requestId: requestId, brokerId: brokerId);
 }
-
-/// المرسل اللي بيتعرض في كارت الاسم والتليفون في رأس صفحة الطلب
-class RequestSender {
-  const RequestSender({this.name, this.phone, this.role, this.senderId});
-
-  final String? name;
-  final String? phone;
-  final String? role;
-
-  /// `senderId` بتاع عنصر الإسناد — بيتبعت مع الرد من تاب التوصيات.
-  /// `null` لما المرسل هو صاحب الطلب نفسه (مش عنصر إسناد).
-  final int? senderId;
-}
-
-/// صف واحد في جداول الردود/المعلقة/التوصيات: وحدة + الرد اللي هي جواه
-class ReplyUnitRow {
-  const ReplyUnitRow({required this.unit, this.unitId, this.reply});
-
-  /// الـjson الخام للوحدة
-  final Map<String, dynamic> unit;
-  final int? unitId;
-
-  /// الرد (في تاب "الردود" بس): اسم وتليفون الوسيط، userId، id الرد
-  final ReplyData? reply;
-}
-
-/// تابات شاشة الطلب بنفس ترتيب الويب
-enum RequestDetailsTab { overview, recommendations, history, replies, pendingReplies }

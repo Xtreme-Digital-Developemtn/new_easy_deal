@@ -6,21 +6,14 @@ class RepliesModel {
   List<ReplyData>? data;
   int? count;
 
-  RepliesModel({
-    this.status,
-    this.message,
-    this.data,
-    this.count,
-  });
+  RepliesModel({this.status, this.message, this.data, this.count});
 
   RepliesModel.fromJson(Map<String, dynamic> json) {
     status = json['status'];
     message = json['message'];
 
     if (json['data'] != null) {
-      data = (json['data'] as List)
-          .map((e) => ReplyData.fromJson(e))
-          .toList();
+      data = (json['data'] as List).map((e) => ReplyData.fromJson(e)).toList();
     }
 
     count = json['count'];
@@ -78,9 +71,7 @@ class ReplyData {
     userId = json['userId'];
 
     if (json['units'] != null) {
-      units = (json['units'] as List)
-          .map((e) => Units.fromJson(e))
-          .toList();
+      units = (json['units'] as List).map((e) => Units.fromJson(e)).toList();
     }
   }
 
@@ -246,13 +237,9 @@ class Units {
     unitNumber = json['unitNumber'];
     floor = json['floor'];
 
-    area = json['area'] != null
-        ? Area.fromJson(json['area'])
-        : null;
+    area = json['area'] != null ? Area.fromJson(json['area']) : null;
 
-    city = json['city'] != null
-        ? City.fromJson(json['city'])
-        : null;
+    city = json['city'] != null ? City.fromJson(json['city']) : null;
 
     subArea = json['subArea'] != null
         ? SubArea.fromJson(json['subArea'])
@@ -287,17 +274,13 @@ class Units {
 
     paymentSystem = json['paymentSystem'];
 
-    pricePerMeterInInstallment =
-    json['pricePerMeterInInstallment'];
+    pricePerMeterInInstallment = json['pricePerMeterInInstallment'];
 
-    pricePerMeterInCash =
-    json['pricePerMeterInCash'];
+    pricePerMeterInCash = json['pricePerMeterInCash'];
 
-    totalPriceInInstallment =
-    json['totalPriceInInstallment'];
+    totalPriceInInstallment = json['totalPriceInInstallment'];
 
-    totalPriceInCash =
-    json['totalPriceInCash'];
+    totalPriceInCash = json['totalPriceInCash'];
 
     advertisers = json['advertisers'] != null
         ? List<dynamic>.from(json['advertisers'])
@@ -306,23 +289,18 @@ class Units {
     isArchived = json['isArchived'];
 
     additionalDetails = json['additionalDetails'] != null
-        ? AdditionalDetails.fromJson(
-      json['additionalDetails'],
-    )
+        ? AdditionalDetails.fromJson(json['additionalDetails'])
         : null;
 
     if (json['otherAccessories'] != null) {
-      otherAccessories =
-      List<String>.from(json['otherAccessories']);
+      otherAccessories = List<String>.from(json['otherAccessories']);
     }
 
     modelId = json['modelId'];
 
     brokerId = json['brokerId'];
 
-    broker = json['broker'] != null
-        ? Broker.fromJson(json['broker'])
-        : null;
+    broker = json['broker'] != null ? Broker.fromJson(json['broker']) : null;
 
     brokerUserId = json['broker_user_id'];
     brokerUserFullName = json['broker_user_full_name'];
@@ -389,24 +367,19 @@ class Units {
 
       'paymentSystem': paymentSystem,
 
-      'pricePerMeterInInstallment':
-      pricePerMeterInInstallment,
+      'pricePerMeterInInstallment': pricePerMeterInInstallment,
 
-      'pricePerMeterInCash':
-      pricePerMeterInCash,
+      'pricePerMeterInCash': pricePerMeterInCash,
 
-      'totalPriceInInstallment':
-      totalPriceInInstallment,
+      'totalPriceInInstallment': totalPriceInInstallment,
 
-      'totalPriceInCash':
-      totalPriceInCash,
+      'totalPriceInCash': totalPriceInCash,
 
       'advertisers': advertisers,
 
       'isArchived': isArchived,
 
-      'additionalDetails':
-      additionalDetails?.toJson(),
+      'additionalDetails': additionalDetails?.toJson(),
 
       'otherAccessories': otherAccessories,
 
@@ -431,8 +404,7 @@ class Units {
 
       'gallery': gallery,
 
-      'replyLog':
-      replyLog?.map((e) => e.toJson()).toList(),
+      'replyLog': replyLog?.map((e) => e.toJson()).toList(),
     };
   }
 }

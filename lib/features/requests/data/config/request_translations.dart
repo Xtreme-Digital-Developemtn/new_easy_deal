@@ -30,16 +30,26 @@ class RequestTranslations {
   };
 
   static const Map<String, _Label> _specializationScope = {
-    'Purchase Sell Outside Compound':
-        _Label('شراء/بيع خارج الكمبوند', 'Purchase / Sell Outside Compound'),
-    'Primary Inside Compound':
-        _Label('برايمرى داخل كمبوند', 'Primary Inside Compound'),
-    'Resale Inside Compound':
-        _Label('ريسيل داخل كمبوند', 'Resale Inside Compound'),
-    'Rentals Outside Compound':
-        _Label('ايجارات خارج كمبوند', 'Rentals Outside Compound'),
-    'Rentals Inside Compound':
-        _Label('ايجارات داخل كمبوند', 'Rentals Inside Compound'),
+    'Purchase Sell Outside Compound': _Label(
+      'شراء/بيع خارج الكمبوند',
+      'Purchase / Sell Outside Compound',
+    ),
+    'Primary Inside Compound': _Label(
+      'برايمرى داخل كمبوند',
+      'Primary Inside Compound',
+    ),
+    'Resale Inside Compound': _Label(
+      'ريسيل داخل كمبوند',
+      'Resale Inside Compound',
+    ),
+    'Rentals Outside Compound': _Label(
+      'ايجارات خارج كمبوند',
+      'Rentals Outside Compound',
+    ),
+    'Rentals Inside Compound': _Label(
+      'ايجارات داخل كمبوند',
+      'Rentals Inside Compound',
+    ),
   };
 
   static const Map<String, _Label> _unit = {
@@ -51,7 +61,9 @@ class RequestTranslations {
     'Warehouse_lands': _Label('أراضي مخازن', 'Warehouse Lands'),
     'Factory_lands': _Label('أراضي مصانع', 'Factory Lands'),
     'Commercial_administrative_buildings': _Label(
-        'مباني تجارية إدارية', 'Commercial & Administrative Buildings'),
+      'مباني تجارية إدارية',
+      'Commercial & Administrative Buildings',
+    ),
     'Commercial_stores': _Label('محلات تجارية', 'Commercial Stores'),
     'Medical_clinics': _Label('عيادات طبية', 'Medical Clinics'),
     'Administrative_units': _Label('وحدات إدارية', 'Administrative Units'),
@@ -67,8 +79,10 @@ class RequestTranslations {
     'Studios': _Label('استوديو', 'Studios'),
     'Penthouses': _Label('بنت هاوس', 'Penthouses'),
     'Residential_lands': _Label('أراضي سكنية', 'Residential Lands'),
-    'Commercial_administrative_lands':
-        _Label('أراضي تجارية إدارية', 'Commercial & Administrative Lands'),
+    'Commercial_administrative_lands': _Label(
+      'أراضي تجارية إدارية',
+      'Commercial & Administrative Lands',
+    ),
   };
 
   static String type(dynamic raw, bool isArabic) =>
@@ -90,11 +104,7 @@ class RequestTranslations {
 
   /// القيمة غير المعروفة بترجع زي ما هي: أفضل من خانة فاضية، وبتبان في
   /// التست إن فيه قيمة جديدة من السيرفر محتاجة تتضاف هنا.
-  static String _lookup(
-    Map<String, _Label> map,
-    dynamic raw,
-    bool isArabic,
-  ) {
+  static String _lookup(Map<String, _Label> map, dynamic raw, bool isArabic) {
     if (raw == null) return '';
     final key = raw.toString();
     final hit = map[key] ?? _normalized(map)[_normalize(key)];

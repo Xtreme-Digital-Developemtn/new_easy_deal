@@ -154,10 +154,7 @@ class LocationModel {
   final City city;
   final List<AreaModel> areas;
 
-  LocationModel({
-    required this.city,
-    required this.areas,
-  });
+  LocationModel({required this.city, required this.areas});
 
   factory LocationModel.fromJson(Map<dynamic, dynamic>? json) {
     return LocationModel(
@@ -174,11 +171,7 @@ class City {
   final dynamic nameEn;
   final dynamic nameAr;
 
-  City({
-    required this.id,
-    required this.nameEn,
-    required this.nameAr,
-  });
+  City({required this.id, required this.nameEn, required this.nameAr});
 
   factory City.fromJson(Map<dynamic, dynamic>? json) {
     return City(
@@ -193,10 +186,7 @@ class AreaModel {
   final Area area;
   final List<SubArea> subAreas;
 
-  AreaModel({
-    required this.area,
-    required this.subAreas,
-  });
+  AreaModel({required this.area, required this.subAreas});
 
   factory AreaModel.fromJson(Map<dynamic, dynamic>? json) {
     return AreaModel(
@@ -213,11 +203,7 @@ class Area {
   final dynamic nameEn;
   final dynamic nameAr;
 
-  Area({
-    required this.id,
-    required this.nameEn,
-    required this.nameAr,
-  });
+  Area({required this.id, required this.nameEn, required this.nameAr});
 
   factory Area.fromJson(Map<dynamic, dynamic>? json) {
     return Area(
@@ -257,16 +243,10 @@ class OtherSubArea {
   final dynamic id;
   final dynamic name;
 
-  OtherSubArea({
-    required this.id,
-    required this.name,
-  });
+  OtherSubArea({required this.id, required this.name});
 
   factory OtherSubArea.fromJson(Map<dynamic, dynamic>? json) {
-    return OtherSubArea(
-      id: json?['id'] ?? 0,
-      name: json?['name'] ?? '',
-    );
+    return OtherSubArea(id: json?['id'] ?? 0, name: json?['name'] ?? '');
   }
 }
 
@@ -315,8 +295,7 @@ class RequestAttributes {
       finishingStatus: json?['finishingStatus'] ?? '',
       deliveryStatus: json?['deliveryStatus'] ?? '',
       notes: json?['notes'] ?? '',
-      otherAccessories:
-      List<dynamic>.from(json?['otherAccessories'] ?? []),
+      otherAccessories: List<dynamic>.from(json?['otherAccessories'] ?? []),
       paymentMethod: json?['paymentMethod'] ?? '',
       averageUnitPriceMin: json?['averageUnitPriceMin'] ?? '',
       averageUnitPriceMax: json?['averageUnitPriceMax'] ?? '',

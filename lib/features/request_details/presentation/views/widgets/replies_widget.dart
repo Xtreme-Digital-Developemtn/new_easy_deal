@@ -1,13 +1,13 @@
 import 'package:easy_localization/easy_localization.dart';
 
-import '../../../../../core/utils/app_consts/session_cache.dart';
-import '../../../../../core/utils/contact_launcher.dart';
 import '../../../../../main_imports.dart';
 import '../../../data/config/reply_table_columns.dart';
 import '../../view_model/request_details_cubit.dart';
 import '../../view_model/request_details_states.dart';
-import 'reply_units_filters.dart' show ReplyUnitsNotice;
+import 'reply_row_actions.dart';
+import 'reply_table_cells.dart';
 import 'reply_units_table.dart';
+import 'tab_status_views.dart';
 
 /// تاب "الردود" (request-replies في الويب): كل الوحدات اللي اتبعتت كرد على
 /// الطلب من غير فلاتر، وأعمدة بتظهر حسب البيانات والدور.
@@ -20,20 +20,18 @@ class RepliesWidget extends StatefulWidget {
 
 class _RepliesWidgetState extends State<RepliesWidget> {
   RequestDetailsCubit get _cubit => context.read<RequestDetailsCubit>();
-  int? get _requestId => _cubit.requestDetailsModel?.data?.id;
 
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (_cubit.repliesList.isEmpty && _requestId != null) {
-        _cubit.getReplies(requestId: _requestId!);
-      }
+      if (!_cubit.hasAnyReplies) _fetch();
     });
   }
 
-  void _retry() {
-    if (_requestId != null) _cubit.getReplies(requestId: _requestId!);
+  void _fetch() {
+    final requestId = _cubit.requestDetailsModel?.data?.id;
+    if (requestId != null) _cubit.getReplies(requestId: requestId);
   }
 
   @override
@@ -42,86 +40,23 @@ class _RepliesWidgetState extends State<RepliesWidget> {
       builder: (context, state) {
         final cubit = _cubit;
 
-        if (state is GetRepliesLoadingState && cubit.repliesList.isEmpty) {
-          return const Padding(
-            padding: EdgeInsets.only(top: 24),
-            child: Center(child: CustomLoading()),
-          );
-        }
-        if (state is GetRepliesErrorState && cubit.repliesList.isEmpty) {
-          return _ErrorRetry(message: state.error, onRetry: _retry);
-        }
         if (!cubit.hasAnyReplies) {
-          return ReplyUnitsNotice(
-            title: LangKeys.noRepliesAvailable.tr(),
-            message: LangKeys.noRepliesMessage.tr(),
-          );
+          if (state is GetRepliesLoadingState) return const TabLoading();
+          if (state is GetRepliesErrorState) {
+            return TabErrorRetry(message: state.error, onRetry: _fetch);
+          }
+          return _buildEmptyNotice();
         }
 
         final rows = cubit.replyRows;
-        // من غير فلاتر ولا "تحميل المزيد": كل الردود في جدول واحد بنفس شكل
-        // جدول التوصيات
         return Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             if (rows.isEmpty)
-              ReplyUnitsNotice(
-                title: LangKeys.noRepliesAvailable.tr(),
-                message: LangKeys.noRepliesMessage.tr(),
-              )
+              _buildEmptyNotice()
             else ...[
-              ReplyUnitsTable(
-                rows: rows,
-                columns: cubit.replyColumns,
-                showDetailsColumn: false,
-                translateAccessories: true,
-                headerLabels: ReplyTableColumns.recommendationHeaderLabels,
-                coloredValues: true,
-                selectedIds: cubit.selectedReplyUnitIds,
-                allSelected: cubit.isAllSelected(ReplyTableKind.replies),
-                onToggle: (id, v) =>
-                    cubit.toggleUnitSelection(ReplyTableKind.replies, id, v),
-                onToggleAll: (v) =>
-                    cubit.toggleAllUnits(ReplyTableKind.replies, v),
-                leading: [
-                  ReplyExtraColumn(
-                    title: LangKeys.brokerName.tr(),
-                    width: 140,
-                    cell: (_, row) => ReplyChipCell(
-                      _orDash(row.reply?.brokerName),
-                      colorIndex: 0,
-                    ),
-                  ),
-                ],
-                trailing: [
-                  ReplyExtraColumn(
-                    title: LangKeys.replyColumnContact.tr(),
-                    width: 110,
-                    cell: (context, row) =>
-                        _ContactCell(phone: row.reply?.brokerPhone),
-                  ),
-                  if (cubit.showDealColumn)
-                    ReplyExtraColumn(
-                      title: LangKeys.replyColumnFinishRequest.tr(),
-                      cell: (context, row) => _DealCell(
-                        onTap: () => cubit.finishDeal(
-                            replyBrokerId: row.reply?.brokerId),
-                      ),
-                    ),
-                  if (cubit.showOperationsColumn)
-                    ReplyExtraColumn(
-                      title: LangKeys.replyColumnOperations.tr(),
-                      width: 90,
-                      cell: (context, row) => _OperationsMenu(row: row),
-                    ),
-                ],
-              ),
-              // باقي الصفحات بتتجاب لوحدها، فبنعرض Loading لحد ما تخلص
-              if (cubit.isLoadingMoreReplies)
-                const Padding(
-                  padding: EdgeInsets.only(top: 12),
-                  child: Center(child: CustomLoading()),
-                ),
+              _buildTable(cubit, rows),
+              if (cubit.isLoadingMoreReplies) const TabLoading.nextPage(),
               if (cubit.showReplyButtonInReplies)
                 ReplyActionButton(
                   disabled: cubit.isRepliedFromReplies,
@@ -136,177 +71,49 @@ class _RepliesWidgetState extends State<RepliesWidget> {
     );
   }
 
-  static String _orDash(String? v) =>
-      (v == null || v.trim().isEmpty) ? '-' : v;
-}
+  Widget _buildEmptyNotice() => TabNotice(
+    title: LangKeys.noRepliesAvailable.tr(),
+    message: LangKeys.noRepliesMessage.tr(),
+  );
 
-/// اتصال وواتساب للوسيط اللي بعت الرد. أيقونة المحادثة مش موجودة لأن شاشة
-/// الشات في التطبيق مبتستقبلش مستخدم تفتح معاه.
-class _ContactCell extends StatelessWidget {
-  const _ContactCell({required this.phone});
-
-  final String? phone;
-
-  @override
-  Widget build(BuildContext context) {
-    if (!ContactLauncher.hasPhone(phone)) return const ReplyTextCell('-');
-    return Row(
-      children: [
-        IconButton(
-          tooltip: LangKeys.call.tr(),
-          icon: const Icon(Icons.call, color: Color(0xff3E97FF), size: 20),
-          onPressed: () => ContactLauncher.call(context, phone),
-        ),
-        IconButton(
-          tooltip: LangKeys.whatsapp.tr(),
-          icon: const Icon(Icons.chat, color: Color(0xff25D366), size: 20),
-          onPressed: () => ContactLauncher.whatsApp(context, phone),
+  Widget _buildTable(RequestDetailsCubit cubit, List<ReplyUnitRow> rows) {
+    const table = ReplyTableKind.replies;
+    return ReplyUnitsTable(
+      rows: rows,
+      columns: cubit.replyColumns,
+      selectedIds: cubit.selectedReplyUnitIds,
+      allSelected: cubit.isAllSelected(table),
+      onToggle: (id, selected) =>
+          cubit.toggleUnitSelection(table, id, selected),
+      onToggleAll: (selected) => cubit.toggleAllUnits(table, selected),
+      leading: [
+        ReplyExtraColumn(
+          title: LangKeys.brokerName.tr(),
+          width: 140,
+          cell: (_, row) =>
+              ReplyChipCell(orDash(row.reply?.brokerName), columnIndex: 0),
         ),
       ],
-    );
-  }
-}
-
-class _DealCell extends StatelessWidget {
-  const _DealCell({required this.onTap});
-
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) => Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 8),
-        child: ElevatedButton(
-          style: ElevatedButton.styleFrom(
-            backgroundColor: const Color(0xff50CD89),
-            foregroundColor: Colors.white,
-            padding: const EdgeInsets.symmetric(horizontal: 10),
-          ),
-          onPressed: onTap,
-          child: Text(LangKeys.replyDealButton.tr(),
-              style: const TextStyle(fontSize: 12)),
+      trailing: [
+        ReplyExtraColumn(
+          title: LangKeys.replyColumnContact.tr(),
+          width: 110,
+          cell: (_, row) => ReplyContactCell(phone: row.reply?.brokerPhone),
         ),
-      );
-}
-
-enum _ReplyOperation { sendAsReply, makeRequest, archive }
-
-class _OperationsMenu extends StatelessWidget {
-  const _OperationsMenu({required this.row});
-
-  final ReplyUnitRow row;
-
-  @override
-  Widget build(BuildContext context) {
-    final cubit = context.read<RequestDetailsCubit>();
-    final unitId = row.unitId;
-    final replyId = row.reply?.id;
-    return PopupMenuButton<_ReplyOperation>(
-      icon: const Icon(Icons.more_horiz, color: Color(0xff202477)),
-      onSelected: (op) {
-        switch (op) {
-          case _ReplyOperation.sendAsReply:
-            // نفس "إرسال كرد" في بيانات الوسيط: الوحدة تتبعت كرد على طلب تاني
-            context.pushNamed(Routes.sendReplyView, arguments: {
-              'unitIds': <int>[unitId!],
-              'brokerId': SessionCache.brokerId ?? 0,
-              'senderId': SessionCache.userId ?? 0,
-            });
-            break;
-          case _ReplyOperation.makeRequest:
-            cubit.makeRequestFromUnit(unitId!);
-            break;
-          case _ReplyOperation.archive:
-            cubit.archiveReply(replyId!);
-            break;
-        }
-      },
-      itemBuilder: (_) => [
-        if (unitId != null)
-          PopupMenuItem(
-            value: _ReplyOperation.sendAsReply,
-            child: Text(LangKeys.replySendAsReply.tr()),
-          ),
-        if (unitId != null)
-          PopupMenuItem(
-            value: _ReplyOperation.makeRequest,
-            child: Text(LangKeys.replyMakeRequest.tr()),
-          ),
-        if (replyId != null)
-          PopupMenuItem(
-            value: _ReplyOperation.archive,
-            child: Text(LangKeys.replyArchive.tr()),
-          ),
-      ],
-    );
-  }
-}
-
-/// زرار "رد" تحت الجدول. بيتقفل بعد نجاح الرد.
-class ReplyActionButton extends StatelessWidget {
-  const ReplyActionButton({
-    super.key,
-    required this.disabled,
-    required this.loading,
-    required this.onPressed,
-  });
-
-  final bool disabled;
-  final bool loading;
-  final VoidCallback onPressed;
-
-  @override
-  Widget build(BuildContext context) => Padding(
-        padding: const EdgeInsets.only(top: 16),
-        child: Align(
-          alignment: AlignmentDirectional.centerEnd,
-          child: ElevatedButton(
-            style: ElevatedButton.styleFrom(
-              backgroundColor: const Color(0xff202477),
-              foregroundColor: Colors.white,
-              padding: const EdgeInsets.symmetric(horizontal: 28, vertical: 12),
+        if (cubit.showDealColumn)
+          ReplyExtraColumn(
+            title: LangKeys.replyColumnFinishRequest.tr(),
+            cell: (_, row) => ReplyDealCell(
+              onTap: () => cubit.finishDeal(replyBrokerId: row.reply?.brokerId),
             ),
-            onPressed: disabled || loading ? null : onPressed,
-            child: loading
-                ? const SizedBox(
-                    width: 18,
-                    height: 18,
-                    child: CircularProgressIndicator(
-                        strokeWidth: 2, color: Colors.white),
-                  )
-                : Text(LangKeys.replyButton.tr()),
           ),
-        ),
-      );
-}
-
-class _ErrorRetry extends StatelessWidget {
-  const _ErrorRetry({required this.message, required this.onRetry});
-
-  final String message;
-  final VoidCallback onRetry;
-
-  @override
-  Widget build(BuildContext context) => Padding(
-        padding: const EdgeInsets.only(top: 24),
-        child: Center(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text(message,
-                  textAlign: TextAlign.center,
-                  style: const TextStyle(color: Colors.red)),
-              const SizedBox(height: 12),
-              ElevatedButton(
-                onPressed: onRetry,
-                child: Text(LangKeys.retry.tr()),
-              ),
-            ],
+        if (cubit.showOperationsColumn)
+          ReplyExtraColumn(
+            title: LangKeys.replyColumnOperations.tr(),
+            width: 90,
+            cell: (_, row) => ReplyOperationsMenu(row: row),
           ),
-        ),
-      );
-}
-
-/// نفس رسالة الخطأ + إعادة المحاولة للتابات التانية
-class ReplyErrorRetry extends _ErrorRetry {
-  const ReplyErrorRetry({required super.message, required super.onRetry});
+      ],
+    );
+  }
 }

@@ -6,7 +6,13 @@ class SentResponsesModel {
   // pagination helpers - count is total from server
   int? totalCount;
 
-  SentResponsesModel({this.status, this.message, this.data, this.count, this.totalCount});
+  SentResponsesModel({
+    this.status,
+    this.message,
+    this.data,
+    this.count,
+    this.totalCount,
+  });
 
   SentResponsesModel.fromJson(Map<String, dynamic> json) {
     status = json['status'] as String?;
@@ -18,7 +24,9 @@ class SentResponsesModel {
       }
     }
     // API returns count as total records
-    count = json['count'] is int ? json['count'] as int : int.tryParse(json['count']?.toString() ?? '');
+    count = json['count'] is int
+        ? json['count'] as int
+        : int.tryParse(json['count']?.toString() ?? '');
     totalCount = count;
   }
 
@@ -171,16 +179,24 @@ class SentResponseItem {
 
   SentResponseItem.fromJson(Map<String, dynamic> json) {
     raw = json;
-    id = json['id'] is int ? json['id'] as int : int.tryParse(json['id']?.toString() ?? '');
+    id = json['id'] is int
+        ? json['id'] as int
+        : int.tryParse(json['id']?.toString() ?? '');
     modelCode = json['modelCode'];
     type = json['type'] as String?;
-    unitArea = json['unitArea'] is int ? json['unitArea'] as int : int.tryParse(json['unitArea']?.toString() ?? '');
+    unitArea = json['unitArea'] is int
+        ? json['unitArea'] as int
+        : int.tryParse(json['unitArea']?.toString() ?? '');
     buildingNumber = json['buildingNumber']?.toString();
     unitNumber = json['unitNumber']?.toString();
     floor = json['floor']?.toString();
 
-    area = json['area'] != null ? Area.fromJson(json['area'] as Map<String, dynamic>) : null;
-    city = json['city'] != null ? City.fromJson(json['city'] as Map<String, dynamic>) : null;
+    area = json['area'] != null
+        ? Area.fromJson(json['area'] as Map<String, dynamic>)
+        : null;
+    city = json['city'] != null
+        ? City.fromJson(json['city'] as Map<String, dynamic>)
+        : null;
 
     subArea = json['subArea'];
     if (json['otherSubAreas'] != null) {
@@ -195,8 +211,12 @@ class SentResponseItem {
     monthlyRent = json['monthlyRent'];
 
     deliveryStatus = json['deliveryStatus']?.toString();
-    numberOfRooms = json['numberOfRooms'] is int ? json['numberOfRooms'] as int : int.tryParse(json['numberOfRooms']?.toString() ?? '');
-    numberOfBathrooms = json['numberOfBathrooms'] is int ? json['numberOfBathrooms'] as int : int.tryParse(json['numberOfBathrooms']?.toString() ?? '');
+    numberOfRooms = json['numberOfRooms'] is int
+        ? json['numberOfRooms'] as int
+        : int.tryParse(json['numberOfRooms']?.toString() ?? '');
+    numberOfBathrooms = json['numberOfBathrooms'] is int
+        ? json['numberOfBathrooms'] as int
+        : int.tryParse(json['numberOfBathrooms']?.toString() ?? '');
     finishingType = json['finishingType']?.toString();
     unitOperation = json['unitOperation']?.toString();
     compoundType = json['compoundType']?.toString();
@@ -211,24 +231,42 @@ class SentResponseItem {
     paymentSystem = json['paymentSystem']?.toString();
 
     pricePerMeterInInstallment = json['pricePerMeterInInstallment'];
-    pricePerMeterInCash = json['pricePerMeterInCash'] is int ? json['pricePerMeterInCash'] as int : int.tryParse(json['pricePerMeterInCash']?.toString() ?? '');
+    pricePerMeterInCash = json['pricePerMeterInCash'] is int
+        ? json['pricePerMeterInCash'] as int
+        : int.tryParse(json['pricePerMeterInCash']?.toString() ?? '');
     totalPriceInInstallment = json['totalPriceInInstallment'];
-    totalPriceInCash = json['totalPriceInCash'] is int ? json['totalPriceInCash'] as int : int.tryParse(json['totalPriceInCash']?.toString() ?? '');
+    totalPriceInCash = json['totalPriceInCash'] is int
+        ? json['totalPriceInCash'] as int
+        : int.tryParse(json['totalPriceInCash']?.toString() ?? '');
 
     if (json['advertisers'] != null) {
-      advertisers = (json['advertisers'] as List).map((v) => Advertisers.fromJson(v as Map<String, dynamic>)).toList();
+      advertisers = (json['advertisers'] as List)
+          .map((v) => Advertisers.fromJson(v as Map<String, dynamic>))
+          .toList();
     }
 
-    isArchived = json['isArchived'] is int ? json['isArchived'] as int : int.tryParse(json['isArchived']?.toString() ?? '');
-    additionalDetails = json['additionalDetails'] != null ? AdditionalDetails.fromJson(json['additionalDetails'] as Map<String, dynamic>) : null;
+    isArchived = json['isArchived'] is int
+        ? json['isArchived'] as int
+        : int.tryParse(json['isArchived']?.toString() ?? '');
+    additionalDetails = json['additionalDetails'] != null
+        ? AdditionalDetails.fromJson(
+            json['additionalDetails'] as Map<String, dynamic>,
+          )
+        : null;
 
     if (json['otherAccessories'] != null) {
-      otherAccessories = List<String>.from((json['otherAccessories'] as List).map((e) => e.toString()));
+      otherAccessories = List<String>.from(
+        (json['otherAccessories'] as List).map((e) => e.toString()),
+      );
     }
 
     modelId = json['modelId'];
-    brokerId = json['brokerId'] is int ? json['brokerId'] as int : int.tryParse(json['brokerId']?.toString() ?? '');
-    broker = json['broker'] != null ? Broker.fromJson(json['broker'] as Map<String, dynamic>) : null;
+    brokerId = json['brokerId'] is int
+        ? json['brokerId'] as int
+        : int.tryParse(json['brokerId']?.toString() ?? '');
+    broker = json['broker'] != null
+        ? Broker.fromJson(json['broker'] as Map<String, dynamic>)
+        : null;
 
     brokerUserId = json['broker_user_id'];
     brokerUserFullName = json['broker_user_full_name'];
@@ -247,7 +285,9 @@ class SentResponseItem {
       gallery = List<dynamic>.from(json['gallery'] as List);
     }
     if (json['replyLog'] != null) {
-      replyLog = (json['replyLog'] as List).map((v) => ReplyLog.fromJson(v as Map<String, dynamic>)).toList();
+      replyLog = (json['replyLog'] as List)
+          .map((v) => ReplyLog.fromJson(v as Map<String, dynamic>))
+          .toList();
     }
   }
 
@@ -286,9 +326,13 @@ class SentResponseItem {
     data['pricePerMeterInCash'] = pricePerMeterInCash;
     data['totalPriceInInstallment'] = totalPriceInInstallment;
     data['totalPriceInCash'] = totalPriceInCash;
-    if (advertisers != null) data['advertisers'] = advertisers!.map((v) => v.toJson()).toList();
+    if (advertisers != null) {
+      data['advertisers'] = advertisers!.map((v) => v.toJson()).toList();
+    }
     data['isArchived'] = isArchived;
-    if (additionalDetails != null) data['additionalDetails'] = additionalDetails!.toJson();
+    if (additionalDetails != null) {
+      data['additionalDetails'] = additionalDetails!.toJson();
+    }
     data['otherAccessories'] = otherAccessories;
     data['modelId'] = modelId;
     data['brokerId'] = brokerId;
@@ -304,13 +348,16 @@ class SentResponseItem {
     data['createdAt'] = createdAt;
     data['updatedAt'] = updatedAt;
     if (gallery != null) data['gallery'] = gallery;
-    if (replyLog != null) data['replyLog'] = replyLog!.map((v) => v.toJson()).toList();
+    if (replyLog != null) {
+      data['replyLog'] = replyLog!.map((v) => v.toJson()).toList();
+    }
     return data;
   }
 
   // Convenience getters for table UI
   String get displayUnitCode => modelCode?.toString() ?? id?.toString() ?? '-';
-  String get displayBrokerName => broker?.name?.toString() ?? brokerUserFullName?.toString() ?? '-';
+  String get displayBrokerName =>
+      broker?.name?.toString() ?? brokerUserFullName?.toString() ?? '-';
   String get displayFinishing => finishingType?.toString() ?? '-';
 }
 
@@ -322,13 +369,24 @@ class Area {
   String? createdAt;
   String? updatedAt;
 
-  Area({this.id, this.nameEn, this.nameAr, this.cityId, this.createdAt, this.updatedAt});
+  Area({
+    this.id,
+    this.nameEn,
+    this.nameAr,
+    this.cityId,
+    this.createdAt,
+    this.updatedAt,
+  });
 
   Area.fromJson(Map<String, dynamic> json) {
-    id = json['id'] is int ? json['id'] as int : int.tryParse(json['id']?.toString() ?? '');
+    id = json['id'] is int
+        ? json['id'] as int
+        : int.tryParse(json['id']?.toString() ?? '');
     nameEn = json['name_en']?.toString();
     nameAr = json['name_ar']?.toString();
-    cityId = json['city_id'] is int ? json['city_id'] as int : int.tryParse(json['city_id']?.toString() ?? '');
+    cityId = json['city_id'] is int
+        ? json['city_id'] as int
+        : int.tryParse(json['city_id']?.toString() ?? '');
     createdAt = json['created_at']?.toString();
     updatedAt = json['updated_at']?.toString();
   }
@@ -355,7 +413,9 @@ class City {
   City({this.id, this.nameEn, this.nameAr, this.createdAt, this.updatedAt});
 
   City.fromJson(Map<String, dynamic> json) {
-    id = json['id'] is int ? json['id'] as int : int.tryParse(json['id']?.toString() ?? '');
+    id = json['id'] is int
+        ? json['id'] as int
+        : int.tryParse(json['id']?.toString() ?? '');
     nameEn = json['name_en']?.toString();
     nameAr = json['name_ar']?.toString();
     createdAt = json['created_at']?.toString();
@@ -382,12 +442,24 @@ class Advertisers {
   String? advertiserPhone;
   String? createdAt;
 
-  Advertisers({this.caption, this.creatorId, this.advertiserId, this.advertiserFullName, this.advertiserEmail, this.advertiserPhone, this.createdAt});
+  Advertisers({
+    this.caption,
+    this.creatorId,
+    this.advertiserId,
+    this.advertiserFullName,
+    this.advertiserEmail,
+    this.advertiserPhone,
+    this.createdAt,
+  });
 
   Advertisers.fromJson(Map<String, dynamic> json) {
     caption = json['caption']?.toString();
-    creatorId = json['creatorId'] is int ? json['creatorId'] as int : int.tryParse(json['creatorId']?.toString() ?? '');
-    advertiserId = json['advertiserId'] is int ? json['advertiserId'] as int : int.tryParse(json['advertiserId']?.toString() ?? '');
+    creatorId = json['creatorId'] is int
+        ? json['creatorId'] as int
+        : int.tryParse(json['creatorId']?.toString() ?? '');
+    advertiserId = json['advertiserId'] is int
+        ? json['advertiserId'] as int
+        : int.tryParse(json['advertiserId']?.toString() ?? '');
     advertiserFullName = json['advertiserFullName']?.toString();
     advertiserEmail = json['advertiserEmail']?.toString();
     advertiserPhone = json['advertiserPhone']?.toString();
@@ -434,7 +506,9 @@ class Broker {
   Broker({this.id, this.name, this.phone});
 
   Broker.fromJson(Map<String, dynamic> json) {
-    id = json['id'] is int ? json['id'] as int : int.tryParse(json['id']?.toString() ?? '');
+    id = json['id'] is int
+        ? json['id'] as int
+        : int.tryParse(json['id']?.toString() ?? '');
     name = json['name']?.toString();
     phone = json['phone']?.toString();
   }
@@ -459,14 +533,32 @@ class ReplyLog {
   String? receiverName;
   String? receiverPhone;
 
-  ReplyLog({this.unitId, this.replyId, this.senderId, this.requestId, this.receiverId, this.senderName, this.senderPhone, this.receiverName, this.receiverPhone});
+  ReplyLog({
+    this.unitId,
+    this.replyId,
+    this.senderId,
+    this.requestId,
+    this.receiverId,
+    this.senderName,
+    this.senderPhone,
+    this.receiverName,
+    this.receiverPhone,
+  });
 
   ReplyLog.fromJson(Map<String, dynamic> json) {
     unitId = json['unit_id']?.toString();
-    replyId = json['reply_id'] is int ? json['reply_id'] as int : int.tryParse(json['reply_id']?.toString() ?? '');
-    senderId = json['sender_id'] is int ? json['sender_id'] as int : int.tryParse(json['sender_id']?.toString() ?? '');
-    requestId = json['request_id'] is int ? json['request_id'] as int : int.tryParse(json['request_id']?.toString() ?? '');
-    receiverId = json['receiver_id'] is int ? json['receiver_id'] as int : int.tryParse(json['receiver_id']?.toString() ?? '');
+    replyId = json['reply_id'] is int
+        ? json['reply_id'] as int
+        : int.tryParse(json['reply_id']?.toString() ?? '');
+    senderId = json['sender_id'] is int
+        ? json['sender_id'] as int
+        : int.tryParse(json['sender_id']?.toString() ?? '');
+    requestId = json['request_id'] is int
+        ? json['request_id'] as int
+        : int.tryParse(json['request_id']?.toString() ?? '');
+    receiverId = json['receiver_id'] is int
+        ? json['receiver_id'] as int
+        : int.tryParse(json['receiver_id']?.toString() ?? '');
     senderName = json['sender_name']?.toString();
     senderPhone = json['sender_phone']?.toString();
     receiverName = json['receiver_name']?.toString();

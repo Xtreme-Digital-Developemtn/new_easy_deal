@@ -1,74 +1,79 @@
-import 'package:easy_deal/features/request_details/data/models/request_details_model.dart';
-import 'package:easy_deal/features/request_details/presentation/views/widgets/address_information_section.dart';
-import 'package:easy_deal/features/request_details/presentation/views/widgets/property_details_section.dart';
-import 'package:easy_deal/features/request_details/presentation/views/widgets/request_information_section.dart';
-import 'package:easy_deal/features/request_details/presentation/views/widgets/status_information_section.dart';
-
 import '../../../../../main_imports.dart';
+import '../../../data/models/request_details_model.dart';
 import '../../view_model/request_details_cubit.dart';
 import 'additional_information_section.dart';
+import 'address_information_section.dart';
 import 'basic_information_section.dart';
 import 'financial_notes_section.dart';
 import 'location_details_section.dart';
 import 'media_gallery_section.dart';
+import 'property_details_section.dart';
+import 'request_information_section.dart';
+import 'status_information_section.dart';
 
+/// تاب "نظرة عامة": أقسام بيانات الطلب.
 class RequestOverview extends StatelessWidget {
-  const RequestOverview({super.key, this.data});
+  const RequestOverview({super.key, required this.data});
 
-  /// Pass [data] explicitly - if null it will be resolved from cubit
   final Data? data;
+
+  /// القسم اللي كل حقوله فاضية بيختفي هو وعنوانه والـDivider والمسافة
+  /// اللي بعده، فالترتيب والـLayout بيفضلوا مظبوطين.
+  List<Widget> _sections(BuildContext context) {
+    final attributes = data?.attributes;
+    // الحقول الحساسة مش بتتحسب لو المستخدم مالوش صلاحية يشوفها
+    final canViewSensitive = context
+        .read<RequestDetailsCubit>()
+        .canViewSensitiveAttributes;
+
+    return [
+      // المعلومات الأساسية ظاهرة دايماً
+      BasicInformationSection(data: data),
+      if (LocationDetailsSection.hasData(data))
+        LocationDetailsSection(data: data),
+      if (AddressInformationSection.hasData(
+        data,
+        canViewSensitiveAttributes: canViewSensitive,
+      ))
+        AddressInformationSection(
+          data: data,
+          canViewSensitiveAttributes: canViewSensitive,
+        ),
+      if (PropertyDetailsSection.hasData(
+        context,
+        attributes,
+        canViewSensitiveAttributes: canViewSensitive,
+      ))
+        PropertyDetailsSection(
+          attributes: attributes,
+          canViewSensitiveAttributes: canViewSensitive,
+        ),
+      if (StatusInformationSection.hasData(context, attributes))
+        StatusInformationSection(attributes: attributes),
+      if (AdditionalInformationSection.hasData(context, attributes))
+        AdditionalInformationSection(attributes: attributes),
+      if (FinancialNotesSection.hasData(
+        context,
+        attributes,
+        requestType: data?.type,
+      ))
+        FinancialNotesSection(attributes: attributes, requestType: data?.type),
+      if (MediaGallerySection.hasData(data)) MediaGallerySection(data: data),
+      if (RequestInformationSection.hasData(data))
+        RequestInformationSection(data: data),
+    ];
+  }
 
   @override
   Widget build(BuildContext context) {
-    // Resolve real data from model: prefers explicit param, falls back to cubit
-    final resolved = data ?? context.read<RequestDetailsCubit>().requestDetailsModel?.data;
-    final canViewSensitiveAttributes =
-        context.read<RequestDetailsCubit>().canViewSensitiveAttributes;
-
-    /// القسم اللي كل حقوله فاضية بيختفي هو وعنوانه والـDivider والمسافة
-    /// اللي بعده، فالترتيب والـLayout بيفضلوا مظبوطين.
-    final sections = <Widget>[
-      // المعلومات الأساسية ظاهرة دايماً
-      BasicInformationSection(data: resolved),
-      if (LocationDetailsSection.hasData(context, resolved))
-        LocationDetailsSection(data: resolved),
-      // معلومات العنوان: بتظهر لو حقل واحد على الأقل ظاهر، والعنوان التفصيلي
-      // مش بيتحسب لو المستخدم مالوش صلاحية يشوفه.
-      if (AddressInformationSection.hasData(resolved,
-          canViewSensitiveAttributes: canViewSensitiveAttributes))
-        AddressInformationSection(
-          data: resolved,
-          canViewSensitiveAttributes: canViewSensitiveAttributes,
-        ),
-      if (PropertyDetailsSection.hasData(context, resolved?.attributes,
-          canViewSensitiveAttributes: canViewSensitiveAttributes))
-        PropertyDetailsSection(
-          attributes: resolved?.attributes,
-          canViewSensitiveAttributes: canViewSensitiveAttributes,
-        ),
-      if (StatusInformationSection.hasData(context, resolved?.attributes))
-        StatusInformationSection(attributes: resolved?.attributes),
-      if (AdditionalInformationSection.hasData(context, resolved?.attributes))
-        AdditionalInformationSection(attributes: resolved?.attributes),
-      if (FinancialNotesSection.hasData(context, resolved?.attributes,
-          requestType: resolved?.type))
-        FinancialNotesSection(
-          attributes: resolved?.attributes,
-          requestType: resolved?.type,
-        ),
-      if (MediaGallerySection.hasData(resolved))
-        MediaGallerySection(data: resolved),
-      if (RequestInformationSection.hasData(resolved))
-        RequestInformationSection(data: resolved),
-    ];
-
+    final sections = _sections(context);
     return SingleChildScrollView(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          for (var i = 0; i < sections.length; i++) ...[
+          for (final (i, section) in sections.indexed) ...[
             if (i != 0) const SizedBox(height: 24),
-            sections[i],
+            section,
           ],
         ],
       ),

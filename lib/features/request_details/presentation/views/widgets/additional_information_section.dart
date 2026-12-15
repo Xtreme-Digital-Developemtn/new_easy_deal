@@ -1,11 +1,10 @@
 import 'package:easy_localization/easy_localization.dart';
-import 'package:easy_deal/features/add_property/data/config/ap_options.dart';
-import 'package:easy_deal/features/request_details/data/config/display_value.dart';
-import 'package:easy_deal/features/request_details/data/config/recommended_fields.dart';
-import 'package:easy_deal/features/request_details/data/models/request_details_model.dart';
-import 'package:easy_deal/features/request_details/presentation/views/widgets/request_section.dart';
 
 import '../../../../../main_imports.dart';
+import '../../../data/config/recommended_fields.dart';
+import '../../../data/models/request_details_model.dart';
+import '../../config/request_details_style.dart';
+import 'request_section.dart';
 
 /// معلومات إضافية: المقاول، إدارة المشروع، الملحقات.
 /// القسم بيظهر لو حقل واحد على الأقل فيه قيمة.
@@ -19,23 +18,14 @@ class AdditionalInformationSection extends StatelessWidget {
     RecommendedField('projectManagement', LangKeys.projectAdministration),
   ];
 
-  /// الملحقات بعد فلترة العناصر الفاضية وتحويلها لنصوص معروضة
-  static List<String> _facilities(BuildContext context, Attributes? attributes) =>
-      DisplayValue.list(attributes?.otherAccessories)
-          .map((e) => ApOptions.label(e, context.isArabic))
-          .where((label) => DisplayValue.isValid(label))
-          .toList();
-
   static List<Widget?> _rows(BuildContext context, Attributes? attributes) {
-    final raw = attributes?.raw ?? const <String, dynamic>{};
-    final facilities = _facilities(context, attributes);
+    final accessories = RecommendedFields.optionLabels(
+      context,
+      attributes?.otherAccessories,
+    );
     return [
-      for (final field in _textFields)
-        optionalInfoRow(
-          title: field.label,
-          value: RecommendedFields.display(context, raw, field),
-        ),
-      facilities.isEmpty ? null : _AccessoriesRow(facilities: facilities),
+      ...fieldRows(context, attributes?.raw, _textFields),
+      accessories.isEmpty ? null : _AccessoriesRow(accessories: accessories),
     ];
   }
 
@@ -52,30 +42,25 @@ class AdditionalInformationSection extends StatelessWidget {
 }
 
 class _AccessoriesRow extends StatelessWidget {
-  const _AccessoriesRow({required this.facilities});
+  const _AccessoriesRow({required this.accessories});
 
-  final List<String> facilities;
+  final List<String> accessories;
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(14),
-      decoration: const BoxDecoration(
-        border: Border(bottom: BorderSide(color: Color(0xffD8E1FF))),
-      ),
+    return InfoRowFrame(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
             LangKeys.otherAccessories.tr(),
-            style: const TextStyle(fontSize: 13, color: Color(0xff888888)),
+            style: RequestDetailsStyles.rowLabel,
           ),
           const SizedBox(height: 10),
           Wrap(
             spacing: 8,
             runSpacing: 8,
-            children: facilities.map((e) => _FacilityTag(title: e)).toList(),
+            children: [for (final title in accessories) _AccessoryTag(title)],
           ),
         ],
       ),
@@ -83,10 +68,10 @@ class _AccessoriesRow extends StatelessWidget {
   }
 }
 
-class _FacilityTag extends StatelessWidget {
-  final String title;
+class _AccessoryTag extends StatelessWidget {
+  const _AccessoryTag(this.title);
 
-  const _FacilityTag({required this.title});
+  final String title;
 
   @override
   Widget build(BuildContext context) {

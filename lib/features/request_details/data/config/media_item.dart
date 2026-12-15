@@ -1,4 +1,4 @@
-import 'package:easy_deal/core/app_services/remote_services/end_points.dart';
+import '../../../../core/app_services/remote_services/end_points.dart';
 
 /// عنصر واحد في معرض الوسائط (صورة أو فيديو).
 ///
@@ -14,7 +14,13 @@ class MediaItem {
   final bool isVideo;
 
   static const Set<String> _videoExtensions = {
-    'mp4', 'mov', 'webm', 'mkv', 'avi', 'm4v', '3gp',
+    'mp4',
+    'mov',
+    'webm',
+    'mkv',
+    'avi',
+    'm4v',
+    '3gp',
   };
 
   /// بيرجّع `null` لو القيمة فاضية أو مفيهاش رابط
@@ -27,14 +33,17 @@ class MediaItem {
         final fromNested = parse(nested);
         if (fromNested != null) return fromNested;
       }
-      final url = _text(value['url'] ??
-          value['path'] ??
-          value['src'] ??
-          value['file'] ??
-          value['link']);
+      final url = _text(
+        value['url'] ??
+            value['path'] ??
+            value['src'] ??
+            value['file'] ??
+            value['link'],
+      );
       if (url == null) return null;
-      final type = _text(value['type'] ?? value['mediaType'] ?? value['media_type'])
-          ?.toLowerCase();
+      final type = _text(
+        value['type'] ?? value['mediaType'] ?? value['media_type'],
+      )?.toLowerCase();
       return MediaItem(
         url: resolveUrl(url),
         isVideo: type == null ? _looksLikeVideo(url) : type.contains('video'),

@@ -1,12 +1,12 @@
-import 'package:easy_deal/core/utils/contact_launcher.dart';
-import 'package:easy_deal/features/request_details/presentation/view_model/request_details_cubit.dart';
-import 'package:easy_deal/features/requests/presentation/views/widgets/date_and_type.dart';
-import 'package:easy_deal/features/requests/presentation/views/widgets/range_and_id.dart';
 import 'package:easy_localization/easy_localization.dart';
 
+import '../../../../../core/utils/contact_launcher.dart';
 import '../../../../../main_imports.dart';
+import '../../../../request_details/presentation/view_model/request_details_cubit.dart';
 import 'address.dart';
+import 'date_and_type.dart';
 import 'name_and_status.dart';
+import 'range_and_id.dart';
 
 enum _RequestMenuAction {
   view,
@@ -22,7 +22,6 @@ class RequestListItemCard extends StatelessWidget {
     required this.title,
     required this.statusColor,
     required this.status,
-    // required this.date,
     required this.type,
     required this.address,
     required this.range,
@@ -35,6 +34,7 @@ class RequestListItemCard extends StatelessWidget {
     this.showSentReplies = true,
     this.phone,
   });
+
   final String title;
   final Color statusColor;
   final String status;
@@ -61,11 +61,12 @@ class RequestListItemCard extends StatelessWidget {
 
   /// رقم تليفون صاحب الطلب للواتساب.
   final String? phone;
-  // final DateTime date;
 
   /// بيفتح تفاصيل الطلب، ولو فيه [tab] بيفتح على التاب ده على طول.
-  Future<void> _openDetails(BuildContext context,
-      [RequestDetailsTab? tab]) async {
+  Future<void> _openDetails(
+    BuildContext context, [
+    RequestDetailsTab? tab,
+  ]) async {
     final changed = await context.pushNamed(
       Routes.requestDetailsView,
       arguments: {
@@ -75,7 +76,7 @@ class RequestListItemCard extends StatelessWidget {
       },
     );
     if (!context.mounted) return;
-    // شاشة التفاصيل بترجّع `true` بس لو ات عمل أكشن غيّر الطلب
+    // شاشة التفاصيل بترجّع `true` بس لو اتعمل أكشن غيّر الطلب
     if (changed == true) onReturn?.call();
   }
 
@@ -110,11 +111,11 @@ class RequestListItemCard extends StatelessWidget {
                 BoxShadow(
                   color: Colors.black.withValues(alpha: 0.05),
                   blurRadius: 10.r,
-                  offset: Offset(0, 4),
+                  offset: const Offset(0, 4),
                 ),
               ],
               border: Border.all(
-                color: Color.fromRGBO(213, 224, 252, 1),
+                color: const Color.fromRGBO(213, 224, 252, 1),
                 width: 1.w,
               ),
             ),
@@ -131,11 +132,9 @@ class RequestListItemCard extends StatelessWidget {
                   ),
                 ),
                 Gap(12.h),
-                DateAndType(
-                  // date: date,
-                  type: type,),
+                DateAndType(type: type),
                 Gap(12.h),
-                Address(address: address,),
+                Address(address: address),
                 Gap(12.h),
                 RangeAndID(range: range, id: id),
                 if (assignedToLabel != null && assignedToLabel!.isNotEmpty) ...[
@@ -149,11 +148,7 @@ class RequestListItemCard extends StatelessWidget {
             ),
           ),
         ),
-        Positioned(
-          top: 12.r,
-          left: 12.r,
-          child: _buildActionsMenu(context),
-        ),
+        Positioned(top: 12.r, left: 12.r, child: _buildActionsMenu(context)),
       ],
     );
   }
@@ -224,9 +219,7 @@ class RequestListItemCard extends StatelessWidget {
         children: [
           icon,
           Gap(8.w),
-          Expanded(
-            child: Text(label, style: AppStyles.primary14Medium),
-          ),
+          Expanded(child: Text(label, style: AppStyles.primary14Medium)),
         ],
       ),
     );

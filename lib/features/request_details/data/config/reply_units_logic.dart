@@ -11,7 +11,8 @@ enum CompoundFilter { all, insideCompound, outsideCompound }
 
 extension UnitSourceFilterApi on UnitSourceFilter {
   /// قيمة `source` اللي بتتبعت لـ recommend/units
-  String get apiValue => this == UnitSourceFilter.developers ? 'developers' : 'own';
+  String get apiValue =>
+      this == UnitSourceFilter.developers ? 'developers' : 'own';
 }
 
 extension CompoundFilterApi on CompoundFilter {
@@ -51,7 +52,8 @@ class ReplyUnitsLogic {
 
   /// الوحدة من المطورين لو فيها modelCode أو developerName، وإلا من وحدات الوسيط
   static UnitSourceFilter unitSource(Map<String, dynamic> unit) {
-    final fromDeveloper = _truthy(unit['modelCode']) ||
+    final fromDeveloper =
+        _truthy(unit['modelCode']) ||
         _truthy(unit['model_code']) ||
         _truthy(unit['developerName']);
     return fromDeveloper ? UnitSourceFilter.developers : UnitSourceFilter.own;
@@ -100,8 +102,9 @@ class ReplyUnitsLogic {
     Iterable<Map<String, dynamic>> units,
     String field, {
     bool zeroIsEmpty = false,
-  }) =>
-      units.any((u) => hasValue(fieldValue(u, field), zeroIsEmpty: zeroIsEmpty));
+  }) => units.any(
+    (u) => hasValue(fieldValue(u, field), zeroIsEmpty: zeroIsEmpty),
+  );
 
   /// `_isSender`: الوحدة فيها replyLog، فيه سجل sender_id == user.id، ومفيش
   /// سجل receiver_id == user.id لنفس الطلب.
@@ -113,8 +116,11 @@ class ReplyUnitsLogic {
     final logs = unit['replyLog'];
     if (logs is! List || logs.isEmpty || userId == null) return false;
     final entries = logs.whereType<Map>();
-    final receivedHere = entries.any((log) =>
-        _id(log['receiver_id']) == userId && _id(log['request_id']) == requestId);
+    final receivedHere = entries.any(
+      (log) =>
+          _id(log['receiver_id']) == userId &&
+          _id(log['request_id']) == requestId,
+    );
     if (receivedHere) return false;
     return entries.any((log) => _id(log['sender_id']) == userId);
   }

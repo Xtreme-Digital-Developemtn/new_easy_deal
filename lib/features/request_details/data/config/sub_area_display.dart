@@ -1,6 +1,6 @@
-import 'package:easy_deal/features/request_details/data/models/request_details_model.dart';
-
 import '../../../../main_imports.dart';
+import '../models/request_details_model.dart';
+import 'localized_name.dart';
 
 /// المناطق الفرعية جايه جوه كل عنصر في `locations[].areas` بالشكل:
 /// `{"area": {...}, "sub_areas": [{"name_ar": "...", "name_en": "...",
@@ -13,99 +13,63 @@ import '../../../../main_imports.dart';
 class SubAreaDisplay {
   const SubAreaDisplay._();
 
-  /// فاصل عربي للغة العربية وفاصل لاتيني للإنجليزية
-  static String _separator(BuildContext context) =>
-      context.isArabic ? '، ' : ', ';
-
   /// أسماء المناطق الفرعية من كل الـlocations في الطلب، أو `null` لو مفيش
   /// (الصف بيختفي بالكامل في الحالة دي).
   static String? fromLocations(
     BuildContext context,
     List<Locations>? locations,
-  ) =>
-      _collect(context, locations, _namesOf);
+  ) => _join(context, [
+    for (final subArea in _subAreas(locations)) ?_nameOf(context, subArea),
+  ]);
 
   /// الأسماء المخصصة للمنطقة الفرعية "أخرى"، أو `null` لو مفيش.
   static String? otherNamesFromLocations(
     BuildContext context,
     List<Locations>? locations,
-  ) =>
-      _collect(context, locations, (_, subArea) => _otherNamesOf(subArea));
+  ) => _join(context, [
+    for (final subArea in _subAreas(locations)) ..._otherNamesOf(subArea),
+  ]);
 
-  static String? fromAreas(BuildContext context, List<dynamic>? areas) =>
-      _collectAreas(context, areas, _namesOf);
-
-  static String? _collect(
-    BuildContext context,
-    List<Locations>? locations,
-    List<String> Function(BuildContext, dynamic) pick,
-  ) {
-    if (locations == null || locations.isEmpty) return null;
-    return _collectAreas(
-      context,
-      locations.expand((location) => location.areas ?? const []).toList(),
-      pick,
-    );
-  }
-
-  static String? _collectAreas(
-    BuildContext context,
-    List<dynamic>? areas,
-    List<String> Function(BuildContext, dynamic) pick,
-  ) {
-    if (areas == null || areas.isEmpty) return null;
-
-    final names = <String>{}; // Set يمنع تكرار نفس الاسم
-    for (final area in areas) {
-      if (area is! Map) continue;
-      final subAreas = area['sub_areas'] ?? area['subAreas'];
-      if (subAreas is! Iterable) continue;
-      for (final subArea in subAreas) {
-        names.addAll(pick(context, subArea));
+  static Iterable<dynamic> _subAreas(List<Locations>? locations) sync* {
+    for (final location in locations ?? const <Locations>[]) {
+      for (final area in location.areas ?? const []) {
+        if (area is! Map) continue;
+        final subAreas = area['sub_areas'] ?? area['subAreas'];
+        if (subAreas is Iterable) yield* subAreas;
       }
     }
-
-    if (names.isEmpty) return null;
-    return names.join(_separator(context));
   }
 
-  static List<String> _namesOf(BuildContext context, dynamic subArea) {
-    if (subArea == null) return const [];
+  /// من غير تكرار نفس الاسم
+  static String? _join(BuildContext context, List<String> names) =>
+      names.isEmpty
+      ? null
+      : names.toSet().join(LocalizedName.separator(context));
 
-    if (subArea is String) {
-      final name = _text(subArea);
-      return name == null ? const [] : [name];
-    }
-
+  static String? _nameOf(BuildContext context, dynamic subArea) {
+    if (subArea is String) return LocalizedName.text(subArea);
     // ids لوحدها مش اسم يتعرض للمستخدم
-    if (subArea is! Map) return const [];
+    if (subArea is! Map) return null;
 
-    final ar = _text(subArea['name_ar'] ?? subArea['nameAr']);
-    final en = _text(subArea['name_en'] ?? subArea['nameEn']);
-    final plain = _text(subArea['name'] ?? subArea['title']);
-
-    final resolved = context.isArabic ? (ar ?? plain ?? en) : (en ?? plain ?? ar);
-    return resolved == null ? const [] : [resolved];
+    return LocalizedName.pick(
+      context,
+      ar: LocalizedName.text(subArea['name_ar'] ?? subArea['nameAr']),
+      en: LocalizedName.text(subArea['name_en'] ?? subArea['nameEn']),
+      plain: LocalizedName.text(subArea['name'] ?? subArea['title']),
+    );
   }
 
   static List<String> _otherNamesOf(dynamic subArea) {
     if (subArea is! Map) return const [];
     final others = subArea['other_sub_areas'] ?? subArea['otherSubAreas'];
     if (others is! Iterable) return const [];
-    final customs = <String>[];
-    for (final other in others) {
-      final name = other is Map
-          ? _text(other['name'] ?? other['name_ar'] ?? other['nameAr'])
-          : _text(other);
-      if (name != null) customs.add(name);
-    }
-    return customs;
-  }
-
-  static String? _text(dynamic value) {
-    if (value == null) return null;
-    final text = value.toString().trim();
-    if (text.isEmpty || text == 'null') return null;
-    return text;
+    return [
+      for (final other in others)
+        ?LocalizedName.text(
+          other is Map
+              ? other['name'] ?? other['name_ar'] ?? other['nameAr']
+              : other,
+        ),
+    ];
   }
 }

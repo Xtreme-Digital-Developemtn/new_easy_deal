@@ -1,18 +1,17 @@
 import 'package:dartz/dartz.dart';
-import 'package:easy_deal/features/profile/presentation/view_model/profile_cubit.dart';
-import 'package:easy_deal/features/requests/data/repos/requests_repo.dart';
+
+import '../../../../core/utils/app_consts/session_cache.dart';
 import '../../../../core/utils/enums.dart';
 import '../../../../main_imports.dart';
+import '../../../profile/presentation/view_model/profile_cubit.dart';
 import '../models/all_request_model.dart';
-
+import 'requests_repo.dart';
 
 class RequestsRepoImpl implements RequestsRepo {
   final ApiService? apiService;
+
   RequestsRepoImpl(this.apiService);
 
-
-
-  RequestType currentType = RequestType.sent;
   @override
   Future<Either<Failure, AllRequestModel>> getAllRequests({
     required int limit,
@@ -22,38 +21,16 @@ class RequestsRepoImpl implements RequestsRepo {
     Map<String, dynamic>? filters,
   }) async {
     try {
-      final Map<String, dynamic> query = {
-        "limit": limit,
-        "offset": offset,
-        "sort": "desc",
-        "sortBy": "id",
-      };
-      if(CacheHelper.getData(key: "userRole")=="broker"){
-        switch (type) {
-          case RequestType.sent:
-            query["userId"] = context.read<ProfileCubit>().clientProfileModel!.data!.id;
-            break;
-
-          case RequestType.received:
-            query["brokerId"] = context.read<ProfileCubit>().clientProfileModel!.data!.brokerId;
-            break;
-
-          case RequestType.assigned:
-            query["senderId"] = context.read<ProfileCubit>().clientProfileModel!.data!.id;
-            break;
-        }
-      }
-     else{
-        query["userId"] = context.read<ProfileCubit>().clientProfileModel!.data!.id;
-      }
-
-      if (filters != null) {
-        query.addAll(filters);
-      }
-
-      var response = await apiService!.getData(
+      final response = await apiService!.getData(
         endPoint: EndPoints.requests,
-        query: query,
+        query: {
+          'limit': limit,
+          'offset': offset,
+          'sort': 'desc',
+          'sortBy': 'id',
+          ..._ownerFilter(context, type),
+          ...?filters,
+        },
       );
 
       return right(AllRequestModel.fromJson(response.data));
@@ -62,12 +39,20 @@ class RequestsRepoImpl implements RequestsRepo {
     }
   }
 
-  void changeType(RequestType type , dynamic limit , dynamic offset , BuildContext context) {
-    currentType = type;
-    getAllRequests(limit: limit, offset: offset, type: type,context: context);
+  /// فلتر صاحب القايمة: الوسيط فلتره بيختلف حسب التاب، والعميل بيشوف
+  /// طلباته هو بس.
+  Map<String, dynamic> _ownerFilter(BuildContext context, RequestType type) {
+    final profile = context.read<ProfileCubit>().clientProfileModel!.data!;
+    if (CacheHelper.getData(key: SessionCache.userRoleKey) != 'broker') {
+      return {'userId': profile.id};
+    }
+    switch (type) {
+      case RequestType.sent:
+        return {'userId': profile.id};
+      case RequestType.received:
+        return {'brokerId': profile.brokerId};
+      case RequestType.assigned:
+        return {'senderId': profile.id};
+    }
   }
-
-
-
-
 }

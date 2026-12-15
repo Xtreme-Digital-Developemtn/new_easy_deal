@@ -1,13 +1,18 @@
 import '../../../../../main_imports.dart';
 
 class NameAndStatus extends StatelessWidget {
-  const NameAndStatus({super.key, required this.title, required this.statusColor, required this.status});
+  const NameAndStatus({
+    super.key,
+    required this.title,
+    required this.statusColor,
+    required this.status,
+  });
   final String title;
   final Color statusColor;
   final String status;
   @override
   Widget build(BuildContext context) {
-    return  Row(
+    return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
         Expanded(
