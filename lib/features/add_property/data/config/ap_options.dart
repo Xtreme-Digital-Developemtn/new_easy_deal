@@ -169,7 +169,7 @@ class ApOptions {
   static const legalTypes = <ApOptionItem>[
     ApOptionItem(value: 'licensed', ar: 'مرخص', en: 'Licensed'),
     ApOptionItem(value: 'reconciled', ar: 'مصالح عليه', en: 'Reconciled'),
-    ApOptionItem(value: 'reconciliation_required', ar: 'يتطلب مصالحة', en: 'Reconciliation Required'),
+    ApOptionItem(value: 'reconciliation_required', ar: 'مطلوب تصالح', en: 'Reconciliation Required'),
   ];
 
   static const financialStatusTypes = <ApOptionItem>[
