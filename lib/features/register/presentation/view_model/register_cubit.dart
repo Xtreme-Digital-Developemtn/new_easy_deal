@@ -178,7 +178,8 @@ class RegisterCubit extends Cubit<RegisterStates> {
       emit(SignUpError(failure.errMessage));
     }, (data) async {
       registerModel = data;
-      emit(SignUpSuccess(data));
+      // الحفظ كله لازم يخلص *قبل* الـ emit: اللي بيسمع النجاح بينقل فوراً
+      // لشاشات بتقرأ التوكن والـ userId المخزّنين.
       // نفس منطق تسجيل الدخول: ننضّف هوية أي أكونت سابق، وبعدين نخزّن
       // بيانات الأكونت الجديد كاملة (brokerId كان ناقص فشاشات الوسيط
       // كانت بتفضل فاضية بعد التسجيل لحد ما يسجّل دخول من تاني).
@@ -196,6 +197,7 @@ class RegisterCubit extends Cubit<RegisterStates> {
       //   email: "${data.data!.email}",
       //   role: "${data.data!.role}",
       // );
+      emit(SignUpSuccess(data));
       clearControllers();
     });
   }
