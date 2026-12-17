@@ -288,7 +288,7 @@ class CreateRequestCubit extends Cubit<CreateRequestStates> {
 
     final hidden = _hiddenUnitFieldsForValidation;
     for (final input in inputs) {
-      if (!input.required || hidden.contains(input.name)) continue;
+      if (hidden.contains(input.name)) continue;
       // حقول السعر بتبقى اختيارية لو المستخدم طالب مقترحات بالسعر من الوسيط.
       if (isPriceOptionalBySuggestion(input.name)) continue;
 
@@ -296,20 +296,23 @@ class CreateRequestCubit extends Cubit<CreateRequestStates> {
         final val = getFormValueString(input.name);
         if (val != null && val.isNotEmpty && !_isValidUrl(val)) {
           errors[input.name] = LangKeys.validUrlRequired.tr();
-        } else if (val == null || val.trim().isEmpty) {
+        } else if (input.required && (val == null || val.trim().isEmpty)) {
           errors[input.name] = _requiredMessageFor(input);
         }
-      } else if (input.type == InputFieldType.text || input.type == InputFieldType.number || input.type == InputFieldType.textarea) {
-        if (_isFieldEmpty(input.name) || (getFormValueString(input.name)?.trim().isEmpty == true)) {
-          errors[input.name] = _requiredMessageFor(input);
-        }
-      } else if (input.type == InputFieldType.select) {
-        if (_isFieldEmpty(input.name)) {
-          errors[input.name] = _requiredMessageFor(input);
-        }
-      } else if (input.type == InputFieldType.date) {
-        if (_isFieldEmpty(input.name)) {
-          errors[input.name] = _requiredMessageFor(input);
+      } else {
+        if (!input.required) continue;
+        if (input.type == InputFieldType.text || input.type == InputFieldType.number || input.type == InputFieldType.textarea) {
+          if (_isFieldEmpty(input.name) || (getFormValueString(input.name)?.trim().isEmpty == true)) {
+            errors[input.name] = _requiredMessageFor(input);
+          }
+        } else if (input.type == InputFieldType.select) {
+          if (_isFieldEmpty(input.name)) {
+            errors[input.name] = _requiredMessageFor(input);
+          }
+        } else if (input.type == InputFieldType.date) {
+          if (_isFieldEmpty(input.name)) {
+            errors[input.name] = _requiredMessageFor(input);
+          }
         }
       }
     }
