@@ -25,7 +25,7 @@ mixin ReplyActions on ReplyTables {
     }
     final requestId = requestDetailsModel?.data?.id;
     final brokerId = SessionCache.brokerId;
-    final unitIds = selectedIdsOf(table).toList();
+    final unitIds = visibleSelectedIdsOf(table).toList();
     if (requestId == null || brokerId == null) {
       emitActionError(LangKeys.brokerDataNotFound.tr());
       return;

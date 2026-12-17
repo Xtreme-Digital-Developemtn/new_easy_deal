@@ -370,6 +370,43 @@ void main() {
           {'brokerId': 3, 'senderId': _clientSenderId, 'role': 'client', 'name': 'C'},
         ]);
 
+    /// رد لكل وحدة
+    List<ReplyData> replies(List<int> unitIds) => RepliesModel.fromJson({
+          'data': [
+            for (final id in unitIds)
+              {'id': 100 + id, 'brokerName': 'B', 'units': [unit(id)]},
+          ],
+        }).data!;
+
+    test('وحدة اختفت من الردود بعد الريفرش مابتتبعتش في الرد', () async {
+      await _login(userId: 10, role: 'broker', brokerId: 3);
+      final repo = _RecordingRepo();
+      final c = _cubit(assigned(), repo: repo)
+        ..repliesList = replies([1, 2])
+        ..toggleAllUnits(ReplyTableKind.replies, true)
+        ..repliesList = replies([2, 3]);
+
+      // العدد متساوي (2 و 2) بس الوحدة 3 مش مختارة
+      expect(c.isAllSelected(ReplyTableKind.replies), isFalse);
+      await c.sendReply(ReplyTableKind.replies);
+      expect(repo.calls['sendReply']?['unitIds'], [2]);
+    });
+
+    test('لو كل المختار اختفى من التوصيات مفيش طلب', () async {
+      await _login(userId: 10, role: 'broker', brokerId: 3);
+      final repo = _RecordingRepo();
+      List<RecommendedData> units(int id) =>
+          RecommendedModel.fromJson({'data': [unit(id)]}).data!;
+      final c = _cubit(assigned(), repo: repo)
+        ..recommendedList = units(1)
+        ..toggleUnitSelection(ReplyTableKind.recommendations, 1, true)
+        ..recommendedList = units(2);
+
+      await c.sendReply(ReplyTableKind.recommendations);
+      expect(repo.calls.containsKey('sendReply'), isFalse);
+      expect(c.isRepliedFromRecommendations, isFalse);
+    });
+
     test('رد التوصيات بيبعت الوحدات المختارة والـ senderId بتاع الإسناد', () async {
       await _login(userId: 10, role: 'broker', brokerId: 3);
       final repo = _RecordingRepo();
@@ -411,8 +448,10 @@ void main() {
       await _login(userId: 10, role: 'broker', brokerId: 3);
       final repo = _RecordingRepo()..sendReplyResult = left(ServerFailure('operations_limit_exceeded'));
       final c = _cubit(assigned(), repo: repo)
+        ..repliesList = replies([7])
         ..toggleUnitSelection(ReplyTableKind.replies, 7, true);
       await c.sendReply(ReplyTableKind.replies);
+      expect(repo.calls['sendReply']?['unitIds'], [7]);
       expect(c.isRepliedFromReplies, isFalse);
     });
 

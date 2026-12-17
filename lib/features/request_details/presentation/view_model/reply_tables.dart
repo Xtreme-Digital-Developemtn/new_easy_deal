@@ -100,6 +100,14 @@ mixin ReplyTables on RequestUnitLists {
   List<ReplyUnitRow> _selectableRowsOf(ReplyTableKind table) =>
       table == ReplyTableKind.recommendations ? recommendedRows : replyRows;
 
+  Set<int> _rowIdsOf(ReplyTableKind table) =>
+      _selectableRowsOf(table).map((row) => row.unitId).whereType<int>().toSet();
+
+  /// المختار والموجود فعلاً في الجدول. الوحدة اللي اختفت بعد الأرشفة أو
+  /// الريفرش ممكن يفضل الـ id بتاعها متخزن، فالرد بيتبعت من هنا.
+  Set<int> visibleSelectedIdsOf(ReplyTableKind table) =>
+      selectedIdsOf(table).intersection(_rowIdsOf(table));
+
   void toggleUnitSelection(ReplyTableKind table, int unitId, bool selected) {
     final ids = selectedIdsOf(table);
     selected ? ids.add(unitId) : ids.remove(unitId);
@@ -110,15 +118,13 @@ mixin ReplyTables on RequestUnitLists {
   void toggleAllUnits(ReplyTableKind table, bool selected) {
     final ids = selectedIdsOf(table)..clear();
     if (selected) {
-      ids.addAll(
-        _selectableRowsOf(table).map((row) => row.unitId).whereType<int>(),
-      );
+      ids.addAll(_rowIdsOf(table));
     }
     emit(ReplyUnitsChangedState());
   }
 
   bool isAllSelected(ReplyTableKind table) {
-    final rows = _selectableRowsOf(table);
-    return rows.isNotEmpty && selectedIdsOf(table).length == rows.length;
+    final rowIds = _rowIdsOf(table);
+    return rowIds.isNotEmpty && selectedIdsOf(table).containsAll(rowIds);
   }
 }
