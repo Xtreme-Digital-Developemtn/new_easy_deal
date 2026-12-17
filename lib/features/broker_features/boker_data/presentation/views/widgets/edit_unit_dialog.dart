@@ -1,3 +1,4 @@
+import 'package:easy_deal/core/extensions/log_util.dart';
 import 'package:easy_deal/core/shared_cubits/lang_cubit/lang_cubit.dart';
 import 'package:easy_deal/core/utils/toast/toast.dart';
 import 'package:easy_deal/features/broker_features/boker_data/data/models/broker_units_model.dart';
@@ -229,9 +230,9 @@ class _EditUnitDialogState extends State<EditUnitDialog> {
       },
     };
 
-    debugPrint('================ UPDATE BODY ================');
-    debugPrint(data.toString());
-    debugPrint('=============================================');
+    logSuccess('================ UPDATE BODY ================');
+    logSuccess(data.toString());
+    logSuccess('=============================================');
 
     context.read<BrokerDataCubit>().updateUnit(
       id: widget.unit.id!,

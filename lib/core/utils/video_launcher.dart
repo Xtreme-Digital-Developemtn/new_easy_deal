@@ -1,3 +1,4 @@
+import 'package:easy_deal/core/extensions/log_util.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -29,7 +30,7 @@ class VideoLauncher {
         _notify(messenger, message);
       }
     } catch (e) {
-      debugPrint('Video launch error: $e');
+      logSuccess('Video launch error: $e');
       _notify(messenger, message);
     }
   }

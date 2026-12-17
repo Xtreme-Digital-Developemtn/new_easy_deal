@@ -1,3 +1,4 @@
+import 'package:easy_deal/core/extensions/log_util.dart';
 import 'dart:io';
 
 import '../../../../../main_imports.dart';
@@ -48,7 +49,7 @@ class RegistrationDocumentCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    print(CacheHelper.getData(key: "userId"));
+    logSuccess((CacheHelper.getData(key: "userId")).toString());
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(15),

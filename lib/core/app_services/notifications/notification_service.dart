@@ -33,7 +33,7 @@ Future<void> firebaseMessagingBackgroundHandler(RemoteMessage message) async {
     if (message.notification != null) return;
     await NotificationService.showFromMessage(message);
   } catch (error, stack) {
-    debugPrint('background message handler failed: $error\n$stack');
+    logSuccess('background message handler failed: $error\n$stack');
   }
 }
 

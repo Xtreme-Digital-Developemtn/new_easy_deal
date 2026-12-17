@@ -1,3 +1,4 @@
+import 'package:easy_deal/core/extensions/log_util.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -66,7 +67,7 @@ class ContactLauncher {
         _notify(context, LangKeys.cannotOpenDialer.tr());
       }
     } catch (e) {
-      debugPrint('Call error: $e');
+      logSuccess('Call error: $e');
       _notify(context, LangKeys.cannotOpenDialer.tr());
     }
   }
@@ -87,7 +88,7 @@ class ContactLauncher {
         _notify(context, LangKeys.cannotOpenWhatsApp.tr());
       }
     } catch (e) {
-      debugPrint('WhatsApp error: $e');
+      logSuccess('WhatsApp error: $e');
       _notify(context, LangKeys.cannotOpenWhatsApp.tr());
     }
   }

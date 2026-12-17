@@ -1,3 +1,4 @@
+import 'package:easy_deal/core/extensions/log_util.dart';
 import 'dart:io';
 import 'package:easy_deal/features/create_request/data/stepper_config/stepper_constants.dart';
 import 'package:easy_deal/features/search/data/models/areas_model.dart';
@@ -114,11 +115,11 @@ class UploadBrokerDocCubit extends Cubit<UploadBrokerDocStates> {
 
 
   void submitIndividualDocuments() {
-    debugPrint('Submitting individual documents...');
+    logSuccess('Submitting individual documents...');
   }
 
   void submitCompanyDocuments() {
-    debugPrint('Submitting company documents...');
+    logSuccess('Submitting company documents...');
   }
 
   List<Cities> citiesList = [];

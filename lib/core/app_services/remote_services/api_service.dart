@@ -30,26 +30,10 @@ import '../../shared_cubits/session/app_session.dart';
             }
           }
 
-          debugPrint("➡️ [REQUEST] ${options.method} ${options.uri}");
-          debugPrint("Headers: ${options.headers}");
-          debugPrint("Data: ${options.data}");
-          debugPrint("Query: ${options.queryParameters}");
-
           return handler.next(options);
         },
-        onResponse: (response, handler) {
-          debugPrint(
-            "✅ [RESPONSE] [${response.statusCode}] ${response.requestOptions.uri}",
-          );
-          debugPrint("Response Data: ${response.data}");
-          return handler.next(response);
-        },
         onError: (DioException error, ErrorInterceptorHandler handler) async {
-          debugPrint("❌ [ERROR] ${error.message}");
-          debugPrint("Request: ${error.requestOptions.uri}");
-
           final failure = ServerFailure.fromDioError(error);
-          debugPrint("❌ [ERROR] ${failure.errMessage}");
           if (error.response?.statusCode == 401 && !_isRedirecting) {
             _isRedirecting = true;
 
@@ -64,7 +48,9 @@ import '../../shared_cubits/session/app_session.dart';
             });
           }
 
-          return handler.reject(error.copyWith(error: failure));
+          // `next` مش `reject`: الـ reject بيوقف السلسلة هنا فالـ PrettyDioLogger
+          // ما كانش بيطبع أي خطأ. الخطأ بيوصل للريبو زي ما هو في الحالتين.
+          return handler.next(error.copyWith(error: failure));
         },
       ),
     );

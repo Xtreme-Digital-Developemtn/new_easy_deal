@@ -1,3 +1,4 @@
+import 'package:easy_deal/core/extensions/log_util.dart';
 import 'dart:io';
 import 'package:dartz/dartz.dart';
 import '../../../../../main_imports.dart';
@@ -275,7 +276,7 @@ class BrokerDevelopersRepoImpl implements BrokerDevelopersRepo {
       return Right(ProjectData.fromJson(data));
     } on DioException catch (e) {
       // 🔍 مؤقتًا: اطبع الرد كامل عشان تعرف السيرفر رافض إيه بالظبط
-      print('❌ Update Project Error Response: ${e.response?.data}');
+      logSuccess('❌ Update Project Error Response: ${e.response?.data}');
 
       final errors = e.response?.data['errors'];
       String errorMessage;

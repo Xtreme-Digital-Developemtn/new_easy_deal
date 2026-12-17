@@ -1,3 +1,4 @@
+import 'package:easy_deal/core/extensions/log_util.dart';
 import 'package:easy_deal/features/home/data/models/unit_types_model.dart';
 import 'package:easy_localization/easy_localization.dart';
 
@@ -54,9 +55,9 @@ class HomeCubit extends Cubit<HomeStates> {
     var result = await homeRepo!.getBestSellerUnitsInHome();
     return result.fold(
       (failure) {
-        print(failure);
-        print("ssssssssssssssss");
-        print(failure.errMessage);
+        logSuccess('$failure');
+        logSuccess("ssssssssssssssss");
+        logSuccess(failure.errMessage);
         emit(GetBestSellerUnitsInHomeErrorState(failure.errMessage));
       },
       (data) async {

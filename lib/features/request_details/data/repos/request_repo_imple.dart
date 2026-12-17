@@ -1,3 +1,4 @@
+import 'package:easy_deal/core/extensions/log_util.dart';
 import 'package:dartz/dartz.dart';
 import 'package:easy_localization/easy_localization.dart';
 
@@ -59,8 +60,8 @@ class RequestDetailsRepoImpl implements RequestDetailsRepo {
     try {
       return right(RequestDetailsModel.fromJson(json));
     } catch (e, stack) {
-      debugPrint('🧩 [PARSE ERROR] requestDetails: $e');
-      debugPrintStack(stackTrace: stack);
+      logSuccess('🧩 [PARSE ERROR] requestDetails: $e');
+      logSuccess("$stack");
       return left(ServerFailure(LangKeys.cannotReadRequestData.tr()));
     }
   }

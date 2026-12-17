@@ -1,3 +1,4 @@
+import 'package:easy_deal/core/extensions/log_util.dart';
 import '../../../../../main_imports.dart';
 import '../../data/models/broker_units_model.dart';
 import '../../data/models/requests_check_advertisement_count_model.dart';
@@ -152,17 +153,17 @@ class BrokerDataCubit extends Cubit<BrokerDataStates> {
   }
 
   Future<void> updateUnit({required int id, required Map<String, dynamic> data}) async {
-    print('📤 [UPDATE UNIT REQUEST] ID: $id');
-    print('📤 [UPDATE UNIT REQUEST] Data: $data');
+    logSuccess('📤 [UPDATE UNIT REQUEST] ID: $id');
+    logSuccess('📤 [UPDATE UNIT REQUEST] Data: $data');
     emit(UpdateUnitLoadingState());
     var result = await brokerDataRepo!.updateUnit(id: id, data: data);
     return result.fold(
       (failure) {
-        print('❌ [UPDATE UNIT CUBIT ERROR] ${localizeErrorMessage(failure.errMessage)}');
+        logSuccess('❌ [UPDATE UNIT CUBIT ERROR] ${localizeErrorMessage(failure.errMessage)}');
         emit(UpdateUnitErrorState(localizeErrorMessage(failure.errMessage)));
       },
       (data) async {
-        print('✅ [UPDATE UNIT SUCCESS] $data');
+        logSuccess('✅ [UPDATE UNIT SUCCESS] $data');
         emit(UpdateUnitSuccessState(data));
       },
     );

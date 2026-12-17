@@ -1,3 +1,4 @@
+import 'package:easy_deal/core/extensions/log_util.dart';
 import 'package:flutter/material.dart';
 import 'package:gap/gap.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -39,7 +40,7 @@ class WhatsAppHelpWidget extends StatelessWidget {
         }
       }
     } catch (e) {
-      debugPrint('WhatsApp launch error: $e');
+      logSuccess('WhatsApp launch error: $e');
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(content: Text('حدث خطأ أثناء فتح الواتساب')),

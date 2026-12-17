@@ -1,3 +1,4 @@
+import 'package:easy_deal/core/extensions/log_util.dart';
 import 'package:dartz/dartz.dart';
 import '../../../../../main_imports.dart';
 import '../models/broker_units_model.dart';
@@ -134,11 +135,11 @@ class BrokerDataRepoImpl implements BrokerDataRepo {
       );
       return right(response.data);
     } catch (e) {
-      print('❌ [UPDATE UNIT ERROR] $e');
+      logSuccess('❌ [UPDATE UNIT ERROR] $e');
       if (e is DioException) {
-        print('❌ [UPDATE UNIT ERROR] Status: ${e.response?.statusCode}');
-        print('❌ [UPDATE UNIT ERROR] Data: ${e.response?.data}');
-        print('❌ [UPDATE UNIT ERROR] Headers: ${e.response?.headers}');
+        logSuccess('❌ [UPDATE UNIT ERROR] Status: ${e.response?.statusCode}');
+        logSuccess('❌ [UPDATE UNIT ERROR] Data: ${e.response?.data}');
+        logSuccess('❌ [UPDATE UNIT ERROR] Headers: ${e.response?.headers}');
       }
       return left(handleError(e));
     }

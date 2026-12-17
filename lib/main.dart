@@ -1,4 +1,3 @@
-import 'package:easy_deal/core/extensions/log_util.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:firebase_core/firebase_core.dart';
@@ -20,8 +19,8 @@ void main() async {
 
   await CacheHelper.init();
 
-  String? token = await CacheTokenManger.getUserToken();
-  logSuccess("Retrieved token: $token");
+  /// بيحمّل التوكن من الـ secure storage لـ `CacheTokenManger.userToken`.
+  await CacheTokenManger.getUserToken();
   await EasyLocalization.ensureInitialized();
 
   /// من غيرها `DateFormat` ما بيعرفش غير `en_US`، فأسماء الشهور والأيام
