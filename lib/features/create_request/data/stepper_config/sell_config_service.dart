@@ -2270,12 +2270,170 @@ class SellConfigService {
     ];
   }
 
+  /// ريسيل داخل الكمبوند / بيع / صيدلية — مطابق للمواصفة الحرفية لهذه الحالة فقط.
   List<InputConfig> createResaleInsideCompoundPurchasingPharmacy() {
     return [
-      ...createSellResaleLocationInputs(),
-      ...createSellPharmacyUnitInformationInputs(),
-      ...createSellDocumentInputs(),
-      ...createSellFinancialInputs(),
+      ..._createResaleInsideCompoundSellPharmacyLocationInputs(),
+      ..._createResaleInsideCompoundSellPharmacyUnitInformationInputs(),
+      ..._createResaleInsideCompoundSellMediaInputs(),
+      ..._createResaleInsideCompoundSellFinancialInputs(),
+    ];
+  }
+
+  List<InputConfig> _createResaleInsideCompoundSellPharmacyLocationInputs() {
+    return const [
+      InputConfig(
+        step: 2,
+        name: 'cityId',
+        type: InputFieldType.select,
+        label: 'City',
+        requiredOverride: true,
+      ),
+      InputConfig(
+        step: 2,
+        name: 'areaId',
+        type: InputFieldType.select,
+        label: 'Area',
+        requiredOverride: true,
+      ),
+      InputConfig(
+        step: 2,
+        name: 'subAreaId',
+        type: InputFieldType.select,
+        label: 'Sub Area',
+        requiredOverride: false,
+      ),
+      InputConfig(
+        step: 2,
+        name: 'compoundName',
+        type: InputFieldType.text,
+        label: 'Compound Name',
+        requiredOverride: true,
+      ),
+      InputConfig(
+        step: 2,
+        name: 'detailedAddress',
+        type: InputFieldType.text,
+        label: 'Detailed Address',
+        requiredOverride: true,
+      ),
+      InputConfig(
+        step: 2,
+        name: 'addressLink',
+        type: InputFieldType.url,
+        label: 'detailedAddressLink',
+        requiredOverride: false,
+      ),
+      InputConfig(
+        step: 2,
+        name: 'projectManagement',
+        type: InputFieldType.text,
+        label: 'projectManagement',
+        requiredOverride: false,
+      ),
+      InputConfig(
+        step: 2,
+        name: 'projectConstructor',
+        type: InputFieldType.text,
+        label: 'projectConstructor',
+        requiredOverride: false,
+      ),
+      InputConfig(
+        step: 2,
+        name: 'mallName',
+        type: InputFieldType.text,
+        label: 'Mall Name',
+        requiredOverride: true,
+      ),
+    ];
+  }
+
+  List<InputConfig> _createResaleInsideCompoundSellPharmacyUnitInformationInputs() {
+    return const [
+      InputConfig(
+        step: 3,
+        name: 'unitNumber',
+        type: InputFieldType.text,
+        label: 'Unit Number',
+        requiredOverride: true,
+      ),
+      InputConfig(
+        step: 3,
+        name: 'buildingNumber',
+        type: InputFieldType.text,
+        label: 'propertyNumber',
+        requiredOverride: true,
+      ),
+      InputConfig(
+        step: 3,
+        name: 'unitArea',
+        type: InputFieldType.number,
+        label: 'Unit Area (m²)',
+        requiredOverride: true,
+      ),
+      InputConfig(
+        step: 3,
+        name: 'floor',
+        type: InputFieldType.select,
+        label: 'Floor',
+        options: sellFloorTypesOptions,
+        requiredOverride: true,
+      ),
+      InputConfig(
+        step: 3,
+        name: 'unitView',
+        type: InputFieldType.select,
+        label: 'View',
+        options: rentalUnitViewTypesOptions,
+        requiredOverride: false,
+      ),
+      InputConfig(
+        step: 3,
+        name: 'finishingStatus',
+        type: InputFieldType.select,
+        label: 'Finishing Status',
+        options: specificFinishingStatusTypesOptions,
+        requiredOverride: true,
+      ),
+      InputConfig(
+        step: 3,
+        name: 'deliveryStatus',
+        type: InputFieldType.select,
+        label: 'Delivery Status',
+        options: deliveryStatusTypesOptions,
+        requiredOverride: true,
+      ),
+      InputConfig(
+        step: 3,
+        name: 'fitOutCondition',
+        type: InputFieldType.select,
+        label: 'Fitout Condition',
+        options: sellFitOutConditionTypesOptions,
+        requiredOverride: true,
+      ),
+      InputConfig(
+        step: 3,
+        name: 'financialStatus',
+        type: InputFieldType.select,
+        label: 'Financial Status',
+        options: financialStatusSellTypesOptions,
+        requiredOverride: true,
+      ),
+      InputConfig(
+        step: 3,
+        name: 'otherAccessories',
+        type: InputFieldType.multiSelect,
+        label: 'الكماليات الاخري',
+        options: purchaseOtherAccessoriesOptions,
+        requiredOverride: false,
+      ),
+      InputConfig(
+        step: 3,
+        name: 'notes',
+        type: InputFieldType.textarea,
+        label: 'Notes',
+        requiredOverride: false,
+      ),
     ];
   }
 
