@@ -70,14 +70,16 @@ class BrokerDevelopersRepoImpl implements BrokerDevelopersRepo {
 
   @override
   Future<Either<Failure, ModelsResponse>> getProjectModels(
-    int projectId,
-  ) async {
+    int projectId, {
+    required int limit,
+    required int offset,
+  }) async {
     try {
       var response = await apiService!.getData(
         endPoint: EndPoints.models,
         query: {
-          "limit": 10,
-          "offset": 0,
+          "limit": limit,
+          "offset": offset,
           "sort": "desc",
           "sortBy": "id",
           "projectId": projectId,

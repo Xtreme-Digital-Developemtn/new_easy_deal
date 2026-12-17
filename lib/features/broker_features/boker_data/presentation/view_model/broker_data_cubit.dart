@@ -1,5 +1,6 @@
 import 'package:easy_deal/core/extensions/log_util.dart';
 import '../../../../../main_imports.dart';
+import '../../../../request_details/presentation/view_model/paged_list.dart';
 import '../../data/models/broker_units_model.dart';
 import '../../data/models/requests_check_advertisement_count_model.dart';
 import '../../data/models/unit_make_request_model.dart';
@@ -17,17 +18,57 @@ class BrokerDataCubit extends Cubit<BrokerDataStates> {
   int? selectedUnitId;
   BrokerUnitsModel? brokerUnitsModel;
 
+  final _units = PagedList<BrokerUnitData>(
+    idOf: (unit) => unit.id,
+    pageSize: 100,
+  );
+
+  /// فلاتر آخر تحميل، عشان [reloadBrokerUnits] يرجّع نفس القايمة المعروضة.
+  Map<String, dynamic>? _unitsFilters;
+
+  /// بيجيب كل وحدات الوسيط صفحة ورا صفحة، والجدول بيكبر مع كل صفحة توصل.
   Future<void> getBrokerUnits({required int brokerId, bool isRefresh = false, Map<String, dynamic>? filters}) async {
-    if (!isRefresh) emit(GetBrokerUnitsLoadingState());
-    var result = await brokerDataRepo!.getBrokerUnits(brokerId: brokerId, filters: filters);
-    return result.fold(
-      (failure) {
-        emit(GetBrokerUnitsErrorState(localizeErrorMessage(failure.errMessage)));
+    _unitsFilters = filters;
+    return _units.loadAll<BrokerUnitsModel>(
+      fetch: (limit, offset) => brokerDataRepo!.getBrokerUnits(
+        brokerId: brokerId,
+        limit: limit,
+        offset: offset,
+        filters: filters,
+      ),
+      itemsOf: (page) => page.data,
+      totalOf: (page) => page.count,
+      isCancelled: () => isClosed,
+      onStart: () {
+        if (!isRefresh) emit(GetBrokerUnitsLoadingState());
       },
-      (data) async {
-        brokerUnitsModel = data;
-        emit(GetBrokerUnitsSuccessState(data));
+      onPage: (page, _) {
+        final model = BrokerUnitsModel(
+          status: page.status,
+          message: page.message,
+          data: _units.items,
+          count: _units.totalCount,
+        );
+        brokerUnitsModel = model;
+        emit(GetBrokerUnitsSuccessState(model));
       },
+      onError: (error, isFirstPage) {
+        final message = localizeErrorMessage(error);
+        emit(
+          isFirstPage
+              ? GetBrokerUnitsErrorState(message)
+              : LoadMoreBrokerUnitsErrorState(message),
+        );
+      },
+    );
+  }
+
+  /// تحديث القايمة بعد إجراء على وحدة، بنفس الفلاتر الشغالة.
+  Future<void> reloadBrokerUnits({required int brokerId, bool isRefresh = false}) {
+    return getBrokerUnits(
+      brokerId: brokerId,
+      isRefresh: isRefresh,
+      filters: _unitsFilters,
     );
   }
 

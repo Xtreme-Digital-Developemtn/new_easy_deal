@@ -40,6 +40,11 @@ class DataTableWidget extends StatelessWidget {
   Widget build(BuildContext context) {
     return BlocListener<BrokerDataCubit, BrokerDataStates>(
       listener: (context, state) {
+        if (state is LoadMoreBrokerUnitsErrorState) {
+          Toast.showErrorToast(msg: state.error, context: context);
+          return;
+        }
+
         if (state is GetRequestsCheckAdvertisementCountErrorState) {
           Toast.showErrorToast(msg: state.error, context: context);
           return;
@@ -75,7 +80,7 @@ class DataTableWidget extends StatelessWidget {
               0;
           context
               .read<BrokerDataCubit>()
-              .getBrokerUnits(brokerId: brokerId);
+              .reloadBrokerUnits(brokerId: brokerId);
         }
 
         if (state is UnitPublishAsAdErrorState) {
@@ -89,7 +94,7 @@ class DataTableWidget extends StatelessWidget {
               0;
           context
               .read<BrokerDataCubit>()
-              .getBrokerUnits(brokerId: brokerId);
+              .reloadBrokerUnits(brokerId: brokerId);
         }
 
         if (state is UpdateStatusUnitSoldErrorState) {
@@ -104,7 +109,7 @@ class DataTableWidget extends StatelessWidget {
               0;
           context
               .read<BrokerDataCubit>()
-              .getBrokerUnits(brokerId: brokerId);
+              .reloadBrokerUnits(brokerId: brokerId);
           final requestId =
               (state.model as UnitMakeRequestModel).data.id;
           context.pushNamed(Routes.assignToBrokerView,

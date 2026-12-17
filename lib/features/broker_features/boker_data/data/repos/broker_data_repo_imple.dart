@@ -13,11 +13,11 @@ class BrokerDataRepoImpl implements BrokerDataRepo {
   BrokerDataRepoImpl(this.apiService);
 
   @override
-  Future<Either<Failure, BrokerUnitsModel>> getBrokerUnits({required int brokerId, Map<String, dynamic>? filters}) async {
+  Future<Either<Failure, BrokerUnitsModel>> getBrokerUnits({required int brokerId, required int limit, required int offset, Map<String, dynamic>? filters}) async {
     try {
       final query = <String, dynamic>{
-        'limit': 10,
-        'offset': 0,
+        'limit': limit,
+        'offset': offset,
         'sort': 'desc',
         'sortBy': 'id',
         'brokerId': brokerId,

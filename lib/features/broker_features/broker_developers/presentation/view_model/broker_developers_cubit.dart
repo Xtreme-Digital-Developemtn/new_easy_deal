@@ -2,6 +2,7 @@ import 'dart:io';
 import 'package:image_picker/image_picker.dart';
 import '../../../../../main_imports.dart';
 import '../../../../broker_features/boker_data/data/models/broker_units_model.dart';
+import '../../../../request_details/presentation/view_model/paged_list.dart';
 import '../../../../unit_details/data/models/unit_details_response.dart';
 import '../../data/models/models_response.dart';
 import '../../data/models/developer_projects_model.dart';
@@ -189,17 +190,39 @@ class BrokerDevelopersCubit extends Cubit<BrokerDevelopersStates> {
     );
   }
 
-  Future<void> getProjectModels(int projectId) async {
-    emit(GetProjectModelsLoadingState());
-    var result = await brokerDevelopersRepo!.getProjectModels(projectId);
-    return result.fold(
-      (failure) {
-        emit(GetProjectModelsErrorState(failure.errMessage));
+  final _projectModels = PagedList<ModelData>(
+    idOf: (model) => int.tryParse(model.id?.toString() ?? ''),
+    pageSize: 100,
+  );
+
+  /// بيجيب كل نماذج المشروع صفحة ورا صفحة، عشان البحث والعدد في الشاشة
+  /// يبقوا على كل النماذج.
+  Future<void> getProjectModels(int projectId) {
+    return _projectModels.loadAll<ModelsResponse>(
+      fetch: (limit, offset) => brokerDevelopersRepo!.getProjectModels(
+        projectId,
+        limit: limit,
+        offset: offset,
+      ),
+      itemsOf: (page) => page.data,
+      totalOf: (page) => page.count,
+      isCancelled: () => isClosed,
+      onStart: () => emit(GetProjectModelsLoadingState()),
+      onPage: (page, _) {
+        final response = ModelsResponse(
+          status: page.status,
+          message: page.message,
+          data: _projectModels.items,
+          count: _projectModels.totalCount,
+        );
+        projectModelsResponse = response;
+        emit(GetProjectModelsSuccessState(response));
       },
-      (data) async {
-        projectModelsResponse = data;
-        emit(GetProjectModelsSuccessState(data));
-      },
+      onError: (error, isFirstPage) => emit(
+        isFirstPage
+            ? GetProjectModelsErrorState(error)
+            : LoadMoreProjectModelsErrorState(error),
+      ),
     );
   }
 

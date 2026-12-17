@@ -57,6 +57,12 @@ class GetProjectModelsErrorState extends BrokerDevelopersStates {
   GetProjectModelsErrorState(this.error);
 }
 
+/// صفحة بعد الأولى فشلت: اللي اتحمّل بيفضل ظاهر والخطأ بيتعرض كتوست.
+class LoadMoreProjectModelsErrorState extends BrokerDevelopersStates {
+  final String error;
+  LoadMoreProjectModelsErrorState(this.error);
+}
+
 class GetDeveloperSalesLoadingState extends BrokerDevelopersStates {}
 
 class GetDeveloperSalesSuccessState extends BrokerDevelopersStates {

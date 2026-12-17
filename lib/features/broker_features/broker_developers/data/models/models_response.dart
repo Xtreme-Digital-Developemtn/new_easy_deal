@@ -30,9 +30,9 @@ class ModelsResponse {
     return ModelsResponse(
       status: json['status']?.toString() ?? '',
       message: json['message']?.toString() ?? '',
-      count: (json['count'] is num)
-          ? (json['count'] as num).toInt()
-          : parsed.length,
+      // 0 = السيرفر مابعتش الإجمالي. مانحطش طول الصفحة مكانه عشان تحميل باقي
+      // الصفحات مايقفش بدري.
+      count: int.tryParse(json['count']?.toString() ?? '') ?? 0,
       data: parsed,
     );
   }

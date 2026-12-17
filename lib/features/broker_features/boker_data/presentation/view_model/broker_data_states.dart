@@ -19,6 +19,12 @@ class GetBrokerUnitsErrorState extends BrokerDataStates {
   GetBrokerUnitsErrorState(this.error);
 }
 
+/// صفحة بعد الأولى فشلت: اللي اتحمّل بيفضل ظاهر والخطأ بيتعرض كتوست.
+class LoadMoreBrokerUnitsErrorState extends BrokerDataStates {
+  final String error;
+  LoadMoreBrokerUnitsErrorState(this.error);
+}
+
 
 class GetRequestsCheckAdvertisementCountLoadingState extends BrokerDataStates {}
 

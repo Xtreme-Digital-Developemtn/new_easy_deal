@@ -111,7 +111,17 @@ class _DeveloperModelsViewState extends State<DeveloperModelsView> {
             ),
           ],
         ),
-        body: BlocBuilder<BrokerDevelopersCubit, BrokerDevelopersStates>(
+        body: BlocConsumer<BrokerDevelopersCubit, BrokerDevelopersStates>(
+          listener: (context, state) {
+            if (state is LoadMoreProjectModelsErrorState) {
+              Toast.showErrorToast(
+                msg: _friendlyError(state.error),
+                context: context,
+              );
+            }
+          },
+          buildWhen: (_, current) =>
+              current is! LoadMoreProjectModelsErrorState,
           builder: (context, state) {
             if (state is GetProjectModelsLoadingState) {
               return const CustomLoading();

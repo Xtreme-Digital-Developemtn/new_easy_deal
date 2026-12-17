@@ -248,7 +248,7 @@ class _EditUnitDialogState extends State<EditUnitDialog> {
           Toast.showSuccessToast(msg: "تم التعديل بنجاح", context: context);
           Navigator.of(context).pop();
           final brokerId = int.tryParse(CacheHelper.getData(key: "brokerId")?.toString() ?? '') ?? 0;
-          context.read<BrokerDataCubit>().getBrokerUnits(
+          context.read<BrokerDataCubit>().reloadBrokerUnits(
             brokerId: brokerId,
             isRefresh: true,
           );

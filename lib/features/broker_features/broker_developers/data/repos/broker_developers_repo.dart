@@ -16,7 +16,11 @@ abstract class BrokerDevelopersRepo {
     int developerId, {
     Map<String, dynamic>? filters,
   });
-  Future<Either<Failure, ModelsResponse>> getProjectModels(int projectId);
+  Future<Either<Failure, ModelsResponse>> getProjectModels(
+    int projectId, {
+    required int limit,
+    required int offset,
+  });
 
   /// جلب فريق المبيعات:
   /// - بدون projectId => كل مبيعات المطور: GET developer-sales/{developerId}/sales
