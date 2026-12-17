@@ -2292,6 +2292,254 @@ class SellConfigService {
     ];
   }
 
+  /// ريسيل داخل الكمبوند / بيع / فيلا مصيفية — مطابق للمواصفة الحرفية لهذه الحالة فقط.
+  List<InputConfig> createResaleInsideCompoundSellVacationVillasConfig() {
+    return [
+      // Step 2: Location
+      InputConfig(
+        step: 2,
+        name: 'compoundName',
+        type: InputFieldType.text,
+        label: 'Compound Name',
+        visibility: () => true,
+      ),
+      InputConfig(
+        step: 2,
+        name: 'detailedAddress',
+        type: InputFieldType.text,
+        label: 'Detailed Address',
+        visibility: () => true,
+      ),
+      InputConfig(
+        step: 2,
+        name: 'addressLink',
+        type: InputFieldType.url,
+        label: 'رابط الموقع على خرائط جوجل',
+        visibility: () => true,
+        requiredOverride: false,
+      ),
+      InputConfig(
+        step: 2,
+        name: 'projectManagement',
+        type: InputFieldType.text,
+        label: 'projectManagement',
+        visibility: () => true,
+        requiredOverride: false,
+      ),
+      InputConfig(
+        step: 2,
+        name: 'projectConstructor',
+        type: InputFieldType.text,
+        label: 'projectConstructor',
+        visibility: () => true,
+        requiredOverride: false,
+      ),
+      InputConfig(
+        step: 2,
+        name: 'cityId',
+        type: InputFieldType.select,
+        label: 'City',
+        options: [],
+        visibility: () => true,
+      ),
+      InputConfig(
+        step: 2,
+        name: 'areaId',
+        type: InputFieldType.select,
+        label: 'Area',
+        options: [],
+        visibility: () => true,
+      ),
+      InputConfig(
+        step: 2,
+        name: 'subAreaId',
+        type: InputFieldType.select,
+        label: 'Sub Area',
+        options: [],
+        visibility: () => true,
+      ),
+
+      // Step 3: Unit information
+      InputConfig(
+        step: 3,
+        name: 'villageName',
+        type: InputFieldType.text,
+        label: 'Village Name',
+        visibility: () => true,
+      ),
+      InputConfig(
+        step: 3,
+        name: 'subUnitType',
+        type: InputFieldType.select,
+        label: 'SubUnit Type',
+        options: const [
+          OptionItem(key: 'Town Houses', value: 'town_houses'),
+          OptionItem(key: 'Twin Houses', value: 'twin_houses'),
+          OptionItem(key: 'فيلات مستقلة', value: 'standalone_villas'),
+        ],
+        visibility: () => true,
+        requiredOverride: true,
+      ),
+      InputConfig(
+        step: 3,
+        name: 'buildingNumber',
+        type: InputFieldType.text,
+        label: 'رقم العقار',
+        visibility: () => true,
+      ),
+      InputConfig(
+        step: 3,
+        name: 'unitArea',
+        type: InputFieldType.number,
+        label: 'Unit Area (m²)',
+        visibility: () => true,
+      ),
+      InputConfig(
+        step: 3,
+        name: 'landArea',
+        type: InputFieldType.number,
+        label: 'LAND_AREA',
+        visibility: () => true,
+        requiredOverride: true,
+      ),
+      InputConfig(
+        step: 3,
+        name: 'numberOfFloors',
+        type: InputFieldType.number,
+        label: 'Number of Floors',
+        visibility: () => true,
+      ),
+      InputConfig(
+        step: 3,
+        name: 'unitView',
+        type: InputFieldType.select,
+        label: 'View',
+        options: sellVacationUnitViewTypesOptions,
+        visibility: () => true,
+        requiredOverride: false,
+      ),
+      InputConfig(
+        step: 3,
+        name: 'rooms',
+        type: InputFieldType.number,
+        label: 'Number of Rooms',
+        visibility: () => true,
+      ),
+      InputConfig(
+        step: 3,
+        name: 'bathRooms',
+        type: InputFieldType.number,
+        label: 'Number of Bathrooms',
+        visibility: () => true,
+      ),
+      InputConfig(
+        step: 3,
+        name: 'finishingStatus',
+        type: InputFieldType.select,
+        label: 'Finishing Status',
+        options: finishingStatusTypesOptions,
+        visibility: () => true,
+      ),
+      InputConfig(
+        step: 3,
+        name: 'deliveryStatus',
+        type: InputFieldType.select,
+        label: 'Delivery Status',
+        options: deliveryStatusTypesOptions,
+        visibility: () => true,
+      ),
+      InputConfig(
+        step: 3,
+        name: 'furnishingStatus',
+        type: InputFieldType.select,
+        label: 'Furnishing Status',
+        options: furnishingStatusOptions,
+        visibility: () => true,
+        requiredOverride: true,
+      ),
+      InputConfig(
+        step: 3,
+        name: 'financialStatus',
+        type: InputFieldType.select,
+        label: 'Financial Status',
+        options: financialStatusSellTypesOptions,
+        visibility: () => true,
+        requiredOverride: true,
+      ),
+      InputConfig(
+        step: 3,
+        name: 'otherAccessories',
+        type: InputFieldType.multiSelect,
+        label: 'Other Accessories',
+        options: specificOtherAccessoriesOptions,
+        visibility: () => true,
+      ),
+      InputConfig(
+        step: 3,
+        name: 'notes',
+        type: InputFieldType.textarea,
+        label: 'Notes',
+        visibility: () => true,
+      ),
+
+      // Step 4: Media
+      InputConfig(
+        step: 4,
+        name: 'mainImage',
+        type: InputFieldType.file,
+        label: 'الصورة الريئيسية',
+        visibility: () => true,
+      ),
+      InputConfig(
+        step: 4,
+        name: 'unitInMasterPlanImage',
+        type: InputFieldType.file,
+        label: 'رفع صورة الماستر بلان',
+        visibility: () => true,
+      ),
+      InputConfig(
+        step: 4,
+        name: 'galleryImages',
+        type: InputFieldType.file,
+        label: 'صور المعرض (صورة البيان المالي ان وجد)',
+        visibility: () => true,
+      ),
+
+      // Step 5: Financial
+      InputConfig(
+        step: 5,
+        name: 'paymentMethod',
+        type: InputFieldType.select,
+        label: 'Payment Method',
+        options: paymentMethodOptions,
+        visibility: () => true,
+        requiredOverride: true,
+      ),
+      InputConfig(
+        step: 5,
+        name: 'cashPrice',
+        type: InputFieldType.number,
+        label: 'cash_price',
+        visibility: () => true,
+      ),
+      InputConfig(
+        step: 5,
+        name: 'installmentPrice',
+        type: InputFieldType.number,
+        label: 'installment_price',
+        visibility: () => true,
+      ),
+      InputConfig(
+        step: 5,
+        name: 'requestedOver',
+        type: InputFieldType.number,
+        label: 'Request Over',
+        visibility: () => true,
+        requiredOverride: false,
+      ),
+    ];
+  }
+
   List<InputConfig> createPrimaryInsideCompoundSellVacationVillas(String configKey, {List<OptionItem> Function()? subUnitOptions}) {
     final isResale = configKey.contains('resale');
     final compound = configKey.contains('inside');
@@ -2428,7 +2676,7 @@ class SellConfigService {
       ),
       StepperConfiguration(
         key: 'resale_inside_compound_sell_vacation_villa',
-        inputs: createPrimaryInsideCompoundSellVacationVillas('resale_inside_compound_sell_vacation_villa'),
+        inputs: createResaleInsideCompoundSellVacationVillasConfig(),
       ),
       StepperConfiguration(
         key: 'primary_inside_compound_sell_chalets',
