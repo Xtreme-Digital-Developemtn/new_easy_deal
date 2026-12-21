@@ -1407,6 +1407,117 @@ class PurchasingConfigService {
     ];
   }
 
+  // ==========================================================================
+  // برايمري داخل كمبوند / شراء / ستاند الون فيلا
+  // بيلدرز خاصة بالمفتاح ده لوحده عشان متأثرش على أي مفتاح تاني.
+  // ==========================================================================
+
+  /// خطوة 2 — المدينة والمنطقة (إجباري) والمنطقة الفرعية (ومعاها «أخري»)
+  /// بيرسمهم الـ widget نفسه، وبعدهم اسم الكمبوند.
+  List<InputConfig> _createPrimaryInsideCompoundPurchasingStandaloneVillasLocationInputs() {
+    return _createPrimaryInsideCompoundPurchasingApartmentsLocationInputs();
+  }
+
+  /// خطوة 3 — بيانات الوحدة بالترتيب المعتمد.
+  List<InputConfig> _createPrimaryInsideCompoundPurchasingStandaloneVillasUnitInformationInputs() {
+    return const [
+      InputConfig(
+        step: 3,
+        name: 'groundAreaMin',
+        type: InputFieldType.number,
+        label: 'Ground Area Min (m²)',
+        requiredOverride: true,
+      ),
+      InputConfig(
+        step: 3,
+        name: 'groundAreaMax',
+        type: InputFieldType.number,
+        label: 'Ground Area Max (m²)',
+        requiredOverride: true,
+      ),
+      InputConfig(
+        step: 3,
+        name: 'buildingAreaMin',
+        type: InputFieldType.number,
+        label: 'Building Area Min (m²)',
+        requiredOverride: true,
+      ),
+      InputConfig(
+        step: 3,
+        name: 'buildingAreaMax',
+        type: InputFieldType.number,
+        label: 'Building Area Max (m²)',
+        requiredOverride: true,
+      ),
+      InputConfig(
+        step: 3,
+        name: 'numberOfFloors',
+        type: InputFieldType.number,
+        label: 'Number of Floors',
+        requiredOverride: false,
+      ),
+      InputConfig(
+        step: 3,
+        name: 'rooms',
+        type: InputFieldType.number,
+        label: 'Number of Rooms',
+        requiredOverride: true,
+      ),
+      InputConfig(
+        step: 3,
+        name: 'bathRooms',
+        type: InputFieldType.number,
+        label: 'Number of Bathrooms',
+        requiredOverride: true,
+      ),
+      InputConfig(
+        step: 3,
+        name: 'unitView',
+        type: InputFieldType.select,
+        label: 'View',
+        options: specificRentalUnitViewTypesOptions,
+        requiredOverride: false,
+      ),
+      InputConfig(
+        step: 3,
+        name: 'finishingStatus',
+        type: InputFieldType.select,
+        label: 'Finishing Status',
+        options: purchaseFinishingStatusTypesOptions,
+        requiredOverride: true,
+      ),
+      InputConfig(
+        step: 3,
+        name: 'deliveryStatus',
+        type: InputFieldType.select,
+        label: 'Delivery Status',
+        options: purchaseDeliveryStatusTypesOptions,
+        requiredOverride: true,
+      ),
+      InputConfig(
+        step: 3,
+        name: 'otherAccessories',
+        type: InputFieldType.multiSelect,
+        label: 'Other Accessories',
+        options: otherAccessoriesOptions,
+        requiredOverride: false,
+      ),
+      InputConfig(
+        step: 3,
+        name: 'notes',
+        type: InputFieldType.textarea,
+        label: 'Notes',
+        requiredOverride: false,
+      ),
+    ];
+  }
+
+  /// الخطوة المالية — الحد الأدنى والأقصى لمتوسط سعر الوحدة (إجباري)
+  /// ونظام السداد المطلوب (اختياري).
+  List<InputConfig> _createPrimaryInsideCompoundPurchasingStandaloneVillasFinancialInputs() {
+    return _createPrimaryInsideCompoundPurchasingApartmentsFinancialInputs();
+  }
+
   List<InputConfig> _createPrimaryInsideCompoundPurchasingConfig({
     required bool includeRooms,
   }) {
@@ -1475,9 +1586,9 @@ class PurchasingConfigService {
       StepperConfiguration(
         key: 'primary_inside_compound_purchasing_standalone_villas',
         inputs: [
-          ..._createLocationInputs(),
-          ..._createPurchaseHouseUnitInformationInputs(),
-          ..._createFinancialInputs(),
+          ..._createPrimaryInsideCompoundPurchasingStandaloneVillasLocationInputs(),
+          ..._createPrimaryInsideCompoundPurchasingStandaloneVillasUnitInformationInputs(),
+          ..._createPrimaryInsideCompoundPurchasingStandaloneVillasFinancialInputs(),
         ],
       ),
       StepperConfiguration(
