@@ -278,9 +278,9 @@ class RentalOutsideCompoundConfigService {
       StepperConfiguration(
         key: 'rentals_outside_compound_rent_in_factory_lands',
         inputs: [
-          ..._createRentInOutsideCompoundLocationInputs(),
-          ..._createRentInOutsideCompoundIndustrialUnitInformationInputs(),
-          ..._createRentInOutsideCompoundFinancialInputs(),
+          ..._createRentInOutsideCompoundFactoryLandsLocationInputs(),
+          ..._createRentInOutsideCompoundFactoryLandsUnitInformationInputs(),
+          ..._createRentInOutsideCompoundFactoryLandsFinancialInputs(),
         ],
       ),
       StepperConfiguration(
@@ -1295,6 +1295,58 @@ class RentalOutsideCompoundConfigService {
       const InputConfig(step: 3, name: 'finishingStatus', type: InputFieldType.select, label: 'Finishing Status', options: buildRentFinishingStatusTypesOptions),
       const InputConfig(step: 3, name: 'otherAccessories', type: InputFieldType.multiSelect, label: 'Other Accessories', options: purchaseOtherAccessoriesOptions),
       const InputConfig(step: 3, name: 'notes', type: InputFieldType.textarea, label: 'Notes'),
+    ];
+  }
+
+  // ---------------------------------------------------------------------------
+  // إيجارات خارج الكمبوند / استئجار / مصنع او ارض مصنع — دوال خاصة بالحالة دي بس
+  // ---------------------------------------------------------------------------
+
+  /// خطوة 2 — الموقع: المدينة والمنطقة اجباري، والمنطقة الفرعية فيها «أخرى».
+  List<InputConfig> _createRentInOutsideCompoundFactoryLandsLocationInputs() {
+    return const [
+      InputConfig(step: 2, name: 'cityId', type: InputFieldType.select, label: 'City'),
+      InputConfig(step: 2, name: 'areaId', type: InputFieldType.select, label: 'Area'),
+      InputConfig(step: 2, name: 'subAreaId', type: InputFieldType.select, label: 'Sub Area'),
+    ];
+  }
+
+  /// خطوة 3 — بيانات الوحدة: مساحة الأرض وحالة التجهيز ونشاط الرخصة اجباري.
+  List<InputConfig> _createRentInOutsideCompoundFactoryLandsUnitInformationInputs() {
+    return const [
+      InputConfig(step: 3, name: 'groundAreaMin', type: InputFieldType.number, label: 'Minimum Ground Area (m²)', requiredOverride: true),
+      InputConfig(step: 3, name: 'groundAreaMax', type: InputFieldType.number, label: 'Maximum Ground Area (m²)', requiredOverride: true),
+      InputConfig(step: 3, name: 'buildingAreaMin', type: InputFieldType.number, label: 'Minimum Building Area (m²)'),
+      InputConfig(step: 3, name: 'buildingAreaMax', type: InputFieldType.number, label: 'Maximum Building Area (m²)'),
+      InputConfig(step: 3, name: 'numberOfFloors', type: InputFieldType.number, label: 'Number of Floors'),
+      InputConfig(
+        step: 3,
+        name: 'fitOutCondition',
+        type: InputFieldType.select,
+        label: 'Fit Out Condition',
+        options: fitOutConditionTypesOptions,
+        requiredOverride: true,
+      ),
+      InputConfig(step: 3, name: 'shopActivity', type: InputFieldType.text, label: 'Activity', requiredOverride: true),
+      InputConfig(
+        step: 3,
+        name: 'finishingStatus',
+        type: InputFieldType.select,
+        label: 'Finishing Status',
+        options: buildRentFinishingStatusTypesOptions,
+        requiredOverride: false,
+      ),
+      InputConfig(step: 3, name: 'otherAccessories', type: InputFieldType.multiSelect, label: 'Other Accessories', options: purchaseOtherAccessoriesOptions),
+      InputConfig(step: 3, name: 'notes', type: InputFieldType.textarea, label: 'Notes'),
+    ];
+  }
+
+  /// خطوة 4 — المالية: الحد الأدنى والأقصى وتكرار الإيجار، بدون checkbox اقتراحات.
+  List<InputConfig> _createRentInOutsideCompoundFactoryLandsFinancialInputs() {
+    return const [
+      InputConfig(step: 5, name: 'averageUnitPriceMin', type: InputFieldType.number, label: 'Minimum Average Monthly Rent Price'),
+      InputConfig(step: 5, name: 'averageUnitPriceMax', type: InputFieldType.number, label: 'Maximum Average Monthly Rent Price'),
+      InputConfig(step: 5, name: 'rentRecurrence', type: InputFieldType.select, label: 'rentFrequency', options: rentRecurrenceOptions),
     ];
   }
 
