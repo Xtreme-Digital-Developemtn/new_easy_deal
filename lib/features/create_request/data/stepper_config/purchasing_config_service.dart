@@ -1518,6 +1518,104 @@ class PurchasingConfigService {
     return _createPrimaryInsideCompoundPurchasingApartmentsFinancialInputs();
   }
 
+  // ==========================================================================
+  // برايمري داخل كمبوند / شراء / عيادة طبية
+  // بيلدرز خاصة بالمفتاح ده لوحده عشان متأثرش على أي مفتاح تاني.
+  // ==========================================================================
+
+  /// خطوة 2 — المدينة والمنطقة (إجباري) والمنطقة الفرعية (ومعاها «أخري»)
+  /// بيرسمهم الـ widget نفسه، وبعدهم اسم الكمبوند.
+  List<InputConfig> _createPrimaryInsideCompoundPurchasingMedicalClinicsLocationInputs() {
+    return _createPrimaryInsideCompoundPurchasingApartmentsLocationInputs();
+  }
+
+  /// خطوة 3 — بيانات الوحدة بالترتيب المعتمد.
+  List<InputConfig> _createPrimaryInsideCompoundPurchasingMedicalClinicsUnitInformationInputs() {
+    return const [
+      InputConfig(
+        step: 3,
+        name: 'unitAreaMin',
+        type: InputFieldType.number,
+        label: 'Unit Area Min (m²)',
+        requiredOverride: true,
+      ),
+      InputConfig(
+        step: 3,
+        name: 'unitAreaMax',
+        type: InputFieldType.number,
+        label: 'Unit Area Max (m²)',
+        requiredOverride: true,
+      ),
+      InputConfig(
+        step: 3,
+        name: 'floor',
+        type: InputFieldType.select,
+        label: 'Floor',
+        options: floorTypesOptions,
+        requiredOverride: true,
+      ),
+      InputConfig(
+        step: 3,
+        name: 'unitView',
+        type: InputFieldType.select,
+        label: 'View',
+        options: specificRentalUnitViewTypesOptions,
+        requiredOverride: false,
+      ),
+      InputConfig(
+        step: 3,
+        name: 'finishingStatus',
+        type: InputFieldType.select,
+        label: 'Finishing Status',
+        options: purchaseSpecificFinishingStatusTypesOptions,
+        requiredOverride: true,
+      ),
+      InputConfig(
+        step: 3,
+        name: 'deliveryStatus',
+        type: InputFieldType.select,
+        label: 'Delivery Status',
+        options: purchaseDeliveryStatusTypesOptions,
+        requiredOverride: true,
+      ),
+      InputConfig(
+        step: 3,
+        name: 'rooms',
+        type: InputFieldType.number,
+        label: 'Number of Rooms',
+        requiredOverride: true,
+      ),
+      InputConfig(
+        step: 3,
+        name: 'bathRooms',
+        type: InputFieldType.number,
+        label: 'Number of Bathrooms',
+        requiredOverride: true,
+      ),
+      InputConfig(
+        step: 3,
+        name: 'otherAccessories',
+        type: InputFieldType.multiSelect,
+        label: 'الكماليات الاخري',
+        options: primaryInsideCompoundOtherAccessoriesOptions,
+        requiredOverride: false,
+      ),
+      InputConfig(
+        step: 3,
+        name: 'notes',
+        type: InputFieldType.textarea,
+        label: 'Notes',
+        requiredOverride: false,
+      ),
+    ];
+  }
+
+  /// الخطوة المالية — الحد الأدنى والأقصى لمتوسط سعر الوحدة (إجباري)
+  /// ونظام السداد المطلوب (اختياري).
+  List<InputConfig> _createPrimaryInsideCompoundPurchasingMedicalClinicsFinancialInputs() {
+    return _createPrimaryInsideCompoundPurchasingApartmentsFinancialInputs();
+  }
+
   List<InputConfig> _createPrimaryInsideCompoundPurchasingConfig({
     required bool includeRooms,
   }) {
@@ -1602,9 +1700,9 @@ class PurchasingConfigService {
       StepperConfiguration(
         key: 'primary_inside_compound_purchasing_medical_clinics',
         inputs: [
-          ..._createLocationInputs(),
-          ..._createCommercialUnitInformationInputs(false),
-          ..._createFinancialInputs(),
+          ..._createPrimaryInsideCompoundPurchasingMedicalClinicsLocationInputs(),
+          ..._createPrimaryInsideCompoundPurchasingMedicalClinicsUnitInformationInputs(),
+          ..._createPrimaryInsideCompoundPurchasingMedicalClinicsFinancialInputs(),
         ],
       ),
       StepperConfiguration(
