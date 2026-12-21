@@ -318,9 +318,9 @@ class RentalOutsideCompoundConfigService {
       StepperConfiguration(
         key: 'rentals_outside_compound_rent_in_residential_buildings',
         inputs: [
-          ..._createRentInOutsideCompoundLocationInputs(),
-          ..._createRentInOutsideCompoundResidentialBuildingUnitInformationInputs(),
-          ..._createRentInOutsideCompoundFinancialInputs(),
+          ..._createRentInOutsideCompoundResidentialBuildingsLocationInputs(),
+          ..._createRentInOutsideCompoundResidentialBuildingsUnitInformationInputs(),
+          ..._createRentInOutsideCompoundResidentialBuildingsFinancialInputs(),
         ],
       ),
       StepperConfiguration(
@@ -1313,20 +1313,70 @@ class RentalOutsideCompoundConfigService {
     ];
   }
 
-  List<InputConfig> _createRentInOutsideCompoundResidentialBuildingUnitInformationInputs() {
-    return [
-      const InputConfig(step: 3, name: 'groundAreaMin', type: InputFieldType.number, label: 'Minimum Ground Area (m²)'),
-      const InputConfig(step: 3, name: 'groundAreaMax', type: InputFieldType.number, label: 'Maximum Ground Area (m²)'),
-      const InputConfig(step: 3, name: 'buildingAreaMin', type: InputFieldType.number, label: 'Minimum Building Area (m²)'),
-      const InputConfig(step: 3, name: 'buildingAreaMax', type: InputFieldType.number, label: 'Maximum Building Area (m²)'),
-      const InputConfig(step: 3, name: 'areaSuggestions', type: InputFieldType.checkbox, label: 'Area Suggestions'),
-      const InputConfig(step: 3, name: 'numberOfFloors', type: InputFieldType.number, label: 'Number of Floors'),
-      const InputConfig(step: 3, name: 'unitDesign', type: InputFieldType.select, label: 'Unit Design', options: unitDesignTypesOptions),
-      const InputConfig(step: 3, name: 'unitView', type: InputFieldType.select, label: 'Unit View', options: specialPurchaseUnitViewTypesOptions),
-      const InputConfig(step: 3, name: 'finishingStatus', type: InputFieldType.select, label: 'Finishing Status', options: finishingStatusTypesOptions),
-      const InputConfig(step: 3, name: 'furnishingStatus', type: InputFieldType.select, label: 'Furnishing Status', options: allFurnishingStatusOptions),
-      const InputConfig(step: 3, name: 'otherAccessories', type: InputFieldType.multiSelect, label: 'Other Accessories', options: specificOtherAccessoriesOptions),
-      const InputConfig(step: 3, name: 'notes', type: InputFieldType.textarea, label: 'Notes'),
+  // ---------------------------------------------------------------------------
+  // إيجارات خارج الكمبوند / استئجار / عمارة سكنية — دوال خاصة بالحالة دي بس
+  // ---------------------------------------------------------------------------
+
+  /// خطوة 2 — الموقع: المدينة والمنطقة اجباري، والمنطقة الفرعية فيها «أخرى».
+  List<InputConfig> _createRentInOutsideCompoundResidentialBuildingsLocationInputs() {
+    return const [
+      InputConfig(step: 2, name: 'cityId', type: InputFieldType.select, label: 'City'),
+      InputConfig(step: 2, name: 'areaId', type: InputFieldType.select, label: 'Area'),
+      InputConfig(step: 2, name: 'subAreaId', type: InputFieldType.select, label: 'Sub Area'),
+    ];
+  }
+
+  /// خطوة 3 — بيانات الوحدة: تصميم الوحدة وحالة الفرش اجباري بس.
+  List<InputConfig> _createRentInOutsideCompoundResidentialBuildingsUnitInformationInputs() {
+    return const [
+      InputConfig(step: 3, name: 'groundAreaMin', type: InputFieldType.number, label: 'Minimum Ground Area (m²)'),
+      InputConfig(step: 3, name: 'groundAreaMax', type: InputFieldType.number, label: 'Maximum Ground Area (m²)'),
+      InputConfig(step: 3, name: 'buildingAreaMin', type: InputFieldType.number, label: 'Minimum Building Area (m²)'),
+      InputConfig(step: 3, name: 'buildingAreaMax', type: InputFieldType.number, label: 'Maximum Building Area (m²)'),
+      InputConfig(step: 3, name: 'numberOfFloors', type: InputFieldType.number, label: 'Number of Floors'),
+      InputConfig(
+        step: 3,
+        name: 'unitDesign',
+        type: InputFieldType.select,
+        label: 'Unit Design',
+        options: unitDesignTypesOptions,
+        requiredOverride: true,
+      ),
+      InputConfig(
+        step: 3,
+        name: 'unitView',
+        type: InputFieldType.select,
+        label: 'Unit View',
+        options: specialPurchaseUnitViewTypesOptions,
+        requiredOverride: false,
+      ),
+      InputConfig(
+        step: 3,
+        name: 'finishingStatus',
+        type: InputFieldType.select,
+        label: 'Finishing Status',
+        options: finishingStatusTypesOptions,
+        requiredOverride: false,
+      ),
+      InputConfig(
+        step: 3,
+        name: 'furnishingStatus',
+        type: InputFieldType.select,
+        label: 'Furnishing Status',
+        options: allFurnishingStatusOptions,
+        requiredOverride: true,
+      ),
+      InputConfig(step: 3, name: 'otherAccessories', type: InputFieldType.multiSelect, label: 'Other Accessories', options: specificOtherAccessoriesOptions),
+      InputConfig(step: 3, name: 'notes', type: InputFieldType.textarea, label: 'Notes'),
+    ];
+  }
+
+  /// خطوة 4 — المالية: الحد الأدنى والأقصى وتكرار الإيجار، بدون checkbox اقتراحات.
+  List<InputConfig> _createRentInOutsideCompoundResidentialBuildingsFinancialInputs() {
+    return const [
+      InputConfig(step: 5, name: 'averageUnitPriceMin', type: InputFieldType.number, label: 'Minimum Average Monthly Rent Price'),
+      InputConfig(step: 5, name: 'averageUnitPriceMax', type: InputFieldType.number, label: 'Maximum Average Monthly Rent Price'),
+      InputConfig(step: 5, name: 'rentRecurrence', type: InputFieldType.select, label: 'rentFrequency', options: rentRecurrenceOptions),
     ];
   }
 
