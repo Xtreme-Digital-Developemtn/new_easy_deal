@@ -92,6 +92,12 @@ const buildingLicenseTypesOptions = [
   OptionItem(key: 'No Permit', value: 'No_Permit'),
 ];
 
+/// رخصة البناء بنصوص «توجد رخصة بناء / لا توجد رخصة بناء» — نفس القيم المبعوتة للباك.
+const landBuildingLicenseTypesOptions = [
+  OptionItem(key: 'Building License Available', value: 'Permit_Available'),
+  OptionItem(key: 'No Building License', value: 'No_Permit'),
+];
+
 const unitLayoutStatusTypesOptions = [
   OptionItem(key: 'Partial Roof', value: 'partial_roof'),
   OptionItem(key: 'Full Roof', value: 'full_roof'),

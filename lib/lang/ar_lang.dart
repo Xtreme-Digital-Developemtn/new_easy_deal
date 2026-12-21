@@ -620,6 +620,8 @@
     "ALL OF THE ABOVE": "الكل",
     "Permit Available": "تصريح متاح",
     "No Permit": "لا يوجد تصريح",
+    "Building License Available": "توجد رخصة بناء",
+    "No Building License": "لا توجد رخصة بناء",
     "Partial Roof": "نصف روف",
     "Full Roof": "روف كامل",
     "Open Space": "بدون مباني",

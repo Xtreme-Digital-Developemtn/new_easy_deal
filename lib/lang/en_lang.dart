@@ -620,6 +620,8 @@
     "ALL OF THE ABOVE": "ALL OF THE ABOVE",
     "Permit Available": "Permit Available",
     "No Permit": "No Permit",
+    "Building License Available": "Building License Available",
+    "No Building License": "No Building License",
     "Partial Roof": "Partial Roof",
     "Full Roof": "Full Roof",
     "Open Space": "Open Space",

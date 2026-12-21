@@ -56,6 +56,12 @@ void main() {
     );
   });
 
+  test('رخصة البناء: توجد رخصة بناء / لا توجد رخصة بناء', () {
+    final options = field('buildingLicense').options!;
+    expect(options.map((o) => o.key), ['Building License Available', 'No Building License']);
+    expect(options.map((o) => o.value), ['Permit_Available', 'No_Permit']);
+  });
+
   test('خطوة الصور: رئيسية + ماستر بلان + معرض، بدون فيديو', () {
     expect(names(4), ['mainImage', 'unitInMasterPlanImage', 'galleryImages']);
   });

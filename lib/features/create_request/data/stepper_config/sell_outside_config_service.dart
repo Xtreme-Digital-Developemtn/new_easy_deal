@@ -539,7 +539,7 @@ class SellOutsideCompoundConfigService {
         name: 'buildingLicense',
         type: InputFieldType.select,
         label: 'Building License',
-        options: buildingLicenseTypesOptions,
+        options: landBuildingLicenseTypesOptions,
         requiredOverride: true,
       ),
       InputConfig(
