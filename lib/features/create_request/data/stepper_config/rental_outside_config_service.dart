@@ -44,10 +44,10 @@ class RentalOutsideCompoundConfigService {
       StepperConfiguration(
         key: 'rentals_outside_compound_rent_out_basements',
         inputs: [
-          ..._createRentOutOutsideCompoundLocationInputs(),
+          ..._createRentOutOutsideCompoundBasementsLocationInputs(),
           ..._createRentOutOutsideCompoundBasementsUnitInformationInputs(),
-          ..._createMediaInputs(),
-          ..._createRentOutOutsideCompoundFinancialInputs(),
+          ..._createRentOutOutsideCompoundBasementsMediaInputs(),
+          ..._createRentOutOutsideCompoundBasementsFinancialInputs(),
         ],
       ),
       StepperConfiguration(
@@ -502,18 +502,86 @@ class RentalOutsideCompoundConfigService {
     ];
   }
 
+  // ---------------------------------------------------------------------------
+  // إيجارات خارج الكمبوند / تأجير / بيزمنت — دوال خاصة بالحالة دي بس
+  // ---------------------------------------------------------------------------
+
+  /// خطوة 2 — الموقع: رابط جوجل ماب مش اجباري في الحالة دي.
+  List<InputConfig> _createRentOutOutsideCompoundBasementsLocationInputs() {
+    return const [
+      InputConfig(step: 2, name: 'cityId', type: InputFieldType.select, label: 'City'),
+      InputConfig(step: 2, name: 'areaId', type: InputFieldType.select, label: 'Area'),
+      InputConfig(step: 2, name: 'subAreaId', type: InputFieldType.select, label: 'Sub Area'),
+      InputConfig(step: 2, name: 'detailedAddress', type: InputFieldType.text, label: 'Detailed Address'),
+      InputConfig(
+        step: 2,
+        name: 'addressLink',
+        type: InputFieldType.url,
+        label: 'رابط الموقع على خرائط جوجل',
+        requiredOverride: false,
+      ),
+    ];
+  }
+
+  /// خطوة 3 — بيانات الوحدة: حالة الوحدة وحالة الفرش اجباري.
   List<InputConfig> _createRentOutOutsideCompoundBasementsUnitInformationInputs() {
-    return [
-      const InputConfig(step: 3, name: 'unitNumber', type: InputFieldType.text, label: 'Unit Number'),
-      const InputConfig(step: 3, name: 'buildingNumber', type: InputFieldType.text, label: 'رقم العقار'),
-      const InputConfig(step: 3, name: 'unitArea', type: InputFieldType.number, label: 'Unit Area (m²)'),
-      const InputConfig(step: 3, name: 'rooms', type: InputFieldType.number, label: 'Number of Rooms'),
-      const InputConfig(step: 3, name: 'bathRooms', type: InputFieldType.number, label: 'Number of Bathrooms'),
-      const InputConfig(step: 3, name: 'unitLayoutStatus', type: InputFieldType.select, label: 'Unit Layout Status', options: basementUnitLayoutStatusTypesOptions),
-      const InputConfig(step: 3, name: 'finishingStatus', type: InputFieldType.select, label: 'Finishing Status', options: rentalFinishingStatusTypesOptions),
-      const InputConfig(step: 3, name: 'furnishingStatus', type: InputFieldType.select, label: 'Furnishing Status', options: furnishingStatusOptions),
-      const InputConfig(step: 3, name: 'otherAccessories', type: InputFieldType.multiSelect, label: 'Available Accessories', options: purchaseOtherAccessoriesOptions),
-      const InputConfig(step: 3, name: 'notes', type: InputFieldType.textarea, label: 'Property Description'),
+    return const [
+      InputConfig(step: 3, name: 'unitNumber', type: InputFieldType.text, label: 'Unit Number'),
+      InputConfig(step: 3, name: 'buildingNumber', type: InputFieldType.text, label: 'رقم العقار'),
+      InputConfig(step: 3, name: 'unitArea', type: InputFieldType.number, label: 'Unit Area (m²)'),
+      InputConfig(step: 3, name: 'rooms', type: InputFieldType.number, label: 'Number of Rooms'),
+      InputConfig(step: 3, name: 'bathRooms', type: InputFieldType.number, label: 'Number of Bathrooms'),
+      InputConfig(
+        step: 3,
+        name: 'unitLayoutStatus',
+        type: InputFieldType.select,
+        label: 'Unit Layout Status',
+        options: basementUnitLayoutStatusTypesOptions,
+        requiredOverride: true,
+      ),
+      InputConfig(step: 3, name: 'finishingStatus', type: InputFieldType.select, label: 'Finishing Status', options: rentalFinishingStatusTypesOptions),
+      InputConfig(
+        step: 3,
+        name: 'furnishingStatus',
+        type: InputFieldType.select,
+        label: 'Furnishing Status',
+        options: furnishingStatusOptions,
+        requiredOverride: true,
+      ),
+      InputConfig(step: 3, name: 'otherAccessories', type: InputFieldType.multiSelect, label: 'Available Accessories', options: purchaseOtherAccessoriesOptions),
+      InputConfig(step: 3, name: 'notes', type: InputFieldType.textarea, label: 'Notes'),
+    ];
+  }
+
+  /// خطوة 4 — الصور: الرئيسية وصور المعرض بس (بدون فيديو).
+  List<InputConfig> _createRentOutOutsideCompoundBasementsMediaInputs() {
+    return const [
+      InputConfig(step: 4, name: 'mainImage', type: InputFieldType.file, label: 'Main Image', requiredOverride: false),
+      InputConfig(
+        step: 4,
+        name: 'galleryImages',
+        type: InputFieldType.file,
+        label: 'galleryImagesWithFinancialStatement',
+        requiredOverride: false,
+      ),
+    ];
+  }
+
+  /// خطوة 5 — المالية: بدون checkbox اقتراحات الإيجار.
+  List<InputConfig> _createRentOutOutsideCompoundBasementsFinancialInputs() {
+    return const [
+      InputConfig(step: 5, name: 'unitPrice', type: InputFieldType.number, label: 'Monthly Rent'),
+      InputConfig(step: 5, name: 'unitPriceDaily', type: InputFieldType.number, label: 'Daily Rent'),
+      InputConfig(step: 5, name: 'rentRecurrence', type: InputFieldType.select, label: 'rentFrequency', options: rentRecurrenceOptions),
+      InputConfig(step: 5, name: 'requiredInsurance', type: InputFieldType.select, label: 'Required Insurance', options: requiredInsuranceTypesOptions),
+      InputConfig(step: 5, name: 'requiredInsuranceValue', type: InputFieldType.text, label: 'Required Insurance Value'),
+      InputConfig(
+        step: 5,
+        name: 'otherExpenses',
+        type: InputFieldType.multiSelect,
+        label: 'Other Expenses (Tenant Responsibility)',
+        options: otherExpensesOptions,
+      ),
     ];
   }
 
