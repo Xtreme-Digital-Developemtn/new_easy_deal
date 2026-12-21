@@ -151,10 +151,10 @@ class SellOutsideCompoundConfigService {
       StepperConfiguration(
         key: 'purchase_sell_outside_compound_sell_residential_lands',
         inputs: [
-          ..._createSellOutsideCompoundLocationInputs(),
-          ..._createSellOutsideCompoundResidentialBuildingsUnitInformationInputs(),
-          ..._createSellOutsideCompoundMediaInputs(),
-          ..._createSellOutsideCompoundIndustrialFinancialInputs(),
+          ..._createSellOutsideCompoundResidentialLandsLocationInputs(),
+          ..._createSellOutsideCompoundResidentialLandsUnitInformationInputs(),
+          ..._createSellOutsideCompoundApartmentsMediaInputs(),
+          ..._createSellOutsideCompoundResidentialLandsFinancialInputs(),
         ],
       ),
       StepperConfiguration(
@@ -498,19 +498,107 @@ class SellOutsideCompoundConfigService {
     ];
   }
 
-  List<InputConfig> _createSellOutsideCompoundResidentialBuildingsUnitInformationInputs() {
-    return [
-      const InputConfig(step: 3, name: 'buildingNumber', type: InputFieldType.text, label: 'رقم العقار'),
-      const InputConfig(step: 3, name: 'groundArea', type: InputFieldType.number, label: 'Ground Area (m²)'),
-      const InputConfig(step: 3, name: 'buildingArea', type: InputFieldType.number, label: 'Building Area (m²)'),
-      const InputConfig(step: 3, name: 'buildingLayoutStatus', type: InputFieldType.select, label: 'Building Layout Status', options: landOutBuildingLayoutStatusTypesOptions),
-      const InputConfig(step: 3, name: 'buildingLicense', type: InputFieldType.select, label: 'Building License', options: buildingLicenseTypesOptions),
-      const InputConfig(step: 3, name: 'buildingDeadline', type: InputFieldType.select, label: 'Building Deadline', options: buildingDeadlineTypesOptions),
-      const InputConfig(step: 3, name: 'unitView', type: InputFieldType.select, label: 'Land View', options: sellUnitViewTypesOptions),
-      const InputConfig(step: 3, name: 'deliveryDate', type: InputFieldType.date, label: 'Delivery Date'),
-      const InputConfig(step: 3, name: 'unitDescription', type: InputFieldType.select, label: 'Land Description', options: sellUnitDescriptionTypesOptions),
-      const InputConfig(step: 3, name: 'deliveryStatus', type: InputFieldType.select, label: 'Delivery Status', options: landDeliveryStatusTypesOptions),
-      const InputConfig(step: 3, name: 'notes', type: InputFieldType.textarea, label: 'Notes'),
+  // ---------------------------------------------------------------------------
+  // شراء بيع خارج الكمبوند / بيع / ارض سكنية — دوال خاصة بالحالة دي بس
+  // ---------------------------------------------------------------------------
+
+  /// خطوة 2 — الموقع: المدينة والمنطقة والعنوان التفصيلي اجباري، رابط الخريطة اختياري.
+  /// المنطقة الفرعية فيها «أخرى» وبيظهر حقل نصي (الـ widget المشترك بيعمل ده).
+  List<InputConfig> _createSellOutsideCompoundResidentialLandsLocationInputs() {
+    return const [
+      InputConfig(step: 2, name: 'cityId', type: InputFieldType.select, label: 'City'),
+      InputConfig(step: 2, name: 'areaId', type: InputFieldType.select, label: 'Area'),
+      InputConfig(step: 2, name: 'subAreaId', type: InputFieldType.select, label: 'Sub Area'),
+      InputConfig(step: 2, name: 'detailedAddress', type: InputFieldType.text, label: 'Detailed Address'),
+      InputConfig(
+        step: 2,
+        name: 'addressLink',
+        type: InputFieldType.url,
+        label: 'رابط الموقع على خرائط جوجل',
+        requiredOverride: false,
+      ),
+    ];
+  }
+
+  /// خطوة 3 — بيانات الأرض.
+  List<InputConfig> _createSellOutsideCompoundResidentialLandsUnitInformationInputs() {
+    return const [
+      InputConfig(step: 3, name: 'buildingNumber', type: InputFieldType.text, label: 'رقم العقار'),
+      InputConfig(step: 3, name: 'groundArea', type: InputFieldType.number, label: 'Ground Area (m²)'),
+      InputConfig(step: 3, name: 'buildingArea', type: InputFieldType.number, label: 'Building Area (m²)'),
+      InputConfig(
+        step: 3,
+        name: 'buildingLayoutStatus',
+        type: InputFieldType.select,
+        label: 'Building Layout Status',
+        options: landOutBuildingLayoutStatusTypesOptions,
+        requiredOverride: true,
+      ),
+      InputConfig(
+        step: 3,
+        name: 'buildingLicense',
+        type: InputFieldType.select,
+        label: 'Building License',
+        options: buildingLicenseTypesOptions,
+        requiredOverride: true,
+      ),
+      InputConfig(
+        step: 3,
+        name: 'buildingDeadline',
+        type: InputFieldType.select,
+        label: 'Building Deadline',
+        options: buildingDeadlineTypesOptions,
+        requiredOverride: true,
+      ),
+      InputConfig(step: 3, name: 'unitView', type: InputFieldType.select, label: 'Land View', options: sellUnitViewTypesOptions),
+      InputConfig(
+        step: 3,
+        name: 'unitDescription',
+        type: InputFieldType.select,
+        label: 'Land Description',
+        options: sellUnitDescriptionTypesOptions,
+        requiredOverride: true,
+      ),
+      InputConfig(
+        step: 3,
+        name: 'deliveryStatus',
+        type: InputFieldType.select,
+        label: 'Delivery Status',
+        options: landDeliveryStatusTypesOptions,
+      ),
+      InputConfig(
+        step: 3,
+        name: 'otherAccessories',
+        type: InputFieldType.multiSelect,
+        label: 'Other Accessories',
+        options: sellOutOtherAccessoriesOptions,
+      ),
+      InputConfig(step: 3, name: 'notes', type: InputFieldType.textarea, label: 'Notes'),
+    ];
+  }
+
+  /// خطوة 5 — المالية: نظام السداد والموقف المالي اجباري، بدون checkbox اقتراحات.
+  /// كاش → سعر الكاش، تقسيط → سعر التقسيط، الاتنين → الحقلين.
+  List<InputConfig> _createSellOutsideCompoundResidentialLandsFinancialInputs() {
+    return const [
+      InputConfig(
+        step: 5,
+        name: 'paymentMethod',
+        type: InputFieldType.select,
+        label: 'Payment Method',
+        options: paymentMethodOptions,
+        requiredOverride: true,
+      ),
+      InputConfig(step: 5, name: 'cashPrice', type: InputFieldType.number, label: 'cash_price'),
+      InputConfig(step: 5, name: 'installmentPrice', type: InputFieldType.number, label: 'installment_price'),
+      InputConfig(
+        step: 5,
+        name: 'financialStatus',
+        type: InputFieldType.select,
+        label: 'Financial Status',
+        options: financialStatusSellTypesOptions,
+        requiredOverride: true,
+      ),
     ];
   }
 
