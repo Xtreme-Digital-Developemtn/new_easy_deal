@@ -1058,6 +1058,143 @@ class RentalConfigService {
     ];
   }
 
+  // ==========================================================================
+  // RENT-IN / INSIDE COMPOUND / ADMINISTRATIVE UNITS (وحدة إدارية) — الحالة المعتمدة
+  // الحقول والترتيب والإجبارية هنا متطابقة مع الحالة المعتمدة، ومعزولة في
+  // بيلدرز خاصة بالمفتاح ده لوحده عشان متأثرش على أي مفتاح تاني.
+  // ==========================================================================
+
+  /// خطوة 2 — المدينة والمنطقة والمنطقة الفرعية بيرسمهم الـ widget نفسه
+  /// (والمنطقة الفرعية فيها «أخرى»)، وبعدهم اسم الكمبوند.
+  List<InputConfig> createRentInInsideCompoundAdministrativeUnitsLocationInputs() {
+    return const [
+      InputConfig(
+        step: 2,
+        name: 'cityId',
+        type: InputFieldType.select,
+        label: 'City',
+        requiredOverride: true,
+      ),
+      InputConfig(
+        step: 2,
+        name: 'areaId',
+        type: InputFieldType.select,
+        label: 'Area',
+        requiredOverride: true,
+      ),
+      InputConfig(
+        step: 2,
+        name: 'subAreaId',
+        type: InputFieldType.select,
+        label: 'Sub Area',
+        requiredOverride: false,
+      ),
+      InputConfig(
+        step: 2,
+        name: 'compoundName',
+        type: InputFieldType.text,
+        label: 'Compound Name',
+        requiredOverride: true,
+      ),
+    ];
+  }
+
+  /// خطوة 3 — بيانات الوحدة بالترتيب المعتمد.
+  List<InputConfig> createRentInInsideCompoundAdministrativeUnitsUnitInformationInputs() {
+    return const [
+      InputConfig(
+        step: 3,
+        name: 'floor',
+        type: InputFieldType.select,
+        label: 'Floor',
+        options: floorTypesOptions,
+        requiredOverride: true,
+      ),
+      InputConfig(
+        step: 3,
+        name: 'unitAreaMin',
+        type: InputFieldType.number,
+        label: 'Minimum Unit Area (m²)',
+        requiredOverride: true,
+      ),
+      InputConfig(
+        step: 3,
+        name: 'unitAreaMax',
+        type: InputFieldType.number,
+        label: 'Maximum Unit Area (m²)',
+        requiredOverride: true,
+      ),
+      InputConfig(
+        step: 3,
+        name: 'unitView',
+        type: InputFieldType.select,
+        label: 'View',
+        options: specificRentalUnitViewTypesOptions,
+        requiredOverride: true,
+      ),
+      InputConfig(
+        step: 3,
+        name: 'finishingStatus',
+        type: InputFieldType.select,
+        label: 'Finishing Status',
+        options: rentalFinishingStatusTypesOptions,
+        requiredOverride: true,
+      ),
+      InputConfig(
+        step: 3,
+        name: 'furnishingStatus',
+        type: InputFieldType.select,
+        label: 'Furnishing Status',
+        options: furnishingStatusOptions,
+        requiredOverride: true,
+      ),
+      InputConfig(
+        step: 3,
+        name: 'otherAccessories',
+        type: InputFieldType.multiSelect,
+        label: 'otherLuxuries',
+        options: purchaseOtherAccessoriesOptions,
+        requiredOverride: false,
+      ),
+      InputConfig(
+        step: 3,
+        name: 'notes',
+        type: InputFieldType.textarea,
+        label: 'Notes',
+        requiredOverride: false,
+      ),
+    ];
+  }
+
+  /// الخطوة المالية — مسجّلة على step 5 وبتظهر للمستخدم كخطوة 4، لأن الاستئجار
+  /// مفيهوش خطوة صور.
+  List<InputConfig> createRentInInsideCompoundAdministrativeUnitsFinancialInputs() {
+    return const [
+      InputConfig(
+        step: 5,
+        name: 'averageUnitPriceMin',
+        type: InputFieldType.number,
+        label: 'Minimum Average Monthly Rent Price',
+        requiredOverride: true,
+      ),
+      InputConfig(
+        step: 5,
+        name: 'averageUnitPriceMax',
+        type: InputFieldType.number,
+        label: 'Maximum Average Monthly Rent Price',
+        requiredOverride: true,
+      ),
+      InputConfig(
+        step: 5,
+        name: 'rentRecurrence',
+        type: InputFieldType.select,
+        label: 'rentFrequency',
+        options: rentRecurrenceOptions,
+        requiredOverride: true,
+      ),
+    ];
+  }
+
   List<InputConfig> createRentInHotelsUnitInformationInputs() {
     return const [
       InputConfig(
@@ -3088,9 +3225,9 @@ class RentalConfigService {
 
   List<InputConfig> createRentInAdministrativeUnitsConfig() {
     return [
-      ...createRentInLocationInputs(),
-      ...createRentInAdministrativeUnitsUnitInformationInputs(),
-      ...createRentInFinancialInputs(),
+      ...createRentInInsideCompoundAdministrativeUnitsLocationInputs(),
+      ...createRentInInsideCompoundAdministrativeUnitsUnitInformationInputs(),
+      ...createRentInInsideCompoundAdministrativeUnitsFinancialInputs(),
     ];
   }
 
