@@ -716,14 +716,19 @@ class CreateRequestCubit extends Cubit<CreateRequestStates> {
   bool get isRentOutInsideCompoundStudios =>
       configKey == 'rentals_inside_compound_rent_out_studios';
 
+  /// إيجارات داخل كمبوند / تأجير / وحدة إدارية — ليه حالة حقول خاصة بيه.
+  bool get isRentOutInsideCompoundAdministrativeUnits =>
+      configKey == 'rentals_inside_compound_rent_out_administrative_units';
+
   /// «قيمة التأمين» بتظهر تحت «التأمين المطلوب» بس لما يختار «مبلغ ثابت»،
   /// ومبتظهرش مع «شهر» أو «شهرين». الشرط ده خاص بمفاتيح «تأجير / وحدة فندقية»
-  /// (داخل وخارج كمبوند) و«تأجير داخل كمبوند / ستديو» بس، وباقي المفاتيح
+  /// (داخل وخارج كمبوند) و«تأجير داخل كمبوند / ستديو ووحدة إدارية» بس، وباقي المفاتيح
   /// الحقل فيها ظاهر زي ما هو.
   bool get shouldShowRequiredInsuranceValue {
     if (!isRentOutInsideCompoundHotels &&
         !isRentOutOutsideCompoundHotels &&
-        !isRentOutInsideCompoundStudios) {
+        !isRentOutInsideCompoundStudios &&
+        !isRentOutInsideCompoundAdministrativeUnits) {
       return true;
     }
     return getFormValueString('requiredInsurance') == 'fixed_amount';
@@ -746,7 +751,8 @@ class CreateRequestCubit extends Cubit<CreateRequestStates> {
         isPrimaryInsideCompoundPurchasingMedicalClinics ||
         isResaleInsideCompoundSellPharmacies ||
         isResaleInsideCompoundSellChalets ||
-        isRentOutInsideCompoundStudios) {
+        isRentOutInsideCompoundStudios ||
+        isRentOutInsideCompoundAdministrativeUnits) {
       return <String>{};
     }
     return shouldShowHotelUnitFields ? <String>{} : _insideCompoundApartmentHotelFields.toSet();
