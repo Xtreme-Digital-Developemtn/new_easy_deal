@@ -1524,9 +1524,38 @@ class PurchasingConfigService {
   // ==========================================================================
 
   /// خطوة 2 — المدينة والمنطقة (إجباري) والمنطقة الفرعية (ومعاها «أخري»)
-  /// بيرسمهم الـ widget نفسه، وبعدهم اسم الكمبوند.
+  /// بيرسمهم الـ widget نفسه، وبعدهم اسم الكمبوند (إجباري).
   List<InputConfig> _createPrimaryInsideCompoundPurchasingMedicalClinicsLocationInputs() {
-    return _createPrimaryInsideCompoundPurchasingApartmentsLocationInputs();
+    return const [
+      InputConfig(
+        step: 2,
+        name: 'cityId',
+        type: InputFieldType.select,
+        label: 'City',
+        requiredOverride: true,
+      ),
+      InputConfig(
+        step: 2,
+        name: 'areaId',
+        type: InputFieldType.select,
+        label: 'Area',
+        requiredOverride: true,
+      ),
+      InputConfig(
+        step: 2,
+        name: 'subAreaId',
+        type: InputFieldType.select,
+        label: 'Sub Area',
+        requiredOverride: false,
+      ),
+      InputConfig(
+        step: 2,
+        name: 'compoundName',
+        type: InputFieldType.text,
+        label: 'Compound Name',
+        requiredOverride: true,
+      ),
+    ];
   }
 
   /// خطوة 3 — بيانات الوحدة بالترتيب المعتمد.
@@ -1534,16 +1563,16 @@ class PurchasingConfigService {
     return const [
       InputConfig(
         step: 3,
-        name: 'unitAreaMin',
+        name: 'groundAreaMin',
         type: InputFieldType.number,
-        label: 'Unit Area Min (m²)',
+        label: 'Ground Area Min (m²)',
         requiredOverride: true,
       ),
       InputConfig(
         step: 3,
-        name: 'unitAreaMax',
+        name: 'groundAreaMax',
         type: InputFieldType.number,
-        label: 'Unit Area Max (m²)',
+        label: 'Ground Area Max (m²)',
         requiredOverride: true,
       ),
       InputConfig(
@@ -1560,7 +1589,7 @@ class PurchasingConfigService {
         type: InputFieldType.select,
         label: 'View',
         options: specificRentalUnitViewTypesOptions,
-        requiredOverride: false,
+        requiredOverride: true,
       ),
       InputConfig(
         step: 3,
@@ -1610,10 +1639,33 @@ class PurchasingConfigService {
     ];
   }
 
-  /// الخطوة المالية — الحد الأدنى والأقصى لمتوسط سعر الوحدة (إجباري)
-  /// ونظام السداد المطلوب (اختياري).
+  /// الخطوة المالية — الحد الأدنى والأقصى لمتوسط سعر الوحدة
+  /// ونظام السداد المطلوب، والتلاتة إجباريين.
   List<InputConfig> _createPrimaryInsideCompoundPurchasingMedicalClinicsFinancialInputs() {
-    return _createPrimaryInsideCompoundPurchasingApartmentsFinancialInputs();
+    return const [
+      InputConfig(
+        step: 4,
+        name: 'averageUnitPriceMin',
+        type: InputFieldType.number,
+        label: 'Average Unit Price Min',
+        requiredOverride: true,
+      ),
+      InputConfig(
+        step: 4,
+        name: 'averageUnitPriceMax',
+        type: InputFieldType.number,
+        label: 'Average Unit Price Max',
+        requiredOverride: true,
+      ),
+      InputConfig(
+        step: 4,
+        name: 'paymentMethod',
+        type: InputFieldType.select,
+        label: 'Payment Method',
+        options: paymentMethodOptions,
+        requiredOverride: true,
+      ),
+    ];
   }
 
   // ==========================================================================

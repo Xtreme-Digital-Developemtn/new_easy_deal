@@ -1,65 +1,86 @@
-import 'package:easy_deal/features/create_request/data/stepper_config/input_config_model.dart';
 import 'package:easy_deal/features/create_request/data/stepper_config/purchasing_config_service.dart';
+import 'package:easy_deal/features/create_request/presentation/view_model/create_request_cubit.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 /// المواصفة الحرفية لحالة: برايمري داخل الكمبوند / شراء / عيادة طبية.
+/// الترتيب هنا هو ترتيب الظهور الفعلي في النموذج.
 void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+
   const configKey = 'primary_inside_compound_purchasing_medical_clinics';
-  final configs = PurchasingConfigService().getInputConfigs();
+  const unitFields = [
+    'groundAreaMin',
+    'groundAreaMax',
+    'floor',
+    'unitView',
+    'finishingStatus',
+    'deliveryStatus',
+    'rooms',
+    'bathRooms',
+    'otherAccessories',
+    'notes',
+  ];
+  const optionalUnitFields = ['otherAccessories', 'notes'];
+  final requiredUnitFields =
+      unitFields.where((name) => !optionalUnitFields.contains(name)).toList();
+  const financialFields = ['averageUnitPriceMin', 'averageUnitPriceMax', 'paymentMethod'];
+
+  final configs = PurchasingConfigService(isClientCallback: () => true).getInputConfigs();
   final allInputs = configs.firstWhere((c) => c.key == configKey).inputs;
 
   List<String> names(int step) =>
       allInputs.where((i) => i.step == step).map((i) => i.name).toList();
 
-  InputConfig field(String name) => allInputs.firstWhere((i) => i.name == name);
+  List<String> required(int step) => allInputs
+      .where((i) => i.step == step && i.required)
+      .map((i) => i.name)
+      .toList();
 
-  void expectRequired(List<String> required, List<String> optional) {
-    for (final name in required) {
-      expect(field(name).required, isTrue, reason: '$name اجباري');
-    }
-    for (final name in optional) {
-      expect(field(name).required, isFalse, reason: '$name مش اجباري');
-    }
-  }
+  CreateRequestCubit cubitAt(int step) => CreateRequestCubit(null)
+    ..selectedSpecializationValue = 'primary_inside_compound'
+    ..selectedDealTypeValue = 'purchasing'
+    ..selectedUnitTypeValue = 'medical_clinics'
+    ..currentStepNumber = step;
 
   test('خطوة الموقع', () {
-    expect(names(2).toSet(), {'cityId', 'areaId', 'subAreaId', 'compoundName'});
-    expectRequired(['cityId', 'areaId'], ['subAreaId', 'compoundName']);
+    expect(names(2), ['cityId', 'areaId', 'subAreaId', 'compoundName']);
+    expect(required(2), ['cityId', 'areaId', 'compoundName']);
   });
 
   test('خطوة بيانات الوحدة', () {
-    expect(names(3), [
-      'unitAreaMin',
-      'unitAreaMax',
-      'floor',
-      'unitView',
-      'finishingStatus',
-      'deliveryStatus',
-      'rooms',
-      'bathRooms',
-      'otherAccessories',
-      'notes',
-    ]);
-    expectRequired(
-      [
-        'unitAreaMin',
-        'unitAreaMax',
-        'floor',
-        'finishingStatus',
-        'deliveryStatus',
-        'rooms',
-        'bathRooms',
-      ],
-      ['unitView', 'otherAccessories', 'notes'],
-    );
+    expect(names(3), unitFields);
+    expect(required(3), requiredUnitFields);
   });
 
-  test('خطوة المالية', () {
-    expect(names(4), ['averageUnitPriceMin', 'averageUnitPriceMax', 'paymentMethod']);
-    expectRequired(['averageUnitPriceMin', 'averageUnitPriceMax'], ['paymentMethod']);
+  test('الخطوة الرابعة هي المالية ومفيش خطوة صور', () {
+    final cubit = cubitAt(4);
+    expect(cubit.totalSteps, 4);
+    expect(cubit.currentStepInputs.map((i) => i.name), financialFields);
+    expect(required(4), financialFields);
   });
 
-  test('الحالات التانية ما اتأثرتش: الوحدات الإدارية برايمري لسه زي ما هي', () {
+  for (final entry in {3: requiredUnitFields, 4: financialFields}.entries) {
+    test('الحقول الاجبارية بتوقف الانتقال من الخطوة ${entry.key}', () {
+      final cubit = cubitAt(entry.key);
+      expect(cubit.validateCurrentStep(), isFalse);
+      expect(cubit.formErrors.keys.toSet(), entry.value.toSet());
+
+      for (final name in entry.value) {
+        cubit.formValues[name] = '1';
+      }
+      expect(cubit.validateCurrentStep(), isTrue);
+    });
+  }
+
+  test('الحالات التانية ما اتأثرتش: الشقق والوحدات الإدارية برايمري زي ما هي', () {
+    final apartments = configs
+        .firstWhere((c) => c.key == 'primary_inside_compound_purchasing_apartments')
+        .inputs;
+    for (final name in ['compoundName', 'paymentMethod']) {
+      expect(apartments.firstWhere((i) => i.name == name).required, isFalse);
+    }
+    expect(apartments.map((i) => i.name), contains('unitAreaMin'));
+
     final adminUnits = configs
         .firstWhere((c) => c.key == 'primary_inside_compound_purchasing_administrative_units')
         .inputs;
