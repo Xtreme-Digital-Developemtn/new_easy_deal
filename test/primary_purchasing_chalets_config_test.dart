@@ -76,9 +76,9 @@ void main() {
     });
   }
 
-  test('الحالات التانية ما اتأثرتش: الاستديو في البرايمري لسه زي ما هو', () {
+  test('الحالات التانية ما اتأثرتش: الاستديو في الريسيل لسه زي ما هو', () {
     final studios = configs
-        .firstWhere((c) => c.key == 'primary_inside_compound_purchasing_studios')
+        .firstWhere((c) => c.key == 'resale_inside_compound_purchasing_studios')
         .inputs;
     expect(studios.first.name, 'compoundName');
     expect(studios.map((i) => i.name), isNot(contains('rooms')));
