@@ -2754,6 +2754,149 @@ class PurchasingConfigService {
     ];
   }
 
+  // ==========================================================================
+  // برايمري داخل كمبوند / شراء / محل تجاري
+  // بيلدرز خاصة بالمفتاح ده لوحده عشان متأثرش على أي مفتاح تاني.
+  // ==========================================================================
+
+  /// خطوة 2 — المدينة والمنطقة (إجباري) والمنطقة الفرعية (ومعاها «أخري»)
+  /// بيرسمهم الـ widget نفسه، وبعدهم اسم الكمبوند (اختياري).
+  List<InputConfig> _createPrimaryInsideCompoundPurchasingCommercialStoresLocationInputs() {
+    return const [
+      InputConfig(
+        step: 2,
+        name: 'cityId',
+        type: InputFieldType.select,
+        label: 'City',
+        requiredOverride: true,
+      ),
+      InputConfig(
+        step: 2,
+        name: 'areaId',
+        type: InputFieldType.select,
+        label: 'Area',
+        requiredOverride: true,
+      ),
+      InputConfig(
+        step: 2,
+        name: 'subAreaId',
+        type: InputFieldType.select,
+        label: 'Sub Area',
+        requiredOverride: false,
+      ),
+      InputConfig(
+        step: 2,
+        name: 'compoundName',
+        type: InputFieldType.text,
+        label: 'Compound Name',
+        requiredOverride: false,
+      ),
+    ];
+  }
+
+  /// خطوة 3 — بيانات الوحدة بالترتيب المعتمد.
+  List<InputConfig> _createPrimaryInsideCompoundPurchasingCommercialStoresUnitInformationInputs() {
+    return const [
+      InputConfig(
+        step: 3,
+        name: 'unitAreaMin',
+        type: InputFieldType.number,
+        label: 'Unit Area Min (m²)',
+        requiredOverride: true,
+      ),
+      InputConfig(
+        step: 3,
+        name: 'unitAreaMax',
+        type: InputFieldType.number,
+        label: 'Unit Area Max (m²)',
+        requiredOverride: true,
+      ),
+      InputConfig(
+        step: 3,
+        name: 'floor',
+        type: InputFieldType.select,
+        label: 'Floor',
+        options: floorTypesOptions,
+        requiredOverride: true,
+      ),
+      InputConfig(
+        step: 3,
+        name: 'unitView',
+        type: InputFieldType.select,
+        label: 'View',
+        options: specificRentalUnitViewTypesOptions,
+        requiredOverride: false,
+      ),
+      InputConfig(
+        step: 3,
+        name: 'finishingStatus',
+        type: InputFieldType.select,
+        label: 'Finishing Status',
+        options: purchaseSpecificFinishingStatusTypesOptions,
+        requiredOverride: true,
+      ),
+      InputConfig(
+        step: 3,
+        name: 'deliveryStatus',
+        type: InputFieldType.select,
+        label: 'Delivery Status',
+        options: purchaseDeliveryStatusTypesOptions,
+        requiredOverride: true,
+      ),
+      InputConfig(
+        step: 3,
+        name: 'shopActivity',
+        type: InputFieldType.text,
+        label: 'Activity',
+        requiredOverride: true,
+      ),
+      InputConfig(
+        step: 3,
+        name: 'otherAccessories',
+        type: InputFieldType.multiSelect,
+        label: 'Other Accessories',
+        options: purchaseOtherAccessoriesOptions,
+        requiredOverride: false,
+      ),
+      InputConfig(
+        step: 3,
+        name: 'notes',
+        type: InputFieldType.textarea,
+        label: 'Notes',
+        requiredOverride: false,
+      ),
+    ];
+  }
+
+  /// الخطوة المالية — الحد الأدنى والأقصى لمتوسط سعر الوحدة (إجباري)
+  /// ونظام السداد المطلوب (اختياري).
+  List<InputConfig> _createPrimaryInsideCompoundPurchasingCommercialStoresFinancialInputs() {
+    return const [
+      InputConfig(
+        step: 4,
+        name: 'averageUnitPriceMin',
+        type: InputFieldType.number,
+        label: 'Average Unit Price Min',
+        requiredOverride: true,
+      ),
+      InputConfig(
+        step: 4,
+        name: 'averageUnitPriceMax',
+        type: InputFieldType.number,
+        label: 'Average Unit Price Max',
+        requiredOverride: true,
+      ),
+      InputConfig(
+        step: 4,
+        name: 'paymentMethod',
+        type: InputFieldType.select,
+        label: 'Payment Method',
+        options: paymentMethodOptions,
+        requiredOverride: false,
+      ),
+    ];
+  }
+
   List<InputConfig> _createPrimaryInsideCompoundPurchasingConfig({
     required bool includeRooms,
   }) {
@@ -2858,9 +3001,9 @@ class PurchasingConfigService {
       StepperConfiguration(
         key: 'primary_inside_compound_purchasing_commercial_stores',
         inputs: [
-          ..._createLocationInputs(),
-          ..._createShopUnitInformationInputs(),
-          ..._createFinancialInputs(),
+          ..._createPrimaryInsideCompoundPurchasingCommercialStoresLocationInputs(),
+          ..._createPrimaryInsideCompoundPurchasingCommercialStoresUnitInformationInputs(),
+          ..._createPrimaryInsideCompoundPurchasingCommercialStoresFinancialInputs(),
         ],
       ),
       StepperConfiguration(
