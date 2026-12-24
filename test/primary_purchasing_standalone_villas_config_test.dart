@@ -62,11 +62,11 @@ void main() {
     expectRequired(['averageUnitPriceMin', 'averageUnitPriceMax'], ['paymentMethod']);
   });
 
-  test('الحالات التانية ما اتأثرتش: تاون هاوس برايمري لسه زي ما هو', () {
-    final townHouses = configs
-        .firstWhere((c) => c.key == 'primary_inside_compound_purchasing_town_houses')
+  test('الحالات التانية ما اتأثرتش: توين هاوس برايمري لسه زي ما هو', () {
+    final twinHouses = configs
+        .firstWhere((c) => c.key == 'primary_inside_compound_purchasing_twin_houses')
         .inputs;
-    expect(townHouses.map((i) => i.name), contains('areaSuggestions'));
-    expect(townHouses.map((i) => i.name), contains('buildingAreaSuggestions'));
+    expect(twinHouses.map((i) => i.name), contains('areaSuggestions'));
+    expect(twinHouses.map((i) => i.name), contains('buildingAreaSuggestions'));
   });
 }
