@@ -7,7 +7,7 @@ class PurchaseOutsideCompoundConfigService {
       StepperConfiguration(
         key: 'purchase_sell_outside_compound_purchasing_apartments',
         inputs: [
-          ..._createPurchaseOutsideCompoundLocationInputsNoSuggestionsNoAddressLink(),
+          ..._createPurchaseOutsideCompoundApartmentsLocationInputs(),
           ..._createPurchaseOutsideCompoundApartmentsUnitInformationInputs(),
           ..._createPurchaseOutsideCompoundApartmentsFinancialInputs(),
         ],
@@ -209,19 +209,50 @@ class PurchaseOutsideCompoundConfigService {
     ];
   }
 
-  List<InputConfig> _createPurchaseOutsideCompoundLocationInputsNoSuggestionsNoAddressLink() {
-    return [
-      const InputConfig(step: 2, name: 'cityId', type: InputFieldType.select, label: 'City'),
-      const InputConfig(step: 2, name: 'areaId', type: InputFieldType.select, label: 'Area'),
-      const InputConfig(step: 2, name: 'subAreaId', type: InputFieldType.select, label: 'Sub Area'),
-    ];
-  }
-
   // ============================================================================
   // UNIT INFORMATION INPUTS
   // ============================================================================
 
+  // ==========================================================================
+  // شراء بيع خارج كمبوند / شراء / شقة
+  // بيلدرز خاصة بالمفتاح ده لوحده عشان متأثرش على أي مفتاح تاني.
+  // ==========================================================================
+
+  /// خطوة 2 — المدينة والمنطقة (إجباري) والمنطقة الفرعية (اختياري).
+  List<InputConfig> _createPurchaseOutsideCompoundApartmentsLocationInputs() {
+    return const [
+      InputConfig(step: 2, name: 'cityId', type: InputFieldType.select, label: 'City', requiredOverride: true),
+      InputConfig(step: 2, name: 'areaId', type: InputFieldType.select, label: 'Area', requiredOverride: true),
+      InputConfig(step: 2, name: 'subAreaId', type: InputFieldType.select, label: 'Sub Area', requiredOverride: false),
+    ];
+  }
+
+  /// خطوة 3 — بيانات الشقة بالترتيب المعتمد. الإطلالة والكماليات والملاحظات اختياري.
   List<InputConfig> _createPurchaseOutsideCompoundApartmentsUnitInformationInputs() {
+    return const [
+      InputConfig(step: 3, name: 'floor', type: InputFieldType.select, label: 'Floor', options: floorTypesOptions, requiredOverride: true),
+      InputConfig(step: 3, name: 'unitAreaMin', type: InputFieldType.number, label: 'Unit Area Min (m\u00B2)', requiredOverride: true),
+      InputConfig(step: 3, name: 'unitAreaMax', type: InputFieldType.number, label: 'Unit Area Max (m\u00B2)', requiredOverride: true),
+      InputConfig(step: 3, name: 'rooms', type: InputFieldType.number, label: 'Number of Rooms', requiredOverride: true),
+      InputConfig(step: 3, name: 'bathRooms', type: InputFieldType.number, label: 'Number of Bathrooms', requiredOverride: true),
+      InputConfig(step: 3, name: 'unitView', type: InputFieldType.select, label: 'View', options: specialPurchaseUnitViewTypesOptions, requiredOverride: false),
+      InputConfig(step: 3, name: 'finishingStatus', type: InputFieldType.select, label: 'Finishing Status', options: purchaseFinishingStatusTypesOptions, requiredOverride: true),
+      InputConfig(step: 3, name: 'deliveryStatus', type: InputFieldType.select, label: 'Delivery Status', options: purchaseDeliveryStatusTypesOptions, requiredOverride: true),
+      InputConfig(step: 3, name: 'otherAccessories', type: InputFieldType.multiSelect, label: 'Other Accessories', options: sellOutOtherAccessoriesOptions, requiredOverride: false),
+      InputConfig(step: 3, name: 'notes', type: InputFieldType.textarea, label: 'Notes', requiredOverride: false),
+    ];
+  }
+
+  /// خطوة 4 — نظام السداد والسعر، كلهم إجباري.
+  List<InputConfig> _createPurchaseOutsideCompoundApartmentsFinancialInputs() {
+    return const [
+      InputConfig(step: 4, name: 'paymentMethod', type: InputFieldType.select, label: 'Payment Method', options: paymentMethodOptions, requiredOverride: true),
+      InputConfig(step: 4, name: 'averageUnitPriceMin', type: InputFieldType.number, label: 'Average Unit Price Min', requiredOverride: true),
+      InputConfig(step: 4, name: 'averageUnitPriceMax', type: InputFieldType.number, label: 'Average Unit Price Max', requiredOverride: true),
+    ];
+  }
+
+  List<InputConfig> _createPurchaseOutsideCompoundDuplexesUnitInformationInputs() {
     return [
       const InputConfig(step: 3, name: 'floor', type: InputFieldType.select, label: 'Floor', options: floorTypesOptions),
       const InputConfig(step: 3, name: 'unitAreaMin', type: InputFieldType.number, label: 'Unit Area Min (m\u00B2)'),
@@ -235,10 +266,6 @@ class PurchaseOutsideCompoundConfigService {
       const InputConfig(step: 3, name: 'otherAccessories', type: InputFieldType.multiSelect, label: 'Other Accessories', options: sellOutOtherAccessoriesOptions),
       const InputConfig(step: 3, name: 'notes', type: InputFieldType.textarea, label: 'Notes'),
     ];
-  }
-
-  List<InputConfig> _createPurchaseOutsideCompoundDuplexesUnitInformationInputs() {
-    return _createPurchaseOutsideCompoundApartmentsUnitInformationInputs();
   }
 
   List<InputConfig> _createPurchaseOutsideCompoundStudiosUnitInformationInputs() {
@@ -672,14 +699,6 @@ class PurchaseOutsideCompoundConfigService {
       const InputConfig(step: 5, name: 'averageUnitPriceMin', type: InputFieldType.number, label: 'Average Unit Price Min'),
       const InputConfig(step: 5, name: 'averageUnitPriceMax', type: InputFieldType.number, label: 'Average Unit Price Max'),
       // const InputConfig(step: 5, name: 'unitPriceSuggestions', type: InputFieldType.checkbox, label: 'Price Suggestion'),
-    ];
-  }
-
-  List<InputConfig> _createPurchaseOutsideCompoundApartmentsFinancialInputs() {
-    return [
-      const InputConfig(step: 4, name: 'paymentMethod', type: InputFieldType.select, label: 'Payment Method', options: paymentMethodOptions),
-      const InputConfig(step: 4, name: 'averageUnitPriceMin', type: InputFieldType.number, label: 'Average Unit Price Min'),
-      const InputConfig(step: 4, name: 'averageUnitPriceMax', type: InputFieldType.number, label: 'Average Unit Price Max'),
     ];
   }
 
