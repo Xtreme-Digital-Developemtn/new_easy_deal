@@ -47,9 +47,9 @@ class PurchaseOutsideCompoundConfigService {
       StepperConfiguration(
         key: 'purchase_sell_outside_compound_purchasing_roofs',
         inputs: [
-          ..._createPurchaseOutsideCompoundLocationInputs(),
+          ..._createPurchaseOutsideCompoundRoofsLocationInputs(),
           ..._createPurchaseOutsideCompoundRoofsUnitInformationInputs(),
-          ..._createPurchaseOutsideCompoundFinancialInputs(),
+          ..._createPurchaseOutsideCompoundRoofsFinancialInputs(),
         ],
       ),
       StepperConfiguration(
@@ -287,19 +287,42 @@ class PurchaseOutsideCompoundConfigService {
     ];
   }
 
+  // ==========================================================================
+  // شراء بيع خارج كمبوند / شراء / روف
+  // بيلدرز خاصة بالمفتاح ده لوحده عشان متأثرش على أي مفتاح تاني.
+  // ==========================================================================
+
+  /// خطوة 2 — المدينة والمنطقة (إجباري) والمنطقة الفرعية (اختياري).
+  List<InputConfig> _createPurchaseOutsideCompoundRoofsLocationInputs() {
+    return const [
+      InputConfig(step: 2, name: 'cityId', type: InputFieldType.select, label: 'City', requiredOverride: true),
+      InputConfig(step: 2, name: 'areaId', type: InputFieldType.select, label: 'Area', requiredOverride: true),
+      InputConfig(step: 2, name: 'subAreaId', type: InputFieldType.select, label: 'Sub Area', requiredOverride: false),
+    ];
+  }
+
+  /// خطوة 3 — بيانات الوحدة بالترتيب المعتمد.
   List<InputConfig> _createPurchaseOutsideCompoundRoofsUnitInformationInputs() {
-    return [
-      const InputConfig(step: 3, name: 'unitAreaMin', type: InputFieldType.number, label: 'Unit Area Min (m\u00B2)'),
-      const InputConfig(step: 3, name: 'unitAreaMax', type: InputFieldType.number, label: 'Unit Area Max (m\u00B2)'),
-      const InputConfig(step: 3, name: 'areaSuggestions', type: InputFieldType.checkbox, label: 'Area Suggestions'),
-      const InputConfig(step: 3, name: 'unitStatus', type: InputFieldType.select, label: 'Unit Status', options: purchaseRoofUnitLayoutStatusTypesOptions),
-      const InputConfig(step: 3, name: 'buildingLayoutStatus', type: InputFieldType.select, label: 'Building Layout Status', options: buildingLayoutStatusTypesOptions),
-      const InputConfig(step: 3, name: 'rooms', type: InputFieldType.number, label: 'Bedrooms'),
-      const InputConfig(step: 3, name: 'bathRooms', type: InputFieldType.number, label: 'Bathrooms'),
-      const InputConfig(step: 3, name: 'finishingStatus', type: InputFieldType.select, label: 'Finishing Status', options: purchaseFinishingStatusTypesOptions),
-      const InputConfig(step: 3, name: 'deliveryStatus', type: InputFieldType.select, label: 'Delivery Status', options: purchaseDeliveryStatusTypesOptions),
-      const InputConfig(step: 3, name: 'otherAccessories', type: InputFieldType.multiSelect, label: 'Other Accessories', options: sellOutOtherAccessoriesOptions),
-      const InputConfig(step: 3, name: 'notes', type: InputFieldType.textarea, label: 'Notes'),
+    return const [
+      InputConfig(step: 3, name: 'unitAreaMin', type: InputFieldType.number, label: 'Unit Area Min (m\u00B2)', requiredOverride: true),
+      InputConfig(step: 3, name: 'unitAreaMax', type: InputFieldType.number, label: 'Unit Area Max (m\u00B2)', requiredOverride: true),
+      InputConfig(step: 3, name: 'unitStatus', type: InputFieldType.select, label: 'Unit Status', options: purchaseRoofUnitLayoutStatusTypesOptions, requiredOverride: true),
+      InputConfig(step: 3, name: 'buildingLayoutStatus', type: InputFieldType.select, label: 'Building Layout Status', options: buildingLayoutStatusTypesOptions, requiredOverride: true),
+      InputConfig(step: 3, name: 'rooms', type: InputFieldType.number, label: 'Number of Rooms', requiredOverride: true),
+      InputConfig(step: 3, name: 'bathRooms', type: InputFieldType.number, label: 'Number of Bathrooms', requiredOverride: true),
+      InputConfig(step: 3, name: 'finishingStatus', type: InputFieldType.select, label: 'Finishing Status', options: purchaseFinishingStatusTypesOptions, requiredOverride: true),
+      InputConfig(step: 3, name: 'deliveryStatus', type: InputFieldType.select, label: 'Delivery Status', options: purchaseDeliveryStatusTypesOptions, requiredOverride: true),
+      InputConfig(step: 3, name: 'otherAccessories', type: InputFieldType.multiSelect, label: 'Other Accessories', options: sellOutOtherAccessoriesOptions, requiredOverride: false),
+      InputConfig(step: 3, name: 'notes', type: InputFieldType.textarea, label: 'Notes', requiredOverride: false),
+    ];
+  }
+
+  /// خطوة 4 — نظام السداد والسعر، كلهم إجباري.
+  List<InputConfig> _createPurchaseOutsideCompoundRoofsFinancialInputs() {
+    return const [
+      InputConfig(step: 4, name: 'paymentMethod', type: InputFieldType.select, label: 'Payment Method', options: paymentMethodOptions, requiredOverride: true),
+      InputConfig(step: 4, name: 'averageUnitPriceMin', type: InputFieldType.number, label: 'Average Unit Price Min', requiredOverride: true),
+      InputConfig(step: 4, name: 'averageUnitPriceMax', type: InputFieldType.number, label: 'Average Unit Price Max', requiredOverride: true),
     ];
   }
 
