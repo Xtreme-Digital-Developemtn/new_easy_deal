@@ -111,9 +111,9 @@ class PurchaseOutsideCompoundConfigService {
       StepperConfiguration(
         key: 'purchase_sell_outside_compound_purchasing_residential_buildings',
         inputs: [
-          ..._createPurchaseOutsideCompoundLocationInputs(),
+          ..._createPurchaseOutsideCompoundResidentialBuildingsLocationInputs(),
           ..._createPurchaseOutsideCompoundResidentialBuildingsUnitInformationInputs(),
-          ..._createPurchaseOutsideCompoundFinancialInputs(),
+          ..._createPurchaseOutsideCompoundResidentialBuildingsFinancialInputs(),
         ],
       ),
       StepperConfiguration(
@@ -428,19 +428,43 @@ class PurchaseOutsideCompoundConfigService {
     ];
   }
 
+  // ==========================================================================
+  // شراء بيع خارج كمبوند / شراء / عمارة سكنية
+  // بيلدرز خاصة بالمفتاح ده لوحده عشان متأثرش على أي مفتاح تاني.
+  // ==========================================================================
+
+  /// خطوة 2 — المدينة والمنطقة (إجباري) والمنطقة الفرعية (اختياري).
+  List<InputConfig> _createPurchaseOutsideCompoundResidentialBuildingsLocationInputs() {
+    return const [
+      InputConfig(step: 2, name: 'cityId', type: InputFieldType.select, label: 'City', requiredOverride: true),
+      InputConfig(step: 2, name: 'areaId', type: InputFieldType.select, label: 'Area', requiredOverride: true),
+      InputConfig(step: 2, name: 'subAreaId', type: InputFieldType.select, label: 'Sub Area', requiredOverride: false),
+    ];
+  }
+
+  /// خطوة 3 — بيانات العمارة بالترتيب المعتمد. مساحة المبنى والإطلالة اختياري.
   List<InputConfig> _createPurchaseOutsideCompoundResidentialBuildingsUnitInformationInputs() {
-    return [
-      const InputConfig(step: 3, name: 'groundAreaMin', type: InputFieldType.number, label: 'Ground Area Min (m\u00B2)'),
-      const InputConfig(step: 3, name: 'groundAreaMax', type: InputFieldType.number, label: 'Ground Area Max (m\u00B2)'),
-      const InputConfig(step: 3, name: 'buildingAreaMin', type: InputFieldType.number, label: 'Building Area Min (m\u00B2)'),
-      const InputConfig(step: 3, name: 'buildingAreaMax', type: InputFieldType.number, label: 'Building Area Max (m\u00B2)'),
-      const InputConfig(step: 3, name: 'buildingLayoutStatus', type: InputFieldType.select, label: 'Building Layout Status', options: purchaseBuildingStatusTypesOptions),
-      const InputConfig(step: 3, name: 'buildingAreaSuggestions', type: InputFieldType.checkbox, label: 'Building Area Suggestions'),
-      const InputConfig(step: 3, name: 'unitDesign', type: InputFieldType.select, label: 'Unit Design', options: unitDesignTypesOptions),
-      const InputConfig(step: 3, name: 'finishingStatus', type: InputFieldType.select, label: 'Finishing Status', options: rentalinFinishingStatusTypesOptions),
-      const InputConfig(step: 3, name: 'unitView', type: InputFieldType.select, label: 'View', options: specialPurchaseUnitViewTypesOptions),
-      const InputConfig(step: 3, name: 'unitDescription', type: InputFieldType.select, label: 'Ground Description', options: unitDescriptionTypesOptions),
-      const InputConfig(step: 3, name: 'notes', type: InputFieldType.textarea, label: 'Notes'),
+    return const [
+      InputConfig(step: 3, name: 'groundAreaMin', type: InputFieldType.number, label: 'Ground Area Min (m\u00B2)', requiredOverride: true),
+      InputConfig(step: 3, name: 'groundAreaMax', type: InputFieldType.number, label: 'Ground Area Max (m\u00B2)', requiredOverride: true),
+      InputConfig(step: 3, name: 'buildingAreaMin', type: InputFieldType.number, label: 'Building Area Min (m\u00B2)', requiredOverride: false),
+      InputConfig(step: 3, name: 'buildingAreaMax', type: InputFieldType.number, label: 'Building Area Max (m\u00B2)', requiredOverride: false),
+      InputConfig(step: 3, name: 'buildingLayoutStatus', type: InputFieldType.select, label: 'Building Layout Status', options: purchaseBuildingStatusTypesOptions, requiredOverride: true),
+      InputConfig(step: 3, name: 'unitDesign', type: InputFieldType.select, label: 'Unit Design', options: unitDesignTypesOptions, requiredOverride: true),
+      InputConfig(step: 3, name: 'finishingStatus', type: InputFieldType.select, label: 'Finishing Status', options: rentalinFinishingStatusTypesOptions, requiredOverride: true),
+      InputConfig(step: 3, name: 'unitView', type: InputFieldType.select, label: 'View', options: specialPurchaseUnitViewTypesOptions, requiredOverride: false),
+      InputConfig(step: 3, name: 'unitDescription', type: InputFieldType.select, label: 'Ground Description', options: unitDescriptionTypesOptions, requiredOverride: true),
+      InputConfig(step: 3, name: 'otherAccessories', type: InputFieldType.multiSelect, label: 'Other Accessories', options: sellOutOtherAccessoriesOptions, requiredOverride: false),
+      InputConfig(step: 3, name: 'notes', type: InputFieldType.textarea, label: 'Notes', requiredOverride: false),
+    ];
+  }
+
+  /// خطوة 4 — نظام السداد والسعر، كلهم إجباري.
+  List<InputConfig> _createPurchaseOutsideCompoundResidentialBuildingsFinancialInputs() {
+    return const [
+      InputConfig(step: 4, name: 'paymentMethod', type: InputFieldType.select, label: 'Payment Method', options: paymentMethodOptions, requiredOverride: true),
+      InputConfig(step: 4, name: 'averageUnitPriceMin', type: InputFieldType.number, label: 'Average Unit Price Min', requiredOverride: true),
+      InputConfig(step: 4, name: 'averageUnitPriceMax', type: InputFieldType.number, label: 'Average Unit Price Max', requiredOverride: true),
     ];
   }
 
