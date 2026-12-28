@@ -744,6 +744,10 @@ class CreateRequestCubit extends Cubit<CreateRequestStates> {
   bool get isOutsideCompoundPurchasingResidentialBuildings =>
       configKey == 'purchase_sell_outside_compound_purchasing_residential_buildings';
 
+  /// شراء بيع خارج كمبوند / شراء / مخزن او ارض مخزن — ليه حالة حقول خاصة بيه.
+  bool get isOutsideCompoundPurchasingWarehouseLands =>
+      configKey == 'purchase_sell_outside_compound_purchasing_warehouse_lands';
+
   /// ريسيل داخل كمبوند / بيع / شقة — ليه حالة حقول خاصة بيه.
   bool get isResaleInsideCompoundSellApartments =>
       configKey == 'resale_inside_compound_sell_apartments';
@@ -808,6 +812,7 @@ class CreateRequestCubit extends Cubit<CreateRequestStates> {
         isPrimaryInsideCompoundPurchasingStudios ||
         isOutsideCompoundPurchasingRoofs ||
         isOutsideCompoundPurchasingResidentialBuildings ||
+        isOutsideCompoundPurchasingWarehouseLands ||
         isResaleInsideCompoundSellPharmacies ||
         isResaleInsideCompoundSellChalets ||
         isRentOutInsideCompoundStudios ||
@@ -1084,6 +1089,7 @@ class CreateRequestCubit extends Cubit<CreateRequestStates> {
     addAttr('buildingLicense', getFormValueString('buildingLicense'));
     addAttr('buildingDeadline', getFormValueString('buildingDeadline'));
     addAttr('groundDescription', getFormValueString('groundDescription'));
+    addAttr('groundStatus', getFormValueString('groundStatus'));
 
     // areaSuggestions boolean
     addAttrBool('areaSuggestions', areaSuggestions);
