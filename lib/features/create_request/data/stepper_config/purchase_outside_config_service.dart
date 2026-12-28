@@ -87,9 +87,9 @@ class PurchaseOutsideCompoundConfigService {
       StepperConfiguration(
         key: 'purchase_sell_outside_compound_purchasing_commercial_stores',
         inputs: [
-          ..._createPurchaseOutsideCompoundLocationInputs(),
+          ..._createPurchaseOutsideCompoundCommercialStoresLocationInputs(),
           ..._createPurchaseOutsideCompoundCommercialStoresUnitInformationInputs(),
-          ..._createPurchaseOutsideCompoundFinancialInputs(),
+          ..._createPurchaseOutsideCompoundCommercialStoresFinancialInputs(),
         ],
       ),
       StepperConfiguration(
@@ -400,22 +400,41 @@ class PurchaseOutsideCompoundConfigService {
     ];
   }
 
-  List<InputConfig> _createPurchaseOutsideCompoundCommercialStoresUnitInformationInputs() {
-    return _createPurchaseOutsideCompoundCommercialStoreInputs();
+  // ==========================================================================
+  // شراء بيع خارج كمبوند / شراء / محل تجاري
+  // بيلدرز خاصة بالمفتاح ده لوحده عشان متأثرش على أي مفتاح تاني.
+  // ==========================================================================
+
+  /// خطوة 2 — المدينة والمنطقة (إجباري) والمنطقة الفرعية (اختياري).
+  List<InputConfig> _createPurchaseOutsideCompoundCommercialStoresLocationInputs() {
+    return const [
+      InputConfig(step: 2, name: 'cityId', type: InputFieldType.select, label: 'City', requiredOverride: true),
+      InputConfig(step: 2, name: 'areaId', type: InputFieldType.select, label: 'Area', requiredOverride: true),
+      InputConfig(step: 2, name: 'subAreaId', type: InputFieldType.select, label: 'Sub Area', requiredOverride: false),
+    ];
   }
 
-  List<InputConfig> _createPurchaseOutsideCompoundCommercialStoreInputs() {
-    return [
-      const InputConfig(step: 3, name: 'floor', type: InputFieldType.select, label: 'Floor', options: floorTypesOptions),
-      const InputConfig(step: 3, name: 'unitAreaMin', type: InputFieldType.number, label: 'Unit Area Min (m\u00B2)'),
-      const InputConfig(step: 3, name: 'unitAreaMax', type: InputFieldType.number, label: 'Unit Area Max (m\u00B2)'),
-      const InputConfig(step: 3, name: 'areaSuggestions', type: InputFieldType.checkbox, label: 'Area Suggestions'),
-      const InputConfig(step: 3, name: 'unitView', type: InputFieldType.select, label: 'View', options: specialPurchaseUnitViewTypesOptions),
-      const InputConfig(step: 3, name: 'finishingStatus', type: InputFieldType.select, label: 'Finishing Status', options: purchaseFinishingStatusTypesOptions),
-      const InputConfig(step: 3, name: 'deliveryStatus', type: InputFieldType.select, label: 'Delivery Status', options: purchaseDeliveryStatusTypesOptions),
-      const InputConfig(step: 3, name: 'shopActivity', type: InputFieldType.text, label: 'Activity'),
-      const InputConfig(step: 3, name: 'otherAccessories', type: InputFieldType.multiSelect, label: 'Other Accessories', options: pharmacySellOutOtherAccessoriesOptions),
-      const InputConfig(step: 3, name: 'notes', type: InputFieldType.textarea, label: 'Notes'),
+  /// خطوة 3 — بيانات المحل بالترتيب المعتمد. الدور والإطلالة والكماليات والملاحظات اختياري.
+  List<InputConfig> _createPurchaseOutsideCompoundCommercialStoresUnitInformationInputs() {
+    return const [
+      InputConfig(step: 3, name: 'floor', type: InputFieldType.select, label: 'Floor', options: floorTypesOptions, requiredOverride: false),
+      InputConfig(step: 3, name: 'unitAreaMin', type: InputFieldType.number, label: 'Unit Area Min (m\u00B2)', requiredOverride: true),
+      InputConfig(step: 3, name: 'unitAreaMax', type: InputFieldType.number, label: 'Unit Area Max (m\u00B2)', requiredOverride: true),
+      InputConfig(step: 3, name: 'unitView', type: InputFieldType.select, label: 'View', options: specialPurchaseUnitViewTypesOptions, requiredOverride: false),
+      InputConfig(step: 3, name: 'finishingStatus', type: InputFieldType.select, label: 'Finishing Status', options: purchaseFinishingStatusTypesOptions, requiredOverride: true),
+      InputConfig(step: 3, name: 'deliveryStatus', type: InputFieldType.select, label: 'Delivery Status', options: purchaseDeliveryStatusTypesOptions, requiredOverride: true),
+      InputConfig(step: 3, name: 'shopActivity', type: InputFieldType.text, label: 'Activity', requiredOverride: true),
+      InputConfig(step: 3, name: 'otherAccessories', type: InputFieldType.multiSelect, label: 'Other Accessories', options: pharmacySellOutOtherAccessoriesOptions, requiredOverride: false),
+      InputConfig(step: 3, name: 'notes', type: InputFieldType.textarea, label: 'Notes', requiredOverride: false),
+    ];
+  }
+
+  /// خطوة 4 — السعر إجباري، ونظام السداد اختياري.
+  List<InputConfig> _createPurchaseOutsideCompoundCommercialStoresFinancialInputs() {
+    return const [
+      InputConfig(step: 4, name: 'paymentMethod', type: InputFieldType.select, label: 'Payment Method', options: paymentMethodOptions, requiredOverride: false),
+      InputConfig(step: 4, name: 'averageUnitPriceMin', type: InputFieldType.number, label: 'Average Unit Price Min', requiredOverride: true),
+      InputConfig(step: 4, name: 'averageUnitPriceMax', type: InputFieldType.number, label: 'Average Unit Price Max', requiredOverride: true),
     ];
   }
 
