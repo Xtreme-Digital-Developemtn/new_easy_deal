@@ -1,4 +1,5 @@
 import 'input_config_model.dart';
+import 'purchasing_config_service.dart' show getSubUnitOptions;
 import 'stepper_constants.dart';
 
 class PurchaseOutsideCompoundConfigService {
@@ -152,7 +153,7 @@ class PurchaseOutsideCompoundConfigService {
       StepperConfiguration(
         key: 'purchase_sell_outside_compound_purchasing_chalets',
         inputs: [
-          ..._createPurchaseOutsideCompoundLocationInputs(),
+          ..._createPurchaseOutsideCompoundChaletsLocationInputs(),
           ..._createPurchaseOutsideCompoundChaletsInformationInputs(),
           ..._createPurchaseOutsideCompoundChaletsFinancialInputs(),
         ],
@@ -671,21 +672,43 @@ class PurchaseOutsideCompoundConfigService {
     ];
   }
 
+  // ==========================================================================
+  // شراء بيع خارج كمبوند / شراء / شاليه مصيفي
+  // بيلدرز خاصة بالمفتاح ده لوحده عشان متأثرش على أي مفتاح تاني.
+  // ==========================================================================
+
+  /// خطوة 2 — المدينة والمنطقة (إجباري) والمنطقة الفرعية (اختياري).
+  List<InputConfig> _createPurchaseOutsideCompoundChaletsLocationInputs() {
+    return const [
+      InputConfig(step: 2, name: 'cityId', type: InputFieldType.select, label: 'City', requiredOverride: true),
+      InputConfig(step: 2, name: 'areaId', type: InputFieldType.select, label: 'Area', requiredOverride: true),
+      InputConfig(step: 2, name: 'subAreaId', type: InputFieldType.select, label: 'Sub Area', requiredOverride: false),
+    ];
+  }
+
+  /// خطوة 3 — بيانات الشاليه بالترتيب المعتمد. اسم القرية والإطلالة والملاحظات اختياري.
   List<InputConfig> _createPurchaseOutsideCompoundChaletsInformationInputs() {
     return [
-      const InputConfig(step: 3, name: 'villageName', type: InputFieldType.text, label: 'Village Name'),
-      const InputConfig(step: 3, name: 'subUnitType', type: InputFieldType.select, label: 'SubUnit Type'),
-      const InputConfig(step: 3, name: 'unitAreaMin', type: InputFieldType.number, label: 'Unit Area Min (m\u00B2)'),
-      const InputConfig(step: 3, name: 'unitAreaMax', type: InputFieldType.number, label: 'Unit Area Max (m\u00B2)'),
-      const InputConfig(step: 3, name: 'areaSuggestions', type: InputFieldType.checkbox, label: 'Area Suggestions'),
-      const InputConfig(step: 3, name: 'floor', type: InputFieldType.select, label: 'Floor', options: floorTypesOptions),
-      const InputConfig(step: 3, name: 'rooms', type: InputFieldType.number, label: 'Number of Rooms'),
-      const InputConfig(step: 3, name: 'bathRooms', type: InputFieldType.number, label: 'Number of Bathrooms'),
-      const InputConfig(step: 3, name: 'unitView', type: InputFieldType.select, label: 'View', options: purchaseVacationUnitViewTypesOptions),
-      const InputConfig(step: 3, name: 'finishingStatus', type: InputFieldType.select, label: 'Finishing Status', options: purchaseChaletsOutsideFinishingStatusTypesOptions),
-      const InputConfig(step: 3, name: 'furnishingStatus', type: InputFieldType.select, label: 'Furnishing Status', options: allFurnishingStatusOptions),
-      const InputConfig(step: 3, name: 'deliveryStatus', type: InputFieldType.select, label: 'Delivery Status', options: purchaseDeliveryStatusTypesOptions),
-      const InputConfig(step: 3, name: 'notes', type: InputFieldType.textarea, label: 'Notes'),
+      const InputConfig(step: 3, name: 'villageName', type: InputFieldType.text, label: 'Village Name', requiredOverride: false),
+      InputConfig(step: 3, name: 'subUnitType', type: InputFieldType.select, label: 'SubUnit Type', options: getSubUnitOptions('chalet'), requiredOverride: true),
+      const InputConfig(step: 3, name: 'unitAreaMin', type: InputFieldType.number, label: 'Unit Area Min (m\u00B2)', requiredOverride: true),
+      const InputConfig(step: 3, name: 'unitAreaMax', type: InputFieldType.number, label: 'Unit Area Max (m\u00B2)', requiredOverride: true),
+      const InputConfig(step: 3, name: 'floor', type: InputFieldType.select, label: 'Floor', options: floorTypesOptions, requiredOverride: true),
+      const InputConfig(step: 3, name: 'rooms', type: InputFieldType.number, label: 'Number of Rooms', requiredOverride: true),
+      const InputConfig(step: 3, name: 'bathRooms', type: InputFieldType.number, label: 'Number of Bathrooms', requiredOverride: true),
+      const InputConfig(step: 3, name: 'unitView', type: InputFieldType.select, label: 'View', options: purchaseVacationUnitViewTypesOptions, requiredOverride: false),
+      const InputConfig(step: 3, name: 'finishingStatus', type: InputFieldType.select, label: 'Finishing Status', options: purchaseChaletsOutsideFinishingStatusTypesOptions, requiredOverride: true),
+      const InputConfig(step: 3, name: 'furnishingStatus', type: InputFieldType.select, label: 'Furnishing Status', options: allFurnishingStatusOptions, requiredOverride: true),
+      const InputConfig(step: 3, name: 'deliveryStatus', type: InputFieldType.select, label: 'Delivery Status', options: purchaseDeliveryStatusTypesOptions, requiredOverride: true),
+      const InputConfig(step: 3, name: 'notes', type: InputFieldType.textarea, label: 'Notes', requiredOverride: false),
+    ];
+  }
+
+  /// خطوة 4 — السعر، الاتنين إجباري.
+  List<InputConfig> _createPurchaseOutsideCompoundChaletsFinancialInputs() {
+    return const [
+      InputConfig(step: 4, name: 'averageUnitPriceMin', type: InputFieldType.number, label: 'Average Unit Price Min', requiredOverride: true),
+      InputConfig(step: 4, name: 'averageUnitPriceMax', type: InputFieldType.number, label: 'Average Unit Price Max', requiredOverride: true),
     ];
   }
 
@@ -699,14 +722,6 @@ class PurchaseOutsideCompoundConfigService {
       const InputConfig(step: 5, name: 'averageUnitPriceMin', type: InputFieldType.number, label: 'Average Unit Price Min'),
       const InputConfig(step: 5, name: 'averageUnitPriceMax', type: InputFieldType.number, label: 'Average Unit Price Max'),
       // const InputConfig(step: 5, name: 'unitPriceSuggestions', type: InputFieldType.checkbox, label: 'Price Suggestion'),
-    ];
-  }
-
-  List<InputConfig> _createPurchaseOutsideCompoundChaletsFinancialInputs() {
-    return [
-      const InputConfig(step: 5, name: 'averageUnitPriceMin', type: InputFieldType.number, label: 'Average Unit Price Min'),
-      const InputConfig(step: 5, name: 'averageUnitPriceMax', type: InputFieldType.number, label: 'Average Unit Price Max'),
-      const InputConfig(step: 5, name: 'unitPriceSuggestions', type: InputFieldType.checkbox, label: 'Price Suggestion'),
     ];
   }
 }
