@@ -1090,6 +1090,7 @@ class CreateRequestCubit extends Cubit<CreateRequestStates> {
     addAttr('buildingDeadline', getFormValueString('buildingDeadline'));
     addAttr('groundDescription', getFormValueString('groundDescription'));
     addAttr('groundStatus', getFormValueString('groundStatus'));
+    addAttr('villageName', getFormValueString('villageName'));
 
     // areaSuggestions boolean
     addAttrBool('areaSuggestions', areaSuggestions);
