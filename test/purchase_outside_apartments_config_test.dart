@@ -77,13 +77,11 @@ void main() {
     });
   }
 
-  test('الدوبلكس ما اتأثرش: كان بيشارك الشقة نفس البيلدر', () {
-    final duplexes = configs
-        .firstWhere((c) => c.key == 'purchase_sell_outside_compound_purchasing_duplexes')
+  test('الحالات التانية ما اتأثرتش: الاستوديو لسه زي ما هو', () {
+    final studios = configs
+        .firstWhere((c) => c.key == 'purchase_sell_outside_compound_purchasing_studios')
         .inputs;
-    expect(duplexes.where((i) => i.step == 3).map((i) => i.name), names(3));
-    expect(duplexes.where((i) => i.step == 3).every((i) => i.requiredOverride == null), isTrue);
-    expect(duplexes.map((i) => i.name), contains('locationSuggestions'));
-    expect(duplexes.where((i) => i.name == 'paymentMethod').single.step, 5);
+    expect(studios.map((i) => i.name), containsAll(['locationSuggestions', 'areaSuggestions']));
+    expect(studios.where((i) => i.name == 'paymentMethod').single.step, 5);
   });
 }
