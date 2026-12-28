@@ -55,9 +55,9 @@ class PurchaseOutsideCompoundConfigService {
       StepperConfiguration(
         key: 'purchase_sell_outside_compound_purchasing_villas',
         inputs: [
-          ..._createPurchaseOutsideCompoundLocationInputs(),
-          ..._createPurchaseOutsideCompoundStandaloneVillasUnitInformationInputs(),
-          ..._createPurchaseOutsideCompoundFinancialInputs(),
+          ..._createPurchaseOutsideCompoundVillasLocationInputs(),
+          ..._createPurchaseOutsideCompoundVillasUnitInformationInputs(),
+          ..._createPurchaseOutsideCompoundVillasFinancialInputs(),
         ],
       ),
       StepperConfiguration(
@@ -325,20 +325,43 @@ class PurchaseOutsideCompoundConfigService {
     ];
   }
 
-  List<InputConfig> _createPurchaseOutsideCompoundStandaloneVillasUnitInformationInputs() {
-    return [
-      const InputConfig(step: 3, name: 'numberOfFloors', type: InputFieldType.number, label: 'Number of Floors'),
-      const InputConfig(step: 3, name: 'groundAreaMin', type: InputFieldType.number, label: 'Ground Area Min (m\u00B2)'),
-      const InputConfig(step: 3, name: 'groundAreaMax', type: InputFieldType.number, label: 'Ground Area Max (m\u00B2)'),
-      const InputConfig(step: 3, name: 'buildingAreaMin', type: InputFieldType.number, label: 'Building Area Min (m\u00B2)'),
-      const InputConfig(step: 3, name: 'buildingAreaMax', type: InputFieldType.number, label: 'Building Area Max (m\u00B2)'),
-      const InputConfig(step: 3, name: 'buildingAreaSuggestions', type: InputFieldType.checkbox, label: 'Building Area Suggestions'),
-      const InputConfig(step: 3, name: 'unitDesign', type: InputFieldType.select, label: 'Unit Design', options: unitDesignTypesOptions),
-      const InputConfig(step: 3, name: 'buildingLayoutStatus', type: InputFieldType.select, label: 'Building Layout Status', options: purchaseBuildingStatusTypesOptions),
-      const InputConfig(step: 3, name: 'unitView', type: InputFieldType.select, label: 'View', options: specialPurchaseUnitViewTypesOptions),
-      const InputConfig(step: 3, name: 'finishingStatus', type: InputFieldType.select, label: 'Finishing Status', options: purchaseFinishingStatusTypesOptions),
-      const InputConfig(step: 3, name: 'otherAccessories', type: InputFieldType.multiSelect, label: 'Other Accessories', options: sellOutOtherAccessoriesOptions),
-      const InputConfig(step: 3, name: 'notes', type: InputFieldType.textarea, label: 'Notes'),
+  // ==========================================================================
+  // شراء بيع خارج كمبوند / شراء / فيلا
+  // بيلدرز خاصة بالمفتاح ده لوحده عشان متأثرش على أي مفتاح تاني.
+  // ==========================================================================
+
+  /// خطوة 2 — المدينة والمنطقة (إجباري) والمنطقة الفرعية (اختياري).
+  List<InputConfig> _createPurchaseOutsideCompoundVillasLocationInputs() {
+    return const [
+      InputConfig(step: 2, name: 'cityId', type: InputFieldType.select, label: 'City', requiredOverride: true),
+      InputConfig(step: 2, name: 'areaId', type: InputFieldType.select, label: 'Area', requiredOverride: true),
+      InputConfig(step: 2, name: 'subAreaId', type: InputFieldType.select, label: 'Sub Area', requiredOverride: false),
+    ];
+  }
+
+  /// خطوة 3 — بيانات الفيلا بالترتيب المعتمد. مساحة المبنى والإطلالة والكماليات والملاحظات اختياري.
+  List<InputConfig> _createPurchaseOutsideCompoundVillasUnitInformationInputs() {
+    return const [
+      InputConfig(step: 3, name: 'numberOfFloors', type: InputFieldType.number, label: 'Number of Floors', requiredOverride: true),
+      InputConfig(step: 3, name: 'groundAreaMin', type: InputFieldType.number, label: 'Ground Area Min (m\u00B2)', requiredOverride: true),
+      InputConfig(step: 3, name: 'groundAreaMax', type: InputFieldType.number, label: 'Ground Area Max (m\u00B2)', requiredOverride: true),
+      InputConfig(step: 3, name: 'buildingAreaMin', type: InputFieldType.number, label: 'Building Area Min (m\u00B2)', requiredOverride: false),
+      InputConfig(step: 3, name: 'buildingAreaMax', type: InputFieldType.number, label: 'Building Area Max (m\u00B2)', requiredOverride: false),
+      InputConfig(step: 3, name: 'unitDesign', type: InputFieldType.select, label: 'Unit Design', options: unitDesignTypesOptions, requiredOverride: true),
+      InputConfig(step: 3, name: 'buildingLayoutStatus', type: InputFieldType.select, label: 'Building Layout Status', options: purchaseBuildingStatusTypesOptions, requiredOverride: true),
+      InputConfig(step: 3, name: 'unitView', type: InputFieldType.select, label: 'View', options: specialPurchaseUnitViewTypesOptions, requiredOverride: false),
+      InputConfig(step: 3, name: 'finishingStatus', type: InputFieldType.select, label: 'Finishing Status', options: purchaseFinishingStatusTypesOptions, requiredOverride: true),
+      InputConfig(step: 3, name: 'otherAccessories', type: InputFieldType.multiSelect, label: 'Other Accessories', options: sellOutOtherAccessoriesOptions, requiredOverride: false),
+      InputConfig(step: 3, name: 'notes', type: InputFieldType.textarea, label: 'Notes', requiredOverride: false),
+    ];
+  }
+
+  /// خطوة 4 — نظام السداد والسعر، كلهم إجباري.
+  List<InputConfig> _createPurchaseOutsideCompoundVillasFinancialInputs() {
+    return const [
+      InputConfig(step: 4, name: 'paymentMethod', type: InputFieldType.select, label: 'Payment Method', options: paymentMethodOptions, requiredOverride: true),
+      InputConfig(step: 4, name: 'averageUnitPriceMin', type: InputFieldType.number, label: 'Average Unit Price Min', requiredOverride: true),
+      InputConfig(step: 4, name: 'averageUnitPriceMax', type: InputFieldType.number, label: 'Average Unit Price Max', requiredOverride: true),
     ];
   }
 
