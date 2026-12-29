@@ -75,11 +75,11 @@ void main() {
     });
   }
 
-  test('الحالات التانية ما اتأثرتش: الاستوديو لسه زي ما هو', () {
-    final studios = configs
-        .firstWhere((c) => c.key == 'purchase_sell_outside_compound_purchasing_studios')
+  test('الحالات التانية ما اتأثرتش: البيزمنت لسه زي ما هو', () {
+    final basements = configs
+        .firstWhere((c) => c.key == 'purchase_sell_outside_compound_purchasing_basements')
         .inputs;
-    expect(studios.map((i) => i.name), containsAll(['locationSuggestions', 'areaSuggestions']));
-    expect(studios.where((i) => i.name == 'paymentMethod').single.step, 5);
+    expect(basements.map((i) => i.name), containsAll(['locationSuggestions', 'areaSuggestions']));
+    expect(basements.where((i) => i.name == 'paymentMethod').single.step, 5);
   });
 }
