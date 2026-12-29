@@ -7,7 +7,7 @@ class SellOutsideCompoundConfigService {
       StepperConfiguration(
         key: 'purchase_sell_outside_compound_sell_apartments',
         inputs: [
-          ..._createSellOutsideCompoundLocationInputs(),
+          ..._createSellOutsideCompoundApartmentsLocationInputs(),
           ..._createSellOutsideCompoundApartmentsUnitInformationInputs(),
           ..._createSellOutsideCompoundApartmentsMediaInputs(),
           ..._createSellOutsideCompoundApartmentsFinancialInputs(),
@@ -227,6 +227,23 @@ class SellOutsideCompoundConfigService {
     ];
   }
 
+  /// شراء بيع خارج الكمبوند / بيع / شقة — خطوة الموقع، رابط الخريطة اختياري.
+  List<InputConfig> _createSellOutsideCompoundApartmentsLocationInputs() {
+    return const [
+      InputConfig(step: 2, name: 'cityId', type: InputFieldType.select, label: 'City'),
+      InputConfig(step: 2, name: 'areaId', type: InputFieldType.select, label: 'Area'),
+      InputConfig(step: 2, name: 'subAreaId', type: InputFieldType.select, label: 'Sub Area'),
+      InputConfig(step: 2, name: 'detailedAddress', type: InputFieldType.text, label: 'Detailed Address'),
+      InputConfig(
+        step: 2,
+        name: 'addressLink',
+        type: InputFieldType.url,
+        label: 'رابط الموقع على خرائط جوجل',
+        requiredOverride: false,
+      ),
+    ];
+  }
+
   List<InputConfig> _createSellOutsideCompoundApartmentsUnitInformationInputs() {
     return [
       const InputConfig(step: 3, name: 'buildingNumber', type: InputFieldType.text, label: 'رقم العقار'),
@@ -241,6 +258,7 @@ class SellOutsideCompoundConfigService {
       const InputConfig(step: 3, name: 'deliveryStatus', type: InputFieldType.select, label: 'Delivery Status', options: deliveryStatusTypesOptions),
       const InputConfig(step: 3, name: 'legalStatus', type: InputFieldType.select, label: 'الموقف القانوني', options: legalStatusTypesOptions),
       const InputConfig(step: 3, name: 'otherAccessories', type: InputFieldType.multiSelect, label: 'Other Accessories', options: sellOutOtherAccessoriesOptions),
+      const InputConfig(step: 3, name: 'notes', type: InputFieldType.textarea, label: 'Notes'),
     ];
   }
 
@@ -671,10 +689,19 @@ class SellOutsideCompoundConfigService {
     ];
   }
 
+  /// كاش → سعر الكاش، تقسيط → سعر التقسيط، الكل → الحقلين.
   List<InputConfig> _createSellOutsideCompoundApartmentsFinancialInputs() {
-    return [
-      const InputConfig(step: 5, name: 'paymentMethod', type: InputFieldType.select, label: 'Payment Method', options: paymentMethodOptions),
-      const InputConfig(step: 5, name: 'cashPrice', type: InputFieldType.number, label: 'cash_price'),
+    return const [
+      InputConfig(
+        step: 5,
+        name: 'paymentMethod',
+        type: InputFieldType.select,
+        label: 'Payment Method',
+        options: paymentMethodOptions,
+        requiredOverride: true,
+      ),
+      InputConfig(step: 5, name: 'cashPrice', type: InputFieldType.number, label: 'cash_price'),
+      InputConfig(step: 5, name: 'installmentPrice', type: InputFieldType.number, label: 'installment_price'),
     ];
   }
 

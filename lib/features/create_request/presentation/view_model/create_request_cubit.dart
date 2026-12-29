@@ -288,7 +288,7 @@ class CreateRequestCubit extends Cubit<CreateRequestStates> {
 
     final hidden = _hiddenUnitFieldsForValidation;
     for (final input in inputs) {
-      if (hidden.contains(input.name)) continue;
+      if (hidden.contains(input.name) || _isHiddenPriceField(input.name)) continue;
       // حقول السعر بتبقى اختيارية لو المستخدم طالب مقترحات بالسعر من الوسيط.
       if (isPriceOptionalBySuggestion(input.name)) continue;
 
@@ -630,7 +630,7 @@ class CreateRequestCubit extends Cubit<CreateRequestStates> {
     }
     final hidden = _hiddenUnitFieldsForValidation;
     for (final input in currentStepInputs) {
-      if (!input.required || hidden.contains(input.name)) continue;
+      if (!input.required || hidden.contains(input.name) || _isHiddenPriceField(input.name)) continue;
       if (input.type == InputFieldType.file || input.type == InputFieldType.checkbox || input.type == InputFieldType.multiSelect) continue;
       if (_isFieldEmpty(input.name)) return false;
     }
@@ -812,6 +812,10 @@ class CreateRequestCubit extends Cubit<CreateRequestStates> {
   bool get isOutsideCompoundPurchasingVacationVilla =>
       configKey == 'purchase_sell_outside_compound_purchasing_vacation_villa';
 
+  /// شراء بيع خارج كمبوند / بيع / شقة — ليه حالة حقول خاصة بيه.
+  bool get isOutsideCompoundSellApartments =>
+      configKey == 'purchase_sell_outside_compound_sell_apartments';
+
   /// ريسيل داخل كمبوند / بيع / شقة — ليه حالة حقول خاصة بيه.
   bool get isResaleInsideCompoundSellApartments =>
       configKey == 'resale_inside_compound_sell_apartments';
@@ -893,6 +897,7 @@ class CreateRequestCubit extends Cubit<CreateRequestStates> {
         isOutsideCompoundPurchasingResidentialLands ||
         isOutsideCompoundPurchasingCommercialAdministrativeBuildings ||
         isOutsideCompoundPurchasingVacationVilla ||
+        isOutsideCompoundSellApartments ||
         isResaleInsideCompoundSellPharmacies ||
         isResaleInsideCompoundSellChalets ||
         isRentOutInsideCompoundStudios ||
@@ -925,6 +930,12 @@ class CreateRequestCubit extends Cubit<CreateRequestStates> {
     final paymentMethod = getFormValueString('paymentMethod');
     return paymentMethod == 'installment' || paymentMethod == 'all_of_the_above_are_suitable';
   }
+
+  /// سعر الكاش/التقسيط بيظهر حسب نظام السداد، والحقل المخفي مينفعش يوقف الخطوة.
+  bool _isHiddenPriceField(String name) =>
+      (name == 'cashPrice' && !shouldShowCashPrice) ||
+      (name == 'installmentPrice' && !shouldShowInstallmentPrice);
+
   bool get isUserClient => false; // Will be set from user role
 
   // ========================================================================
