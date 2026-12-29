@@ -824,6 +824,10 @@ class CreateRequestCubit extends Cubit<CreateRequestStates> {
   bool get isOutsideCompoundSellPenthouses =>
       configKey == 'purchase_sell_outside_compound_sell_penthouses';
 
+  /// شراء بيع خارج كمبوند / بيع / روف — ليه حالة حقول خاصة بيه.
+  bool get isOutsideCompoundSellRoofs =>
+      configKey == 'purchase_sell_outside_compound_sell_roofs';
+
   /// ريسيل داخل كمبوند / بيع / شقة — ليه حالة حقول خاصة بيه.
   bool get isResaleInsideCompoundSellApartments =>
       configKey == 'resale_inside_compound_sell_apartments';
@@ -908,6 +912,7 @@ class CreateRequestCubit extends Cubit<CreateRequestStates> {
         isOutsideCompoundSellApartments ||
         isOutsideCompoundSellDuplexes ||
         isOutsideCompoundSellPenthouses ||
+        isOutsideCompoundSellRoofs ||
         isResaleInsideCompoundSellPharmacies ||
         isResaleInsideCompoundSellChalets ||
         isRentOutInsideCompoundStudios ||
