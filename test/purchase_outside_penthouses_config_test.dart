@@ -75,11 +75,11 @@ void main() {
     });
   }
 
-  test('الحالات التانية ما اتأثرتش: الوحدة الإدارية لسه زي ما هي', () {
-    final administrativeUnits = configs
-        .firstWhere((c) => c.key == 'purchase_sell_outside_compound_purchasing_administrative_units')
+  test('الحالات التانية ما اتأثرتش: الفيلا المصيفية لسه زي ما هي', () {
+    final vacationVilla = configs
+        .firstWhere((c) => c.key == 'purchase_sell_outside_compound_purchasing_vacation_villa')
         .inputs;
-    expect(administrativeUnits.map((i) => i.name), containsAll(['locationSuggestions', 'areaSuggestions']));
-    expect(administrativeUnits.where((i) => i.name == 'paymentMethod').single.step, 5);
+    expect(vacationVilla.map((i) => i.name), containsAll(['locationSuggestions', 'areaSuggestions']));
+    expect(vacationVilla.where((i) => i.name == 'paymentMethod').single.step, 5);
   });
 }
