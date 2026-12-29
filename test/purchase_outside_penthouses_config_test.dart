@@ -75,11 +75,11 @@ void main() {
     });
   }
 
-  test('الحالات التانية ما اتأثرتش: البيزمنت لسه زي ما هو', () {
-    final basements = configs
-        .firstWhere((c) => c.key == 'purchase_sell_outside_compound_purchasing_basements')
+  test('الحالات التانية ما اتأثرتش: الوحدة الإدارية لسه زي ما هي', () {
+    final administrativeUnits = configs
+        .firstWhere((c) => c.key == 'purchase_sell_outside_compound_purchasing_administrative_units')
         .inputs;
-    expect(basements.map((i) => i.name), containsAll(['locationSuggestions', 'areaSuggestions']));
-    expect(basements.where((i) => i.name == 'paymentMethod').single.step, 5);
+    expect(administrativeUnits.map((i) => i.name), containsAll(['locationSuggestions', 'areaSuggestions']));
+    expect(administrativeUnits.where((i) => i.name == 'paymentMethod').single.step, 5);
   });
 }
