@@ -77,16 +77,11 @@ void main() {
     });
   }
 
-  test('العيادة الطبية ما اتأثرتش: كانت بتشارك الوحدة الإدارية نفس البيلدر', () {
-    final clinics = configs
-        .firstWhere((c) => c.key == 'purchase_sell_outside_compound_purchasing_medical_clinics')
+  test('الحالات التانية ما اتأثرتش: الفيلا المصيفية لسه زي ما هي', () {
+    final vacationVilla = configs
+        .firstWhere((c) => c.key == 'purchase_sell_outside_compound_purchasing_vacation_villa')
         .inputs;
-    expect(clinics.map((i) => i.name), containsAll(['locationSuggestions', 'areaSuggestions']));
-    expect(
-      clinics.where((i) => i.step == 3 && i.name != 'areaSuggestions').map((i) => i.name),
-      names(3),
-    );
-    expect(clinics.where((i) => i.step == 3).every((i) => i.requiredOverride == null), isTrue);
-    expect(clinics.where((i) => i.name == 'paymentMethod').single.step, 5);
+    expect(vacationVilla.map((i) => i.name), containsAll(['locationSuggestions', 'areaSuggestions']));
+    expect(vacationVilla.where((i) => i.name == 'paymentMethod').single.step, 5);
   });
 }
