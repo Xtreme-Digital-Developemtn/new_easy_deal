@@ -35,10 +35,11 @@ class SellOutsideCompoundConfigService {
       StepperConfiguration(
         key: 'purchase_sell_outside_compound_sell_penthouses',
         inputs: [
-          ..._createSellOutsideCompoundLocationInputs(),
+          // الموقع والصور والمالية نفس مواصفة الشقة بالظبط.
+          ..._createSellOutsideCompoundApartmentsLocationInputs(),
           ..._createSellOutsideCompoundPenthousesUnitInformationInputs(),
-          ..._createSellOutsideCompoundMediaInputs(),
-          ..._createSellOutsideCompoundFinancialInputs(),
+          ..._createSellOutsideCompoundApartmentsMediaInputs(),
+          ..._createSellOutsideCompoundApartmentsFinancialInputs(),
         ],
       ),
       StepperConfiguration(
@@ -303,17 +304,16 @@ class SellOutsideCompoundConfigService {
   List<InputConfig> _createSellOutsideCompoundPenthousesUnitInformationInputs() {
     return [
       const InputConfig(step: 3, name: 'buildingNumber', type: InputFieldType.text, label: 'رقم العقار'),
-      const InputConfig(step: 3, name: 'unitNumber', type: InputFieldType.text, label: 'Unit Number'),
+      const InputConfig(step: 3, name: 'unitNumber', type: InputFieldType.text, label: 'رقم الوحدة'),
       const InputConfig(step: 3, name: 'unitArea', type: InputFieldType.number, label: 'Unit Area (m²)'),
       const InputConfig(step: 3, name: 'rooms', type: InputFieldType.number, label: 'Number of Rooms'),
       const InputConfig(step: 3, name: 'bathRooms', type: InputFieldType.number, label: 'Number of Bathrooms'),
       const InputConfig(step: 3, name: 'terraceArea', type: InputFieldType.number, label: 'Terrace Area (m²)'),
-      const InputConfig(step: 3, name: 'unitFacing', type: InputFieldType.select, label: 'Unit Facing', options: unitFacingTypesOptions),
-      const InputConfig(step: 3, name: 'unitView', type: InputFieldType.select, label: 'Unit View', options: sellUnitViewTypesOptions),
+      const InputConfig(step: 3, name: 'unitFacing', type: InputFieldType.select, label: 'موقع الوحدة من الواجهة', options: unitFacingTypesOptions),
+      const InputConfig(step: 3, name: 'unitView', type: InputFieldType.select, label: 'الاطلالة', options: sellUnitViewTypesOptions),
       const InputConfig(step: 3, name: 'finishingStatus', type: InputFieldType.select, label: 'Finishing Status', options: finishingStatusTypesOptions),
       const InputConfig(step: 3, name: 'deliveryStatus', type: InputFieldType.select, label: 'Delivery Status', options: deliveryStatusTypesOptions),
-      const InputConfig(step: 3, name: 'deliveryDate', type: InputFieldType.date, label: 'Delivery Date'),
-      const InputConfig(step: 3, name: 'legalStatus', type: InputFieldType.select, label: 'Legal Status', options: legalStatusTypesOptions),
+      const InputConfig(step: 3, name: 'legalStatus', type: InputFieldType.select, label: 'الموقف القانوني', options: legalStatusTypesOptions),
       const InputConfig(step: 3, name: 'otherAccessories', type: InputFieldType.multiSelect, label: 'Other Accessories', options: sellOutOtherAccessoriesOptions),
       const InputConfig(step: 3, name: 'notes', type: InputFieldType.textarea, label: 'Notes'),
     ];
