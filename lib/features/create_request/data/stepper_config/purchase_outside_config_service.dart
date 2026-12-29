@@ -144,9 +144,9 @@ class PurchaseOutsideCompoundConfigService {
       StepperConfiguration(
         key: 'purchase_sell_outside_compound_purchasing_vacation_villa',
         inputs: [
-          ..._createPurchaseOutsideCompoundLocationInputs(),
+          ..._createPurchaseOutsideCompoundVacationVillasLocationInputs(),
           ..._createPurchaseOutsideCompoundVacationVillasInformationInputs(),
-          ..._createPurchaseOutsideCompoundFinancialInputs(),
+          ..._createPurchaseOutsideCompoundVacationVillasFinancialInputs(),
         ],
       ),
       StepperConfiguration(
@@ -191,15 +191,6 @@ class PurchaseOutsideCompoundConfigService {
   // ============================================================================
   // LOCATION INPUTS
   // ============================================================================
-
-  List<InputConfig> _createPurchaseOutsideCompoundLocationInputs() {
-    return [
-      const InputConfig(step: 2, name: 'cityId', type: InputFieldType.select, label: 'City'),
-      const InputConfig(step: 2, name: 'areaId', type: InputFieldType.select, label: 'Area'),
-      const InputConfig(step: 2, name: 'subAreaId', type: InputFieldType.select, label: 'Sub Area'),
-      const InputConfig(step: 2, name: 'locationSuggestions', type: InputFieldType.checkbox, label: 'Location Suggestion'),
-    ];
-  }
 
   List<InputConfig> _createPurchaseOutsideCompoundLocationInputsNoSuggestions() {
     return [
@@ -872,21 +863,44 @@ class PurchaseOutsideCompoundConfigService {
     ];
   }
 
+  // ==========================================================================
+  // شراء بيع خارج كمبوند / شراء / فيلا مصيفية
+  // بيلدرز خاصة بالمفتاح ده لوحده عشان متأثرش على أي مفتاح تاني.
+  // ==========================================================================
+
+  /// خطوة 2 — المدينة والمنطقة (إجباري) والمنطقة الفرعية (اختياري).
+  List<InputConfig> _createPurchaseOutsideCompoundVacationVillasLocationInputs() {
+    return const [
+      InputConfig(step: 2, name: 'cityId', type: InputFieldType.select, label: 'City', requiredOverride: true),
+      InputConfig(step: 2, name: 'areaId', type: InputFieldType.select, label: 'Area', requiredOverride: true),
+      InputConfig(step: 2, name: 'subAreaId', type: InputFieldType.select, label: 'Sub Area', requiredOverride: false),
+    ];
+  }
+
+  /// خطوة 3 — بيانات الفيلا المصيفية بالترتيب المعتمد. اسم القرية وعدد الطوابق والإطلالة والملاحظات اختياري.
   List<InputConfig> _createPurchaseOutsideCompoundVacationVillasInformationInputs() {
     return [
-      const InputConfig(step: 3, name: 'villageName', type: InputFieldType.text, label: 'Village Name'),
-      const InputConfig(step: 3, name: 'subUnitType', type: InputFieldType.select, label: 'SubUnit Type'),
-      const InputConfig(step: 3, name: 'unitAreaMin', type: InputFieldType.number, label: 'Unit Area Min (m\u00B2)'),
-      const InputConfig(step: 3, name: 'unitAreaMax', type: InputFieldType.number, label: 'Unit Area Max (m\u00B2)'),
-      const InputConfig(step: 3, name: 'areaSuggestions', type: InputFieldType.checkbox, label: 'Area Suggestions'),
-      const InputConfig(step: 3, name: 'numberOfFloors', type: InputFieldType.number, label: 'Number of Floors'),
-      const InputConfig(step: 3, name: 'unitView', type: InputFieldType.select, label: 'View', options: purchaseVacationUnitViewTypesOptions),
-      const InputConfig(step: 3, name: 'rooms', type: InputFieldType.number, label: 'Number of Rooms'),
-      const InputConfig(step: 3, name: 'bathRooms', type: InputFieldType.number, label: 'Number of Bathrooms'),
-      const InputConfig(step: 3, name: 'finishingStatus', type: InputFieldType.select, label: 'Finishing Status', options: purchaseFinishingStatusTypesOptions),
-      const InputConfig(step: 3, name: 'deliveryStatus', type: InputFieldType.select, label: 'Delivery Status', options: purchaseDeliveryStatusTypesOptions),
-      const InputConfig(step: 3, name: 'furnishingStatus', type: InputFieldType.select, label: 'Furnishing Status', options: furnishingStatusOptions),
-      const InputConfig(step: 3, name: 'notes', type: InputFieldType.textarea, label: 'Notes'),
+      const InputConfig(step: 3, name: 'villageName', type: InputFieldType.text, label: 'Village Name', requiredOverride: false),
+      InputConfig(step: 3, name: 'subUnitType', type: InputFieldType.select, label: 'SubUnit Type', options: getSubUnitOptions('vacation_villas'), requiredOverride: true),
+      const InputConfig(step: 3, name: 'unitAreaMin', type: InputFieldType.number, label: 'Unit Area Min (m\u00B2)', requiredOverride: true),
+      const InputConfig(step: 3, name: 'unitAreaMax', type: InputFieldType.number, label: 'Unit Area Max (m\u00B2)', requiredOverride: true),
+      const InputConfig(step: 3, name: 'numberOfFloors', type: InputFieldType.number, label: 'Number of Floors', requiredOverride: false),
+      const InputConfig(step: 3, name: 'unitView', type: InputFieldType.select, label: 'View', options: purchaseVacationUnitViewTypesOptions, requiredOverride: false),
+      const InputConfig(step: 3, name: 'rooms', type: InputFieldType.number, label: 'Number of Rooms', requiredOverride: true),
+      const InputConfig(step: 3, name: 'bathRooms', type: InputFieldType.number, label: 'Number of Bathrooms', requiredOverride: true),
+      const InputConfig(step: 3, name: 'finishingStatus', type: InputFieldType.select, label: 'Finishing Status', options: purchaseFinishingStatusTypesOptions, requiredOverride: true),
+      const InputConfig(step: 3, name: 'deliveryStatus', type: InputFieldType.select, label: 'Delivery Status', options: purchaseDeliveryStatusTypesOptions, requiredOverride: true),
+      const InputConfig(step: 3, name: 'furnishingStatus', type: InputFieldType.select, label: 'Furnishing Status', options: furnishingStatusOptions, requiredOverride: true),
+      const InputConfig(step: 3, name: 'notes', type: InputFieldType.textarea, label: 'Notes', requiredOverride: false),
+    ];
+  }
+
+  /// خطوة 4 — نظام السداد والسعر، كلهم إجباري.
+  List<InputConfig> _createPurchaseOutsideCompoundVacationVillasFinancialInputs() {
+    return const [
+      InputConfig(step: 4, name: 'paymentMethod', type: InputFieldType.select, label: 'Payment Method', options: paymentMethodOptions, requiredOverride: true),
+      InputConfig(step: 4, name: 'averageUnitPriceMin', type: InputFieldType.number, label: 'Average Unit Price Min', requiredOverride: true),
+      InputConfig(step: 4, name: 'averageUnitPriceMax', type: InputFieldType.number, label: 'Average Unit Price Max', requiredOverride: true),
     ];
   }
 
@@ -927,19 +941,6 @@ class PurchaseOutsideCompoundConfigService {
     return const [
       InputConfig(step: 4, name: 'averageUnitPriceMin', type: InputFieldType.number, label: 'Average Unit Price Min', requiredOverride: true),
       InputConfig(step: 4, name: 'averageUnitPriceMax', type: InputFieldType.number, label: 'Average Unit Price Max', requiredOverride: true),
-    ];
-  }
-
-  // ============================================================================
-  // FINANCIAL INPUTS
-  // ============================================================================
-
-  List<InputConfig> _createPurchaseOutsideCompoundFinancialInputs() {
-    return [
-      const InputConfig(step: 5, name: 'paymentMethod', type: InputFieldType.select, label: 'Payment Method', options: paymentMethodOptions),
-      const InputConfig(step: 5, name: 'averageUnitPriceMin', type: InputFieldType.number, label: 'Average Unit Price Min'),
-      const InputConfig(step: 5, name: 'averageUnitPriceMax', type: InputFieldType.number, label: 'Average Unit Price Max'),
-      // const InputConfig(step: 5, name: 'unitPriceSuggestions', type: InputFieldType.checkbox, label: 'Price Suggestion'),
     ];
   }
 }

@@ -78,12 +78,4 @@ void main() {
       expect(cubit.validateCurrentStep(), isTrue);
     });
   }
-
-  test('الحالات التانية ما اتأثرتش: الفيلا المصيفية لسه زي ما هي', () {
-    final villa = configs
-        .firstWhere((c) => c.key == 'purchase_sell_outside_compound_purchasing_vacation_villa')
-        .inputs;
-    expect(villa.map((i) => i.name), containsAll(['locationSuggestions', 'areaSuggestions']));
-    expect(villa.where((i) => i.name == 'averageUnitPriceMin').single.step, 5);
-  });
 }
