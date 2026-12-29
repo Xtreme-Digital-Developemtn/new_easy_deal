@@ -1169,6 +1169,13 @@ class CreateRequestCubit extends Cubit<CreateRequestStates> {
     addAttr('buildingAreaMax', getFormValueString('buildingAreaMax'));
     addAttr('groundAreaMin', getFormValueString('groundAreaMin'));
     addAttr('groundAreaMax', getFormValueString('groundAreaMax'));
+    addAttr('groundArea', getFormValueString('groundArea'));
+    addAttr('buildingArea', getFormValueString('buildingArea'));
+    addAttr('landArea', getFormValueString('landArea'));
+    addAttr('terraceArea', getFormValueString('terraceArea'));
+    addAttr('unitLayoutStatus', getFormValueString('unitLayoutStatus'));
+    addAttr('rentDateMin', getFormValueString('rentDateMin'));
+    addAttr('rentDateMax', getFormValueString('rentDateMax'));
     addAttr('unitFacing', getFormValueString('unitFacing'));
     addAttr('unitStatus', getFormValueString('unitStatus'));
     addAttr('buildingLayoutStatus', getFormValueString('buildingLayoutStatus'));
